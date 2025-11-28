@@ -16,7 +16,19 @@ function openSignup() {
   });
 }
 
+
 function closeAuth() {
-  document.getElementById("auth-modal").innerHTML = "";
+  const card = document.querySelector(".auth-card");
+  const overlay = document.querySelector(".overlay");
+
+  if (!card) return;
+
+  card.classList.add("close-animation");
+  overlay.classList.add("fade-out");
+
+  setTimeout(() => {
+    document.getElementById("auth-modal").innerHTML = "";
+  }, 250);
 }
+
 

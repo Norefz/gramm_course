@@ -1,5 +1,6 @@
 <?php
 
+
 function loginTemplate()
 {
   return '
@@ -13,13 +14,15 @@ function loginTemplate()
 
     <button>Login</button>
 
-    <p>Dont have an account?
+    <p>Don\'t have an account?
        <a href="#" onclick="openSignup()">Sign up</a>
     </p>
   </div>
 </div>
 ';
 }
+
+
 
 function signupTemplate()
 {
