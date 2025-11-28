@@ -10,13 +10,11 @@ class AuthController
 
   public function __construct()
   {
-    $this->user = new User(); // User model extends Connection (PDO)
+    $this->user = new User();
   }
 
 
-  /** ========================
-   *   REGISTER FUNCTION
-   *  ======================== */
+  //REGISTER FUNCTION
   public function register($username, $password, $role)
   {
     // Cek input tidak boleh kosong
@@ -27,7 +25,7 @@ class AuthController
       ];
     }
 
-    // Cek username sudah dipakai atau belum
+    // Cecking username
     $exists = $this->user->findByUsername($username);
 
     if ($exists) {
@@ -60,9 +58,7 @@ class AuthController
 
 
 
-  /** ========================
-   *   LOGIN FUNCTION
-   *  ======================== */
+  //Login FUnction
   public function login($username, $password)
   {
     // Cek form
@@ -73,7 +69,7 @@ class AuthController
       ];
     }
 
-    // Ambil user berdasarkan username
+    // take by username
     $user = $this->user->findByUsername($username);
 
     if (!$user) {
@@ -91,7 +87,7 @@ class AuthController
       ];
     }
 
-    // Simpan session user
+    // Stored user
     $_SESSION["user"] = [
       "id"       => $user["id"],
       "username" => $user["username"],
