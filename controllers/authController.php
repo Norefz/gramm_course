@@ -96,7 +96,7 @@ class AuthController
 
     return [
       "success" => true,
-      "message" => "Login successful.",
+      // "message" => "Login successful.",
       "user" => $_SESSION["user"]
     ];
   }

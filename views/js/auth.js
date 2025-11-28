@@ -51,7 +51,7 @@ function loginUser() {
     .then(res => res.json())
     .then(data => {
 
-      alert(data.message);
+      // alert(data.message);
 
       if (data.success) {
         if (data.user.role === "admin")
@@ -84,7 +84,7 @@ function registerUser() {
     .then(res => res.json())
     .then(data => {
 
-      alert(data.message);
+      // alert(data.message);
 
       if (data.success) {
         closeAuth();
