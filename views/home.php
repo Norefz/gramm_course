@@ -10,6 +10,8 @@ require_once "utils/auth.php";
 <head>
   <meta charset="UTF-8">
   <link rel="stylesheet" href="css/style.css">
+
+  <link rel="stylesheet" href="css/style.css">
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
 
@@ -19,7 +21,12 @@ require_once "utils/auth.php";
 
   <!-- Modal injected here -->
   <div id="auth-modal"></div>
+  <div class="course-grid">
 
+    <!-- CARD YANG KAMU COPY -->
+    <?php include "utils/card_component.php"; ?>
+
+  </div>
   <div class="spacer"></div>
 
   <?php renderFooter(); ?>
