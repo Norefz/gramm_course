@@ -49,7 +49,8 @@ function renderNavbar($active = "")
         about
       </a>
 
-      <a href='login.php'
+      <a href="#" onclick="openLogin()"
+
         style="
                    color:white;
                    padding:6px 18px;

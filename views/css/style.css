@@ -15,3 +15,114 @@ body {
 .spacer {
   flex: 1;
 }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  /* Dark blur overlay */
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 5000;
+}
+
+/* ======= CARD ======= */
+.auth-card {
+  width: 380px;
+  background: #1e293b;
+  /* Dark bluish */
+  padding: 32px;
+  border-radius: 16px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+  color: white;
+  position: relative;
+  animation: popup 0.25s ease-out;
+}
+
+/* ======= TITLE ======= */
+.auth-card h2 {
+  margin-top: 0;
+  margin-bottom: 22px;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+/* ======= INPUTS ======= */
+.auth-card input,
+.auth-card select {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 14px;
+  border: none;
+  border-radius: 8px;
+  outline: none;
+  background: #334155;
+  color: white;
+  font-size: 14px;
+}
+
+.auth-card select option {
+  background: #1e293b;
+}
+
+/* ======= BUTTON ======= */
+.auth-card button {
+  width: 100%;
+  padding: 12px;
+  background: #3653C7;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.auth-card button:hover {
+  background: #2b45a4;
+}
+
+/* ======= TEXT LINKS ======= */
+.auth-card p {
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+.auth-card a {
+  color: #9ab3ff;
+  text-decoration: none;
+}
+
+.auth-card a:hover {
+  text-decoration: underline;
+}
+
+/* ======= CLOSE BUTTON (X) ======= */
+.close-modal {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  font-size: 26px;
+  cursor: pointer;
+  color: #9ab3ff;
+  transition: 0.2s;
+}
+
+.close-modal:hover {
+  color: white;
+}
+
+/* ======= POPUP ANIMATION ======= */
+@keyframes popup {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
