@@ -1,10 +1,49 @@
 
+// GET TEMPLATE
+function getTemplate(type) {
+  return fetch("utils/get_template.php?type=" + type)
+    .then(res => res.text());
+}
+
+// OPEN LOGIN MODAL
+function openLogin() {
+  getTemplate("login").then(html => {
+    document.getElementById("auth-modal").innerHTML = html;
+  });
+}
+
+// OPEN SIGNUP MODAL
+function openSignup() {
+  getTemplate("signup").then(html => {
+    document.getElementById("auth-modal").innerHTML = html;
+  });
+}
+
+// CLOSE MODAL
+function closeAuth() {
+  const card = document.querySelector(".auth-card");
+  const overlay = document.querySelector(".overlay");
+
+  if (!card) return;
+
+  card.classList.add("close-animation");
+  overlay.classList.add("fade-out");
+
+  setTimeout(() => {
+    document.getElementById("auth-modal").innerHTML = "";
+  }, 250);
+}
+
+
+
+// ==========================================
 // LOGIN FUNCTION
+// ==========================================
 function loginUser() {
   const username = document.getElementById("loginUsername").value;
   const password = document.getElementById("loginPassword").value;
 
-  fetch("api/login.php", {
+  fetch("../../../tr_course/Api/login.php", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password })
@@ -27,13 +66,17 @@ function loginUser() {
     });
 }
 
+
+
+// ==========================================
 // REGISTER FUNCTION
+// ==========================================
 function registerUser() {
   const username = document.getElementById("regUsername").value;
   const password = document.getElementById("regPassword").value;
   const role = document.getElementById("regRole").value;
 
-  fetch("api/register.php", {
+  fetch("../../../tr_course/Api/register.php", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password, role })

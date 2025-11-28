@@ -24,7 +24,6 @@ require_once "utils/auth.php";
 
   <?php renderFooter(); ?>
 
-  <!-- INCLUDE JS (THIS WAS MISSING) -->
   <script src="js/auth.js"></script>
 
 </body>
