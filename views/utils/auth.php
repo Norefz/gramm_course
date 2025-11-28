@@ -1,6 +1,7 @@
 <?php
 
 
+
 function loginTemplate()
 {
   return '
@@ -9,10 +10,10 @@ function loginTemplate()
     <span class="close-modal" onclick="closeAuth()">&times;</span>
     <h2>Login</h2>
 
-    <input type="text" placeholder="Username or Email">
-    <input type="password" placeholder="Password">
+    <input id="loginUsername" type="text" placeholder="Username">
+    <input id="loginPassword" type="password" placeholder="Password">
 
-    <button>Login</button>
+    <button onclick="loginUser()">Login</button>
 
     <p>Don\'t have an account?
        <a href="#" onclick="openSignup()">Sign up</a>
@@ -21,9 +22,6 @@ function loginTemplate()
 </div>
 ';
 }
-
-
-
 function signupTemplate()
 {
   return '
@@ -32,17 +30,17 @@ function signupTemplate()
     <span class="close-modal" onclick="closeAuth()">&times;</span>
     <h2>Create Account</h2>
 
-    <input type="text" placeholder="Username">
-    <input type="password" placeholder="Password">
+    <input id="regUsername" type="text" placeholder="Username">
+    <input id="regPassword" type="password" placeholder="Password">
 
-    <select>
+    <select id="regRole">
       <option disabled selected>Select role</option>
       <option value="student">Student</option>
       <option value="teacher">Teacher</option>
       <option value="admin">Admin</option>
     </select>
 
-    <button>Create Account</button>
+    <button onclick="registerUser()">Create Account</button>
 
     <p>Already have an account?
        <a href="#" onclick="openLogin()">Login</a>
