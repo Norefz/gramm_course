@@ -10,7 +10,8 @@ require_once "utils/auth.php";
 <head>
   <meta charset="UTF-8">
   <link rel="stylesheet" href="css/style.css">
-
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
@@ -23,7 +24,7 @@ require_once "utils/auth.php";
   <div id="auth-modal"></div>
   <div class="course-grid">
 
-    <!-- CARD YANG KAMU COPY -->
+    <!-- card yang kamu copy -->
     <?php include "utils/card_component.php"; ?>
 
   </div>

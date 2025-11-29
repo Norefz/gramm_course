@@ -17,19 +17,15 @@
     <div class="tech-stack">
       <div class="tech-badge css">
         <div class="tech-icon">
-          <!-- CSS ICON -->
-          <svg viewBox="0 0 32 32">
-            <path ... />
-          </svg>
+          <i class="fa-brands fa-css3"></i>
         </div>
         <span>CSS</span>
       </div>
       <div class="tech-badge php">
         <div class="tech-icon">
           <!-- PHP ICON -->
-          <svg viewBox="0 0 32 32">
-            <ellipse ... />
-          </svg>
+          <i class="fa-brands fa-php"></i>
+
         </div>
         <span>PHP</span>
       </div>
