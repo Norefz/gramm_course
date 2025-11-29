@@ -1,37 +1,140 @@
 <?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
-require_once __DIR__ . "/../autoload.php";
 
+require_once __DIR__ . "/../autoload.php";
+require_once "utils/navbar.php";
+require_once "utils/footer.php";
+require_once "utils/auth.php";
 
 $data = new courseModel();
 $courses = $data->selectCourse();
 $no = 1;
+?>
+<html lang="en">
 
-echo "<table border='1'>";
-echo "<tr>";
-echo "<td> NO. </td>";
-echo "<td>Course ID</td>";
-echo "<td>Teacher Name</td>";
-echo "<td>Title</td>";
-echo "<td>Thumbnail</td>";
-echo "<td>Description</td>";
-echo "<td>Action</td>";
-echo "</tr>";
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
 
-foreach ($courses as $c) {
-  echo "<tr>";
-  echo "<td>" . $no . "</td>";
-  echo "<td>" . $c["course_id"] . "</td>";
-  echo "<td>" . $c["teacher_name"] . "</td>";
-  echo "<td>" . $c["title"] . "</td>";
-  echo "<td>" . $c["thumbnail"] . "</td>";
-  echo "<td>" . $c["description"] . "</td>";
-  echo "<td><a href='course_edit.php?id=" . $c['course_id'] . "'>Edit</a> | 
-          <a href='../controllers/course_delete.php?id=" . $c['course_id'] . "'>Delete</a></td>";
-  $no++;
-  echo "</tr>";
-}
+<body>
 
-echo "</table>";
+  <?php renderNavbar("viewCourse"); ?>
+
+  <!-- Modal injected here -->
+  <div id="auth-modal"></div>
+
+  <div class="course-grid">
+    <?php foreach ($courses as $course): ?>
+      <?php include "utils/card_component.php"; ?>
+    <?php endforeach; ?>
+  </div>
+
+
+  <button class="btn-create-course" onclick="openCreateCourse()">+ Create Course</button>
+  <div class="spacer"></div>
+
+  <?php renderFooter(); ?>
+
+  <script src="js/auth.js"></script>
+
+
+  <script>
+    let selectedTags = []; // ⬅ GLOBAL, tidak reset-reset lagi
+
+    function openCreateCourse() {
+
+      // reset tags tiap buka modal baru
+      selectedTags = [];
+
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        `
+      <div class="modal-overlay" id="modal-create">
+        <div class="modal-box">
+          <h2>Create New Course</h2>
+
+          <form action="../controllers/course_store.php" method="POST">
+
+            <label style="color:white;">Teacher</label>
+            <select name="teacher_id" required>
+              <option value="">-- Select Teacher --</option>
+              <?php
+              $teachers = (new teacherModel())->getAllTeachers();
+              foreach ($teachers as $t) {
+                echo "<option value='{$t['teacher_id']}'> {$t['username']} </option>";
+              }
+              ?>
+            </select>
+
+            <label style="color:white;">Title</label>
+            <input type="text" name="title" required>
+
+            <label style="color:white;">Thumbnail URL</label>
+            <input type="text" name="thumbnail" required>
+
+            <label style="color:white;">Description</label>
+            <textarea name="description" rows="3" required></textarea>
+
+            <label>Tech Stack:</label>
+
+            <div class="tag-select">
+              <button type="button" class="tag-option" data-tag="html">HTML</button>
+              <button type="button" class="tag-option" data-tag="css">CSS</button>
+              <button type="button" class="tag-option" data-tag="js">JavaScript</button>
+              <button type="button" class="tag-option" data-tag="php">PHP</button>
+              <button type="button" class="tag-option" data-tag="react">React</button>
+              <button type="button" class="tag-option" data-tag="vue">Vue</button>
+            </div>
+
+            <input type="hidden" name="tags" id="tags_json">
+
+            <button type="submit">Save Course</button>
+            <button type="button" onclick="closeCreateCourse()" class="btn-cancel">Cancel</button>
+
+          </form>
+
+        </div>
+      </div>
+      `
+      );
+
+      attachTagEvents(); // pasang listener ke modal baru
+    }
+
+
+    function attachTagEvents() {
+
+      const buttons = document.querySelectorAll("#modal-create .tag-option");
+
+      buttons.forEach(btn => {
+
+        btn.addEventListener("click", function() {
+
+          const tag = this.dataset.tag;
+
+          if (selectedTags.includes(tag)) {
+            selectedTags = selectedTags.filter(t => t !== tag);
+            this.classList.remove("active");
+          } else {
+            selectedTags.push(tag);
+            this.classList.add("active");
+          }
+
+          document.getElementById("tags_json").value = JSON.stringify(selectedTags);
+        });
+
+      });
+    }
+
+
+    function closeCreateCourse() {
+      document.getElementById("modal-create").remove();
+    }
+  </script>
+</body>
+
+</html>

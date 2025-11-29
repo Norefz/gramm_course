@@ -307,9 +307,186 @@ body {
   padding: 2px;
 }
 
+/*Tag Helper*/
+.tech-badge.html {
+  background: #e98b24;
+}
 
+.tech-badge.css {
+  background: #2d74ff;
+}
+
+.tech-badge.php {
+  background: #8e44ff;
+}
+
+.tech-badge.react {
+  background: #61dafb;
+}
+
+.tech-badge.lua {
+  background: #2c2c54;
+}
 
 .tech-icon i {
   font-size: 25px;
   color: white;
+}
+
+/*Button Buat Create Sementara*/
+.btn-create-course {
+  margin: 30px auto;
+  display: block;
+  padding: 12px 26px;
+  background: #4f46e5;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+  transition: 0.25s ease;
+}
+
+.btn-create-course:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(79, 70, 229, 0.45);
+  background: #6058f7;
+}
+
+/*Modal Card Form*/
+/* OVERLAY */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+/* MODAL BOX */
+.modal-box {
+  width: 420px;
+  background: #1f2a3a;
+  padding: 25px 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  animation: popIn 0.3s ease;
+  font-family: 'Outfit', sans-serif;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-box h2 {
+  color: white;
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+/* INPUT */
+.modal-box input,
+.modal-box textarea,
+.modal-box select {
+  width: 100%;
+  padding: 10px 15px;
+  margin-bottom: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #2c3a4b;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+.modal-box button {
+  width: 100%;
+  padding: 10px 15px;
+  background: #4f46e5;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.modal-box button:hover {
+  background: #6058f7;
+}
+
+/* tags model*/
+
+
+/* === TAG SELECT CONTAINER === */
+.tag-select {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+  margin-top: 5px;
+}
+
+/* === TAG BUTTON === */
+.tag-option {
+  background: #1b1f2d;
+  color: #d7d9df;
+  padding: 7px 14px;
+  border-radius: 20px;
+  /* chip style */
+  border: 1px solid #2d3144;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .2px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: .15s ease;
+}
+
+/* hover */
+.tag-option:hover {
+  background: #2d3144;
+  color: #fff;
+}
+
+/* selected */
+.tag-option.active {
+  background: #4b6bff;
+  border-color: #4b6bff;
+  color: white;
+  box-shadow: 0 4px 12px rgba(75, 107, 255, 0.35);
+}
+
+/* === FIX: Prevent inheriting button styles === */
+.modal-box .tag-option {
+  width: auto !important;
+  display: inline-flex !important;
+}
+
+/* Extra smoothing — biar rapih */
+.tag-select .tag-option:active {
+  transform: scale(0.96);
 }

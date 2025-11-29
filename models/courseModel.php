@@ -33,13 +33,18 @@ class courseModel extends Connection
 
   public function insertCourse($data)
   {
-    $query = $this->db->prepare("INSERT INTO courses(teacher_id,title,thumbnail,description)
-      VALUES(?,?,?,?)");
+
+    $query = $this->db->prepare("
+INSERT INTO courses (teacher_id, title, thumbnail, description, tags)
+VALUES(?,?,?,?,?)
+");
+
     return $query->execute([
       $data['teacher_id'],
       $data['title'],
       $data['thumbnail'],
-      $data['description']
+      $data['description'],
+      $data['tags']
     ]);
   }
 
