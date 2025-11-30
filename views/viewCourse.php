@@ -14,6 +14,7 @@ $no = 1;
 <head>
   <meta charset="UTF-8">
   <link rel="stylesheet" href="css/style.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
   <link rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="css/style.css">
@@ -79,9 +80,9 @@ $no = 1;
             <label style="color:white;">Description</label>
             <textarea name="description" rows="3" required></textarea>
 
-            <label>Tech Stack:</label>
+            <label style="color:white;" >Tech Stack:</label>
 
-            <div class="tag-select">
+            <div style="color:white;" class="tag-select">
               <button type="button" class="tag-option" data-tag="html">HTML</button>
               <button type="button" class="tag-option" data-tag="css">CSS</button>
               <button type="button" class="tag-option" data-tag="js">JavaScript</button>
@@ -92,8 +93,9 @@ $no = 1;
 
             <input type="hidden" name="tags" id="tags_json">
 
-            <button type="submit">Save Course</button>
-            <button type="button" onclick="closeCreateCourse()" class="btn-cancel">Cancel</button>
+            <button  style="background-color:green; margin-bottom:15px;" type="submit">Save Course</button>
+
+            <button style="background-color:red;"type="button" onclick="closeCreateCourse()" class="btn-cancel">Cancel</button>
 
           </form>
 
