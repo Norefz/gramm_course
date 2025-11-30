@@ -157,11 +157,11 @@ body {
 
 /* CARD/ */
 
+
+/* CARD BASE */
 .card {
-  margin-top: 100px;
-  margin-left: 100px;
+  margin-top: 50px;
   width: 331px;
-  /* background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); */
   background-color: #1F4FA3;
   border-radius: 25px;
   overflow: hidden;
@@ -169,11 +169,9 @@ body {
   position: relative;
 }
 
+/* HEADER IMAGE */
 .card-header {
-  position: relative;
-  padding: 15px 15px;
-  /* background: linear-gradient(135deg, #0f2b5c 0%, #1e4a8a 100%); */
-
+  padding: 15px;
   background-color: #173DC6;
   display: flex;
   align-items: center;
@@ -183,13 +181,8 @@ body {
 .thumbnail-container {
   width: 310px;
   height: 160px;
-  background: linear-gradient(135deg, #1a3a6b 0%, #2a4a7a 100%);
+  background: #2a4a7a;
   border-radius: 15px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  position: relative;
   overflow: hidden;
 }
 
@@ -199,30 +192,16 @@ body {
   object-fit: cover;
 }
 
-.instructor-img {
-  position: absolute;
-  bottom: -50px;
-  right: 20px;
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  border: 4px solid #1e4a8a;
-  /* background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); */
-  z-index: 3;
-  display: none;
-}
-
+/* BODY */
 .card-body {
-  /* padding: 12px; */
   padding: 10px 14px;
 }
 
+/* TITLE */
 .subtitle-row {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  margin-bottom: 3px;
-  margin-top: -15px;
+  margin-top: -10px;
 }
 
 .subtitle {
@@ -232,6 +211,7 @@ body {
   color: white;
 }
 
+/* RATING */
 .rating {
   display: flex;
   align-items: center;
@@ -240,117 +220,125 @@ body {
 
 .star {
   color: #FFB800;
-  font-size: 24px;
+  font-size: 22px;
 }
 
 .rating-value {
-  font-family: 'Outfit', sans-serif;
-  font-weight: 600;
-  font-size: 20px;
   color: white;
+  font-family: 'Outfit';
+  font-weight: 600;
+  font-size: 18px;
 }
 
+/* DESCRIPTION */
 .description {
-  font-family: 'Outfit', sans-serif;
-  font-size: 16px;
+  margin-top: -10px;
   color: rgba(255, 255, 255, 0.85);
-  line-height: 1.5;
-  margin-top: -15px;
-  /* DARI DEFAULT 16px → 2px */
-  /* margin-bottom: 14px; */
+  font-family: 'Outfit';
+  font-size: 16px;
 }
 
+/* TAG BADGES */
 .tech-stack {
-  cursor: pointer;
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 28px;
+  margin-top: 12px;
+  margin-bottom: 40px;
+  /* supaya tidak nabrak tombol */
 }
 
 .tech-badge {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 1px 15px;
+  padding: 3px 14px;
   border-radius: 10px;
-  font-family: 'Outfit', sans-serif;
-  font-size: 10px;
-  font-weight: 600;
   color: white;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  font-family: 'Outfit';
+  font-size: 11px;
+  font-weight: 600;
+  gap: 8px;
 }
 
+/* COLORS */
 .tech-badge.html {
-  background: #E44D26 !important;
+  background: #E44D26;
 }
 
 .tech-badge.css {
-  background: #1572B6 !important;
-}
-
-.tech-badge.js {
-  background: #F7DF1E !important;
-  color: #222 !important;
+  background: #1572B6;
 }
 
 .tech-badge.php {
-  background: #777BB4 !important;
+  background: #777BB4;
+}
+
+.tech-badge.git {
+  background: #F1502F;
 }
 
 .tech-badge.react {
-  background: #61DAFB !important;
-  color: #000 !important;
+  background: #61DAFB;
+  color: #000;
 }
 
 .tech-badge.vue {
-  background: #41B883 !important;
-}
-
-.tech-stack span {
-  font-size: 12px;
-}
-
-.tech-icon {
-  width: 20px;
-  color: white;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  padding: 2px;
-}
-
-/*Tag Helper*/
-.tech-badge.html {
-  background: #e98b24;
-}
-
-.tech-badge.css {
-  background: #2d74ff;
-}
-
-.tech-badge.php {
-  background: #8e44ff;
-}
-
-.tech-badge.react {
-  background: #61dafb;
-}
-
-.tech-badge.lua {
-  background: #2c2c54;
+  background: #41B883;
 }
 
 .tech-badge.js {
-  background: #e98b24;
+  background: #F7DF1E;
+  color: #222;
 }
 
+/* ICON */
 .tech-icon i {
-  font-size: 25px;
-  color: white;
+  font-size: 18px;
 }
+
+/* ACTION BUTTONS */
+.card-actions {
+  position: relative;
+  bottom: 15px;
+  left: 202px;
+  gap: 12px;
+}
+
+.btn-action {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background-color: red;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.btn-action i {
+  font-size: 20px;
+}
+
+/* EDIT BTN */
+.btn-action.edit {
+  background: #22c55e;
+}
+
+.btn-action.edit:hover {
+  background: #16a34a;
+}
+
+/* DELETE BTN */
+.btn-action.delete {
+  background: #ef4444;
+}
+
+.btn-action.delete:hover {
+  background: #dc2626;
+}
+
 
 /*Button Buat Create Sementara*/
 .btn-create-course {

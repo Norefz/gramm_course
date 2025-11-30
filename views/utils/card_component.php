@@ -1,5 +1,5 @@
 <?php /* require_once "../utils/tag_helper.php"; */
-
+var_dump($tagLower);
 var_dump($course['tags']);
 var_dump(json_decode($course['tags'], true));
 require_once __DIR__ . "/tag_helper.php";
@@ -60,15 +60,27 @@ require_once __DIR__ . "/tag_helper.php";
           <span>CSS</span>
         </div>
 
-        <div class="tech-badge php">
+        <div class="tech-badge git">
           <div class="tech-icon">
-            <i class="fa-brands fa-php"></i>
+            <i class="fa-brands fa-git"></i>
           </div>
-          <span>PHP</span>
+          <span>Git</span>
         </div>
 
       <?php endif; ?>
 
+    </div>
+
+    <div class="card-actions">
+      <a href="../controllers/course_edit.php?id=<?= $course['course_id'] ?>" class="btn-action edit">
+        <i class="fa-solid fa-pen-to-square"></i>
+      </a>
+
+      <a href="../controllers/course_delete.php?id=<?= $course['course_id'] ?>"
+        class="btn-action delete"
+        onclick="return confirm('Are you sure you want to delete this course?');">
+        <i class="fa-solid fa-trash"></i>
+      </a>
     </div>
 
   </div>
