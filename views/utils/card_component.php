@@ -42,6 +42,7 @@ require_once __DIR__ . "/tag_helper.php";
         foreach ($tags as $tag):
           $tagLower = strtolower($tag);
       ?>
+
           <div class="tech-badge <?= $tagLower ?>">
             <div class="tech-icon">
               <i class="<?= getTagIcon($tagLower) ?>"></i>
@@ -72,9 +73,13 @@ require_once __DIR__ . "/tag_helper.php";
     </div>
 
     <div class="card-actions">
-      <a href="../controllers/course_edit.php?id=<?= $course['course_id'] ?>" class="btn-action edit">
+
+      <a href="javascript:void(0)"
+        class="btn-action edit"
+        onclick='openEditCourse(<?= json_encode($course) ?>)'>
         <i class="fa-solid fa-pen-to-square"></i>
       </a>
+
 
       <a href="../controllers/course_delete.php?id=<?= $course['course_id'] ?>"
         class="btn-action delete"

@@ -48,17 +48,29 @@ VALUES(?,?,?,?,?)
     ]);
   }
 
+
   public function updateCourse($id, $data)
   {
-    $query = $this->db->prepare("UPDATE courses set teacher_id = ?, title= ?,thumbnail= ?,description= ?  WHERE course_id= ?");
+    $query = $this->db->prepare("
+        UPDATE courses 
+        SET teacher_id = ?, 
+            title = ?, 
+            thumbnail = ?, 
+            description = ?, 
+            tags = ?
+        WHERE course_id = ?
+    ");
+
     return $query->execute([
       $data['teacher_id'],
       $data['title'],
       $data['thumbnail'],
       $data['description'],
+      $data['tags'],   // <= ini penting
       $id
     ]);
   }
+
 
   public function deleteCourse($id)
   {

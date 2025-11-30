@@ -137,6 +137,134 @@ $no = 1;
       document.getElementById("modal-create").remove();
     }
   </script>
+
+
+  <script>
+    let editTags = [];
+
+    function openEditCourse(course) {
+
+      // Hapus modal sebelumnya
+      const old = document.getElementById("modal-edit");
+      if (old) old.remove();
+
+      // Parse tags JSON
+      try {
+        editTags = JSON.parse(course.tags);
+      } catch (e) {
+        editTags = [];
+      }
+
+      const html = `
+      <div class="modal-overlay" id="modal-edit">
+        <div class="modal-box">
+          <h2>Edit Course</h2>
+
+          <form action="../controllers/course_update.php" method="POST">
+
+            <input type="hidden" name="course_id" value="${course.course_id}">
+
+            <label style="color:white;">Teacher</label>
+            <select name="teacher_id" id="edit_teacher_select" required>
+              <option value="">-- Select Teacher --</option>
+              ${generateTeacherOptions()}
+            </select>
+
+            <label style="color:white;">Title</label>
+            <input type="text" name="title" value="${course.title}" required>
+
+            <label style="color:white;">Thumbnail URL</label>
+            <input type="text" name="thumbnail" value="${course.thumbnail}" required>
+
+            <label style="color:white;">Description</label>
+            <textarea name="description" rows="3" required>${course.description}</textarea>
+
+            <label style="color:white;">Tech Stack:</label>
+
+            <div class="tag-select" id="edit-tag-select">
+              ${generateTagButtons()}
+            </div>
+
+            <input type="hidden" name="tags" id="edit_tags_json">
+
+            <button style="background-color:green; margin-bottom:15px;" type="submit">
+              Update Course
+            </button>
+
+            <button style="background-color:red;" type="button"
+              onclick="closeEditCourse()">
+              Cancel
+            </button>
+
+          </form>
+        </div>
+      </div>
+    `;
+
+      document.body.insertAdjacentHTML("beforeend", html);
+
+      document.getElementById("edit_teacher_select").value = course.teacher_id;
+
+      activateEditTagButtons();
+      highlightActiveTags();
+    }
+
+    function generateTeacherOptions() {
+      return `<?php
+              $teachers = (new teacherModel())->getAllTeachers();
+              foreach ($teachers as $t) {
+                echo "<option value='{$t['teacher_id']}'>{$t['username']}</option>";
+              }
+              ?>`;
+    }
+
+    function generateTagButtons() {
+      const tags = ["html", "css", "js", "php", "react", "vue"];
+      return tags.map(t => `
+        <button type="button" class="tag-option" data-tag="${t}">
+            ${t.toUpperCase()}
+        </button>
+    `).join("");
+    }
+
+    function activateEditTagButtons() {
+      const buttons = document.querySelectorAll("#modal-edit .tag-option");
+
+      buttons.forEach(btn => {
+        btn.addEventListener("click", function() {
+          const tag = this.dataset.tag;
+
+          if (editTags.includes(tag)) {
+            editTags = editTags.filter(t => t !== tag);
+            this.classList.remove("active");
+          } else {
+            editTags.push(tag);
+            this.classList.add("active");
+          }
+
+          document.getElementById("edit_tags_json").value = JSON.stringify(editTags);
+        });
+      });
+    }
+
+    function highlightActiveTags() {
+      setTimeout(() => {
+        document.querySelectorAll("#modal-edit .tag-option").forEach(btn => {
+          if (editTags.includes(btn.dataset.tag)) {
+            btn.classList.add("active");
+          }
+        });
+
+        document.getElementById("edit_tags_json").value = JSON.stringify(editTags);
+      }, 50);
+    }
+
+    function closeEditCourse() {
+      const modal = document.getElementById("modal-edit");
+      if (modal) modal.remove();
+    }
+  </script>
+
 </body>
 
 </html>
