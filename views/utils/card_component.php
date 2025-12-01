@@ -1,7 +1,7 @@
 <?php /* require_once "../utils/tag_helper.php"; */
-var_dump($tagLower);
-var_dump($course['tags']);
-var_dump(json_decode($course['tags'], true));
+// var_dump($tagLower);
+// var_dump($course['tags']);
+// var_dump(json_decode($course['tags'], true));
 require_once __DIR__ . "/tag_helper.php";
 ?>
 <!DOCTYPE html>

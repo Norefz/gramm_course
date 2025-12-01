@@ -28,7 +28,6 @@ $no = 1;
 
   <!-- Modal injected here -->
   <div id="auth-modal"></div>
-
   <div class="course-grid">
     <?php foreach ($courses as $course): ?>
       <?php include "utils/card_component.php"; ?>
