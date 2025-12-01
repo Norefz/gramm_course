@@ -314,33 +314,67 @@ $tags = array_unique($tags); // hapus duplikat
     }
   </script>
   //tag function in searchbar
+
+
   <script>
+    let selectedCategoryTags = [];
+
+    /* === Apply filter ke card === */
+    function applyFilter() {
+      const cards = document.querySelectorAll(".card");
+
+      // Jika tidak ada tag → tampilkan semua
+      if (selectedCategoryTags.length === 0) {
+        cards.forEach(card => (card.style.display = "block"));
+        return;
+      }
+
+      // Filter berdasarkan semua tag yang dipilih (AND)
+      cards.forEach(card => {
+        const tags = card.dataset.tags.split(","); // "html,css,js"
+
+        const matchAll = selectedCategoryTags.every(tag =>
+          tags.includes(tag)
+        );
+
+        card.style.display = matchAll ? "block" : "none";
+      });
+    }
+
+    /* === Ketika klik sebuah tag === */
     document.querySelectorAll(".tag-badge").forEach(btn => {
-
       btn.addEventListener("click", () => {
-        const tag = btn.classList[1]; // html, css, js, react, dll
+        const tag = btn.classList[1]; // class kedua adalah tag name
 
-        const cards = document.querySelectorAll(".card");
+        // toggle ON/OFF
+        if (selectedCategoryTags.includes(tag)) {
+          selectedCategoryTags = selectedCategoryTags.filter(t => t !== tag);
+          btn.classList.remove("active");
+        } else {
+          selectedCategoryTags.push(tag);
+          btn.classList.add("active");
+        }
 
-        cards.forEach(card => {
-          const tags = card.dataset.tags.split(",");
-
-          if (tags.includes(tag)) {
-            card.style.display = "block";
-          } else {
-            card.style.display = "none";
-          }
-        });
+        applyFilter();
       });
     });
 
-    // Reset Filter (all category)
+    /* === Reset ke semua category === */
     document.querySelector(".all-category-btn").addEventListener("click", () => {
-      document.querySelectorAll(".card").forEach(card => {
-        card.style.display = "block";
-      });
+      selectedCategoryTags = [];
+
+      // hapus highlight semua tag
+      document.querySelectorAll(".tag-badge").forEach(btn =>
+        btn.classList.remove("active")
+      );
+
+      applyFilter();
     });
   </script>
+
+
+
+
 
 </body>
 

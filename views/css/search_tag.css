@@ -135,3 +135,10 @@ h2 {
 .tag-badge.js {
   background: #F7DF1E;
 }
+
+
+.tag-badge.active {
+  outline: 3px solid #fff;
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+}
