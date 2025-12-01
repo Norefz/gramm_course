@@ -16,7 +16,6 @@ require_once __DIR__ . "/tag_helper.php";
 </head>
 
 <body>
-
   <div style="background-color:#1F4FA3 ; border-radius: 25px; " class="card">
 
     <div class="card-header">

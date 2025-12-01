@@ -36,7 +36,7 @@ $no = 1;
   </div>
 
 
-  <button class="btn-create-course" onclick="openCreateCourse()">+ Create Course</button>
+  <button class=" btn-create-course" onclick="openCreateCourse()">+ Create Course</button>
   <div class="spacer"></div>
 
   <?php renderFooter(); ?>
