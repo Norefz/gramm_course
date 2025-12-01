@@ -50,24 +50,31 @@ $tags = array_unique($tags); // hapus duplikat
   <!-- Search ANd TAG Button -->
 
 
-  <div class="course-container">
+
+  <div class="container">
     <h1>Browser Course</h1>
-    <div class="search-row">
-      <input type="text" class="search-box" placeholder="🔍 search the product">
-    </div>
+    <input type="text" class="search-box" placeholder="🔍 search the product">
+
     <div class="categories-header">
       <h2>Categories</h2>
       <button class="all-category-btn">all category</button>
     </div>
+
+
     <div class="categories">
-      <?php foreach ($tags as $tag): ?>
-        <button class="tech-badge <?= strtolower($tag) ?>">
-          <i class="<?= getTagIcon(strtolower($tag)) ?>"></i>
-          <?= htmlspecialchars($tag) ?>
+      <?php foreach ($tags as $tag):
+        $tagLower = strtolower($tag);
+        $iconClass = getTagIcon($tagLower); // returns e.g. 'fa-brands fa-js'
+      ?>
+        <button class="category-pill <?= htmlspecialchars($tagLower) ?>">
+          <i class="<?= htmlspecialchars($iconClass) ?>" aria-hidden="true"></i>
+          <?= htmlspecialchars(ucfirst($tag)) ?>
         </button>
       <?php endforeach; ?>
     </div>
+
   </div>
+
 
 
   <div class="course-grid">
