@@ -11,12 +11,14 @@ require_once __DIR__ . "/tag_helper.php";
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title></title>
-  <link href="css/style.css" rel="stylesheet">
   <link href="../css/button_action.css" rel="stylesheet">
+  <link href="../css/card_component.css" rel="stylesheet">
 </head>
 
 <body>
-  <div class="card">
+
+  <div style="background-color:#1F4FA3 ; border-radius: 25px; " class="card">
+
     <div class="card-header">
       <div class="thumbnail-container">
         <img src="<?= htmlspecialchars($course['thumbnail']) ?>" alt="<?= htmlspecialchars($course['title']) ?>"
