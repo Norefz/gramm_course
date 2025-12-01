@@ -6,6 +6,8 @@
   font-family: 'Outfit', sans-serif;
 }
 
+
+
 h1 {
   font-family: 'Urbanist', sans-serif;
   font-size: 2.5rem;
@@ -58,7 +60,16 @@ h2 {
   gap: 1rem;
   margin-bottom: 3rem;
   flex-wrap: wrap;
+  height: 50px;
 }
+
+/* .tech-badge i { */
+/*   font-size: 33px; */
+/* } */
+
+/* .tech-badge { */
+/*   font-size: 1rem; */
+/* } */
 
 .category-btn {
   padding: 0.8rem 1.5rem;
@@ -75,40 +86,4 @@ h2 {
 
 .category-btn:hover {
   transform: translateY(-2px);
-}
-
-/* Color categories */
-.cat-html {
-  background: #e67e22;
-  color: white;
-}
-
-.cat-css {
-  background: #3498db;
-  color: white;
-}
-
-.cat-php {
-  background: #8b5cf6;
-  color: white;
-}
-
-.cat-react {
-  background: #2563eb;
-  color: white;
-}
-
-.cat-lua {
-  background: #10b981;
-  color: white;
-}
-
-.cat-vue {
-  background: #dc2626;
-  color: white;
-}
-
-.cat-rust {
-  background: #f97316;
-  color: white;
 }
