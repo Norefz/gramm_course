@@ -50,6 +50,7 @@ $tags = array_unique($tags); // hapus duplikat
 
 
 
+
   <div class="container">
     <h1>Browser Course</h1>
     <input type="text" class="search-box" placeholder="🔍 search the product">
@@ -59,13 +60,14 @@ $tags = array_unique($tags); // hapus duplikat
       <button class="all-category-btn">all category</button>
     </div>
 
-
     <div class="categories">
       <?php foreach ($tags as $tag):
         $tagLower = strtolower($tag);
-        $iconClass = getTagIcon($tagLower); // returns e.g. 'fa-brands fa-js'
+        $iconClass = getTagIcon($tagLower);
       ?>
-        <button class="tag-badge <?= htmlspecialchars($tagLower) ?>">
+        <button
+          class="tag-badge <?= htmlspecialchars($tagLower) ?>"
+          data-tag="<?= htmlspecialchars($tagLower) ?>">
           <i class="<?= htmlspecialchars($iconClass) ?>" aria-hidden="true"></i>
           <?= htmlspecialchars(ucfirst($tag)) ?>
         </button>
@@ -74,6 +76,7 @@ $tags = array_unique($tags); // hapus duplikat
 
     <h1>Course</h1>
   </div>
+
 
 
 
@@ -317,59 +320,125 @@ $tags = array_unique($tags); // hapus duplikat
 
 
   <script>
-    let selectedCategoryTags = [];
+    // ==============================
+    // 1. DOM ELEMENTS
+    // ==============================
+    const searchInput = document.querySelector(".search-box");
+    const tagButtons = document.querySelectorAll(".tag-badge");
+    const cards = document.querySelectorAll(".card");
 
-    /* === Apply filter ke card === */
+    let activeTags = []; // MULTI-SELECT TAGS
+
+
+    // ==============================
+    // 2. APPLY FILTER (SEARCH + TAG)
+    // ==============================
     function applyFilter() {
-      const cards = document.querySelectorAll(".card");
+      const searchText = searchInput.value.toLowerCase().trim();
 
-      // Jika tidak ada tag → tampilkan semua
-      if (selectedCategoryTags.length === 0) {
-        cards.forEach(card => (card.style.display = "block"));
-        return;
-      }
-
-      // Filter berdasarkan semua tag yang dipilih (AND)
       cards.forEach(card => {
-        const tags = card.dataset.tags.split(","); // "html,css,js"
+        const title = card.querySelector(".subtitle").textContent.toLowerCase();
+        const description = card.querySelector(".description").textContent.toLowerCase();
 
-        const matchAll = selectedCategoryTags.every(tag =>
-          tags.includes(tag)
-        );
+        // Ambil semua tags di card
+        const cardTags = Array.from(card.querySelectorAll(".tech-badge"))
+          .map(t => t.classList[1]); // ambil class kedua (html, css, js, dll)
 
-        card.style.display = matchAll ? "block" : "none";
+        let matchSearch =
+          title.includes(searchText) ||
+          description.includes(searchText) ||
+          cardTags.some(tag => tag.includes(searchText));
+
+        let matchTag =
+          activeTags.length === 0 ||
+          activeTags.every(tag => cardTags.includes(tag));
+
+        if (matchSearch && matchTag) {
+          card.style.display = "block";
+        } else {
+          card.style.display = "none";
+        }
       });
     }
 
-    /* === Ketika klik sebuah tag === */
-    document.querySelectorAll(".tag-badge").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const tag = btn.classList[1]; // class kedua adalah tag name
 
-        // toggle ON/OFF
-        if (selectedCategoryTags.includes(tag)) {
-          selectedCategoryTags = selectedCategoryTags.filter(t => t !== tag);
+    // ==============================
+    // 3. UPDATE URL PARAMETER
+    // ==============================
+    function updateURL() {
+      const params = new URLSearchParams();
+
+      if (searchInput.value.trim() !== "") {
+        params.set("search", searchInput.value.trim());
+      }
+
+      if (activeTags.length > 0) {
+        params.set("tags", activeTags.join(","));
+      }
+
+      const newURL = window.location.pathname + "?" + params.toString();
+      window.history.replaceState({}, "", newURL);
+    }
+
+
+    // ==============================
+    // 4. HANDLE SEARCH INPUT
+    // ==============================
+    searchInput.addEventListener("input", () => {
+      updateURL();
+      applyFilter();
+    });
+
+
+    // ==============================
+    // 5. HANDLE TAG BUTTON CLICK
+    // ==============================
+    tagButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tag = btn.dataset.tag; // misal "html" atau "react"
+
+        if (activeTags.includes(tag)) {
+          activeTags = activeTags.filter(t => t !== tag);
           btn.classList.remove("active");
         } else {
-          selectedCategoryTags.push(tag);
+          activeTags.push(tag);
           btn.classList.add("active");
         }
 
+        updateURL();
         applyFilter();
       });
     });
 
-    /* === Reset ke semua category === */
-    document.querySelector(".all-category-btn").addEventListener("click", () => {
-      selectedCategoryTags = [];
 
-      // hapus highlight semua tag
-      document.querySelectorAll(".tag-badge").forEach(btn =>
-        btn.classList.remove("active")
-      );
+    // ==============================
+    // 6. LOAD FILTERS FROM URL
+    // ==============================
+    function loadURLFilters() {
+      const params = new URLSearchParams(window.location.search);
+
+      const search = params.get("search");
+      const tags = params.get("tags");
+
+      // Load search
+      if (search) {
+        searchInput.value = search;
+      }
+
+      // Load tags
+      if (tags) {
+        activeTags = tags.split(",");
+
+        activeTags.forEach(tag => {
+          const btn = document.querySelector(`.tag-badge[data-tag="${tag}"]`);
+          if (btn) btn.classList.add("active");
+        });
+      }
 
       applyFilter();
-    });
+    }
+
+    loadURLFilters();
   </script>
 
 
