@@ -1,0 +1,108 @@
+/* SEARCH BUTTON and tag/ */
+
+.course-container {
+  width: 100%;
+  padding: 40px 80px;
+  color: white;
+  font-family: 'Outfit', sans-serif;
+}
+
+/* Title */
+.course-container h1 {
+  font-size: 34px;
+  margin-bottom: 10px;
+}
+
+/* Search */
+.search-row {
+  margin-bottom: 30px;
+}
+
+.search-box {
+  width: 330px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  border: 1px solid #455372;
+  background: #0f172a;
+  color: #cbd5e1;
+  outline: none;
+}
+
+/* Category Header */
+.categories-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.categories-header h2 {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+/* All Category Btn */
+.all-category-btn {
+  background: #2196f3;
+  color: white;
+  border: none;
+  padding: 9px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* Category Pills */
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.category-pill {
+  padding: 8px 20px;
+  font-size: 14px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: white;
+}
+
+.category-pill i {
+  margin-right: 6px;
+  font-size: 16px;
+}
+
+/* Colors */
+
+/*Tag Helper*/
+.tech-badge.html {
+  background: #e98b24;
+}
+
+.tech-badge.css {
+  background: #2d74ff;
+}
+
+.tech-badge.php {
+  background: #8e44ff;
+}
+
+.tech-badge.react {
+  background: #61dafb;
+}
+
+.tech-badge.lua {
+  background: #2c2c54;
+}
+
+.tech-badge.js {
+  background: #e98b24;
+}
+
+.tech-icon i {
+  font-size: 25px;
+  color: white;
+}

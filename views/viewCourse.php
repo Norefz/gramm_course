@@ -4,10 +4,27 @@ require_once __DIR__ . "/../autoload.php";
 require_once "utils/navbar.php";
 require_once "utils/footer.php";
 require_once "utils/auth.php";
+require_once "../views/utils/tag_helper.php";
 
 $data = new courseModel();
 $courses = $data->selectCourse();
 $no = 1;
+$tags = [];
+
+foreach ($courses as $course) {
+  if (!empty($course['tags'])) {
+    $decoded = json_decode($course['tags'], true);
+
+    if (is_array($decoded)) {
+      foreach ($decoded as $t) {
+        $tags[] = ucfirst($t); // HTML -> Html
+      }
+    }
+  }
+}
+
+$tags = array_unique($tags); // hapus duplikat
+?>
 ?>
 <html lang="en">
 
@@ -19,6 +36,7 @@ $no = 1;
   <link rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/search_tag.css">
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
 
@@ -28,6 +46,30 @@ $no = 1;
 
   <!-- Modal injected here -->
   <div id="auth-modal"></div>
+
+  <!-- Search ANd TAG Button -->
+
+
+  <div class="course-container">
+    <h1>Browser Course</h1>
+    <div class="search-row">
+      <input type="text" class="search-box" placeholder="🔍 search the product">
+    </div>
+    <div class="categories-header">
+      <h2>Categories</h2>
+      <button class="all-category-btn">all category</button>
+    </div>
+    <div class="categories">
+      <?php foreach ($tags as $tag): ?>
+        <button class="tech-badge <?= strtolower($tag) ?>">
+          <i class="<?= getTagIcon(strtolower($tag)) ?>"></i>
+          <?= htmlspecialchars($tag) ?>
+        </button>
+      <?php endforeach; ?>
+    </div>
+  </div>
+
+
   <div class="course-grid">
     <?php foreach ($courses as $course): ?>
       <?php include "utils/card_component.php"; ?>
