@@ -296,49 +296,6 @@ body {
   font-size: 18px;
 }
 
-/* ACTION BUTTONS */
-.card-actions {
-  position: relative;
-  bottom: 15px;
-  left: 202px;
-  gap: 12px;
-}
-
-.btn-action {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background-color: red;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  cursor: pointer;
-  transition: .25s;
-}
-
-.btn-action i {
-  font-size: 20px;
-}
-
-/* EDIT BTN */
-.btn-action.edit {
-  background: #22c55e;
-}
-
-.btn-action.edit:hover {
-  background: #16a34a;
-}
-
-/* DELETE BTN */
-.btn-action.delete {
-  background: #ef4444;
-}
-
-.btn-action.delete:hover {
-  background: #dc2626;
-}
-
 
 /*Button Buat Create Sementara*/
 .btn-create-course {
