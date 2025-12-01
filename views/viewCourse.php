@@ -25,7 +25,6 @@ foreach ($courses as $course) {
 
 $tags = array_unique($tags); // hapus duplikat
 ?>
-?>
 <html lang="en">
 
 <head>
@@ -66,13 +65,14 @@ $tags = array_unique($tags); // hapus duplikat
         $tagLower = strtolower($tag);
         $iconClass = getTagIcon($tagLower); // returns e.g. 'fa-brands fa-js'
       ?>
-        <button class="tech-badge <?= htmlspecialchars($tagLower) ?>">
+        <button class="tag-badge <?= htmlspecialchars($tagLower) ?>">
           <i class="<?= htmlspecialchars($iconClass) ?>" aria-hidden="true"></i>
           <?= htmlspecialchars(ucfirst($tag)) ?>
         </button>
       <?php endforeach; ?>
     </div>
 
+    <h1>Course</h1>
   </div>
 
 
@@ -312,6 +312,34 @@ $tags = array_unique($tags); // hapus duplikat
       const modal = document.getElementById("modal-edit");
       if (modal) modal.remove();
     }
+  </script>
+  //tag function in searchbar
+  <script>
+    document.querySelectorAll(".tag-badge").forEach(btn => {
+
+      btn.addEventListener("click", () => {
+        const tag = btn.classList[1]; // html, css, js, react, dll
+
+        const cards = document.querySelectorAll(".card");
+
+        cards.forEach(card => {
+          const tags = card.dataset.tags.split(",");
+
+          if (tags.includes(tag)) {
+            card.style.display = "block";
+          } else {
+            card.style.display = "none";
+          }
+        });
+      });
+    });
+
+    // Reset Filter (all category)
+    document.querySelector(".all-category-btn").addEventListener("click", () => {
+      document.querySelectorAll(".card").forEach(card => {
+        card.style.display = "block";
+      });
+    });
   </script>
 
 </body>

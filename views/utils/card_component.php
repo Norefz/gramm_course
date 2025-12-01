@@ -16,7 +16,7 @@ require_once __DIR__ . "/tag_helper.php";
 </head>
 
 <body>
-  <div style="background-color:#1F4FA3 ; border-radius: 25px; " class="card">
+  <div data-tags='<?= strtolower(implode(",", json_decode($course["tags"], true))) ?>' style="background-color:#1F4FA3 ; border-radius: 25px; " class="card">
 
     <div class="card-header">
       <div class="thumbnail-container">

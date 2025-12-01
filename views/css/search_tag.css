@@ -2,17 +2,19 @@
   max-width: 1400px;
   margin: 0 auto;
   padding: 3rem 2rem;
+  margin-left: 200px;
   color: white;
   font-family: 'Outfit', sans-serif;
 }
 
 
 
-h1 {
+.container h1 {
   font-family: 'Urbanist', sans-serif;
   font-size: 2.5rem;
   font-weight: 700;
   margin-bottom: 1.5rem;
+
 }
 
 .search-box {
@@ -44,6 +46,7 @@ h2 {
   background: #0ea5e9;
   color: white;
   border: none;
+  margin-right: -102px;
   padding: 0.7rem 2rem;
   border-radius: 8px;
   font-size: 1rem;
@@ -86,4 +89,49 @@ h2 {
 
 .category-btn:hover {
   transform: translateY(-2px);
+}
+
+.tag-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-radius: 15px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 17px;
+  color: white;
+}
+
+.tag-badge i {
+  font-size: 27px;
+}
+
+.tag-badge.html {
+  background: #E44D26;
+}
+
+.tag-badge.css {
+  background: #1572B6;
+}
+
+.tag-badge.php {
+  background: #777BB4;
+}
+
+.tag-badge.git {
+  background: #F1502F;
+}
+
+.tag-badge.react {
+  background: #61DAFB;
+}
+
+.tag-badge.vue {
+  background: #41B883;
+}
+
+.tag-badge.js {
+  background: #F7DF1E;
 }

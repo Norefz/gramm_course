@@ -1,12 +1,13 @@
 /* CARD BASE */
 
 .course-grid {
+  margin-top: -70px;
   width: 100%;
   display: grid;
   grid-template-columns: repeat(4, 343px);
   gap: 20px;
   justify-content: center;
-  padding: 20px;
+  padding: 10px;
 }
 
 
