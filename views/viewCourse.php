@@ -66,7 +66,7 @@ $tags = array_unique($tags); // hapus duplikat
         $tagLower = strtolower($tag);
         $iconClass = getTagIcon($tagLower); // returns e.g. 'fa-brands fa-js'
       ?>
-        <button class="category-pill <?= htmlspecialchars($tagLower) ?>">
+        <button class="tech-badge <?= htmlspecialchars($tagLower) ?>">
           <i class="<?= htmlspecialchars($iconClass) ?>" aria-hidden="true"></i>
           <?= htmlspecialchars(ucfirst($tag)) ?>
         </button>
