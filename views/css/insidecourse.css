@@ -97,13 +97,15 @@
 
 /* WHAT YOU WILL LEARN */
 .section-title {
+
   font-size: 32px;
   font-weight: 700;
-  margin-bottom: 30px;
   font-family: 'Urbanist';
 }
 
 .learning-list li {
+  position: relative;
+  bottom: 22px;
   font-size: 18px;
   padding: 8px 0;
   color: #cbd5e0;

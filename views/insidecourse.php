@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . "/../autoload.php";
 require_once "utils/navbar.php";
+require_once "../config/error.php";
+
 require_once "utils/footer.php";
 require_once "utils/auth.php";
 require_once "../views/utils/tag_helper.php";
