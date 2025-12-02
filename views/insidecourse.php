@@ -130,12 +130,21 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
       </div>
 
       <!-- COURSE CONTENT (DISABLED FOR NOW) -->
-      <div class="learning-section">
-        <h2 class="section-title"><i class="fa-solid fa-fire"></i> Course Content</h2>
+      <div class="course-content-grid">
+        <?php foreach ($contents as $c): ?>
+          <div class="course-card">
 
-        <div class="course-content">
-          <p>No content added yet.</p>
-        </div>
+            <div class="card-number">
+              <i class="fa-solid fa-fire"></i>
+            </div>
+
+            <h3 class="card-title"><?= htmlspecialchars($c['lesson_title']) ?></h3>
+
+            <p class="card-subtitle"><?= htmlspecialchars($c['lesson_description']) ?></p>
+
+            <span class="card-badge badge-watch">watch</span>
+          </div>
+        <?php endforeach; ?>
       </div>
 
     </div>

@@ -392,3 +392,88 @@ textarea {
 .badge-watch {
   background: #4299e1;
 }
+
+
+/* ─────────────────────────────────────────────
+   COURSE CONTENT CARD (STYLE SESUAI FIGMA)
+────────────────────────────────────────────── */
+
+.course-content-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin-top: 15px;
+}
+
+/* CARD */
+.course-card {
+  background: #2d3748;
+  /* WARNA CARD FIX */
+  border-radius: 14px;
+  padding: 26px;
+  position: relative;
+  transition: transform .15s ease, box-shadow .15s ease;
+  cursor: pointer;
+}
+
+.course-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+}
+
+/* FIRE ICON NUMBER */
+.card-number {
+  position: absolute;
+  top: -20px;
+  left: 26px;
+  width: 40px;
+  height: 40px;
+  background: #e53e3e;
+  /* FIRE CIRCLE */
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 17px;
+}
+
+/* TITLE */
+.card-title {
+  margin-top: 25px;
+  font-size: 20px;
+  font-weight: 700;
+  font-family: 'Urbanist', sans-serif;
+  color: #fff;
+}
+
+/* SUBTITLE */
+.card-subtitle {
+  margin-top: 6px;
+  color: #cbd5e0;
+  font-size: 14px;
+  min-height: 40px;
+}
+
+/* BADGES */
+.card-badge {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 7px 18px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+}
+
+.badge-progress {
+  background: #3182ce;
+}
+
+.badge-complete {
+  background: #48bb78;
+}
+
+.badge-watch {
+  background: #4299e1;
+}
