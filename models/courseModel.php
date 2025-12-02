@@ -35,8 +35,8 @@ class courseModel extends Connection
   {
 
     $query = $this->db->prepare("
-INSERT INTO courses (teacher_id, title, rating, thumbnail,  description, tags)
-VALUES(?,?,?,?,?,?)
+INSERT INTO courses (teacher_id, title, rating, thumbnail,  description, tags, prices)
+VALUES(?,?,?,?,?,?,?)
 ");
 
     return $query->execute([
@@ -45,7 +45,8 @@ VALUES(?,?,?,?,?,?)
       $data['rating'],
       $data['thumbnail'],
       $data['description'],
-      $data['tags']
+      $data['tags'],
+      $data['prices']
     ]);
   }
 
@@ -60,6 +61,7 @@ VALUES(?,?,?,?,?,?)
             thumbnail = ?, 
             description = ?, 
             tags = ?
+            prices = ?
         WHERE course_id = ?
     ");
 
@@ -69,7 +71,8 @@ VALUES(?,?,?,?,?,?)
       $data['rating'],
       $data['thumbnail'],
       $data['description'],
-      $data['tags'],   // <= ini penting
+      $data['tags'],
+      $data['prices'],
       $id
     ]);
   }
@@ -81,3 +84,4 @@ VALUES(?,?,?,?,?,?)
     return $query->execute([$id]);
   }
 }
+// Inside Course
