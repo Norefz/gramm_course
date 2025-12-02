@@ -2,7 +2,6 @@
 require_once __DIR__ . "/../autoload.php";
 require_once "utils/navbar.php";
 require_once "../config/error.php";
-
 require_once "utils/footer.php";
 require_once "utils/auth.php";
 require_once "../views/utils/tag_helper.php";
@@ -13,25 +12,30 @@ if (!isset($_GET['id']) || empty($_GET['id'])) {
 }
 $course_id = $_GET['id'];
 
-// Ambil model
+// Ambil CONTENT setelah course_id valid
+$contentModel = new courseContentModel();
+$contents = $contentModel->getContentsByCourse($course_id);
+
+// Ambil model lesson
 $lessonModel = new courseLessonModel();
 
 // Ambil data utama course (FULL JOIN)
 $course = $lessonModel->getFullCourseData($course_id);
-// $lessonModel->getLessonByCourseId($course_id);
 $lessons = $lessonModel->getLessonByCourseId($course_id);
 
+if (!$course) die("Course not found!");
+
+// Buat what you will learn list
 $learnList = [];
 $lessonExists = !empty($lessons) && !empty($lessons['long_description']);
+
 if (!empty($course['what_you_learn'])) {
   $learnList = array_filter(array_map('trim', explode("\n", $course['what_you_learn'])));
 } elseif (!empty($lessons['what_you_learn'])) {
   $learnList = array_filter(array_map('trim', explode("\n", $lessons['what_you_learn'])));
 }
 
-if (!$course) die("Course not found!");
-
-// Decode tags JSON
+// Decode tags
 $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 ?>
 <html lang="en">
