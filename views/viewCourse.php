@@ -45,12 +45,7 @@ $tags = array_unique($tags); // hapus duplikat
 
   <!-- Modal injected here -->
   <div id="auth-modal"></div>
-
   <!-- Search ANd TAG Button -->
-
-
-
-
   <div class="container">
     <h1>Browser Course</h1>
     <input type="text" class="search-box" placeholder="🔍 search the product">
@@ -94,9 +89,9 @@ $tags = array_unique($tags); // hapus duplikat
 
   <script src="js/auth.js"></script>
 
-
+  //creating course script
   <script>
-    let selectedTags = []; // ⬅ GLOBAL, tidak reset-reset lagi
+    let selectedTags = [];
 
     function openCreateCourse() {
 
@@ -129,9 +124,12 @@ $tags = array_unique($tags); // hapus duplikat
             <label style="color:white;">Thumbnail URL</label>
             <input type="text" name="thumbnail" required>
 
+             <label style="color:white;">Rating</label>
+             <input type="number" name="rating" required>
+
             <label style="color:white;">Description</label>
             <textarea name="description" rows="3" required></textarea>
-
+             
             <label style="color:white;" >Tech Stack:</label>
 
             <div style="color:white;" class="tag-select">
@@ -190,7 +188,7 @@ $tags = array_unique($tags); // hapus duplikat
     }
   </script>
 
-
+  // edit course script
   <script>
     let editTags = [];
 
@@ -227,6 +225,9 @@ $tags = array_unique($tags); // hapus duplikat
 
             <label style="color:white;">Thumbnail URL</label>
             <input type="text" name="thumbnail" value="${course.thumbnail}" required>
+
+               <label style="color:white;">Rating</label>
+               <input type="number" name="rating" value="${course.rating}" required>
 
             <label style="color:white;">Description</label>
             <textarea name="description" rows="3" required>${course.description}</textarea>
@@ -320,9 +321,6 @@ $tags = array_unique($tags); // hapus duplikat
 
 
   <script>
-    // ==============================
-    // 1. DOM ELEMENTS
-    // ==============================
     const searchInput = document.querySelector(".search-box");
     const tagButtons = document.querySelectorAll(".tag-badge");
     const cards = document.querySelectorAll(".card");
@@ -330,9 +328,6 @@ $tags = array_unique($tags); // hapus duplikat
     let activeTags = []; // MULTI-SELECT TAGS
 
 
-    // ==============================
-    // 2. APPLY FILTER (SEARCH + TAG)
-    // ==============================
     function applyFilter() {
       const searchText = searchInput.value.toLowerCase().trim();
 
@@ -362,9 +357,7 @@ $tags = array_unique($tags); // hapus duplikat
     }
 
 
-    // ==============================
-    // 3. UPDATE URL PARAMETER
-    // ==============================
+    //  UPDATE URL PARAMETER
     function updateURL() {
       const params = new URLSearchParams();
 
@@ -381,18 +374,14 @@ $tags = array_unique($tags); // hapus duplikat
     }
 
 
-    // ==============================
     // 4. HANDLE SEARCH INPUT
-    // ==============================
     searchInput.addEventListener("input", () => {
       updateURL();
       applyFilter();
     });
 
 
-    // ==============================
     // 5. HANDLE TAG BUTTON CLICK
-    // ==============================
     tagButtons.forEach(btn => {
       btn.addEventListener("click", () => {
         const tag = btn.dataset.tag; // misal "html" atau "react"
@@ -411,9 +400,7 @@ $tags = array_unique($tags); // hapus duplikat
     });
 
 
-    // ==============================
     // 6. LOAD FILTERS FROM URL
-    // ==============================
     function loadURLFilters() {
       const params = new URLSearchParams(window.location.search);
 

@@ -36,9 +36,7 @@ function closeAuth() {
 
 
 
-// ==========================================
 // LOGIN FUNCTION
-// ==========================================
 function loginUser() {
   const username = document.getElementById("loginUsername").value;
   const password = document.getElementById("loginPassword").value;
@@ -68,9 +66,7 @@ function loginUser() {
 
 
 
-// ==========================================
 // REGISTER FUNCTION
-// ==========================================
 function registerUser() {
   const username = document.getElementById("regUsername").value;
   const password = document.getElementById("regPassword").value;

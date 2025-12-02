@@ -35,13 +35,14 @@ class courseModel extends Connection
   {
 
     $query = $this->db->prepare("
-INSERT INTO courses (teacher_id, title, thumbnail, description, tags)
-VALUES(?,?,?,?,?)
+INSERT INTO courses (teacher_id, title, rating, thumbnail,  description, tags)
+VALUES(?,?,?,?,?,?)
 ");
 
     return $query->execute([
       $data['teacher_id'],
       $data['title'],
+      $data['rating'],
       $data['thumbnail'],
       $data['description'],
       $data['tags']
@@ -55,6 +56,7 @@ VALUES(?,?,?,?,?)
         UPDATE courses 
         SET teacher_id = ?, 
             title = ?, 
+            rating = ?, 
             thumbnail = ?, 
             description = ?, 
             tags = ?
@@ -64,6 +66,7 @@ VALUES(?,?,?,?,?)
     return $query->execute([
       $data['teacher_id'],
       $data['title'],
+      $data['rating'],
       $data['thumbnail'],
       $data['description'],
       $data['tags'],   // <= ini penting
