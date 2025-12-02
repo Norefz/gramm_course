@@ -74,7 +74,7 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
           </div>
 
           <p class="description">
-            <?= nl2br(htmlspecialchars($course['short_description'])) ?>
+            <?= nl2br(htmlspecialchars($course['long_description'])) ?>
           </p>
 
           <button class="booking-btn">
