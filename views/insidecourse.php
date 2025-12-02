@@ -95,32 +95,38 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
       </div>
 
       <!-- WHAT YOU WILL LEARN -->
+      <!-- WHAT YOU WILL LEARN -->
       <div class="learning-section">
         <h2 class="section-title">What You Will Learn</h2>
 
         <?php if ($lessonExists): ?>
+          <!-- kalau lesson ada: tampilkan list + tombol edit -->
+          <?php if (!empty($learnList)): ?>
+            <ol class="learning-list">
+              <?php foreach ($learnList as $i => $item): ?>
+                <li><?= ($i + 1) . ". " . htmlspecialchars($item) ?></li>
+              <?php endforeach; ?>
+            </ol>
+          <?php else: ?>
+            <!-- fallback (jarang terjadi) kalau lessonExists tapi learnList kosong -->
+            <p class="no-data">No learning items added yet.</p>
+          <?php endif; ?>
 
-          <ol class="learning-list">
-            <?php foreach ($learnList as $i => $item): ?>
-              <li><?= ($i + 1) . ". " . htmlspecialchars($item) ?></li>
-            <?php endforeach; ?>
-          </ol>
+          <!-- tombol edit muncul cuma di sini (ketika lesson ada) -->
+          <div style="margin-top:18px;">
+            <button onclick="openEditLesson()" class="edit-lesson-btn">Edit Lesson</button>
+          </div>
 
         <?php else: ?>
-
-          <!-- OVERLAY TAMPIL KALAU BELUM ADA LESSON -->
+          <!-- kalau belum ada lesson: overlay di tengah + tombol create -->
           <div class="lesson-overlay">
             <div class="lesson-modal">
               <h3>Lesson Not Created</h3>
-
-              <button class="create-btn"
-                onclick="openCreateLesson()">
-                Create Course
-              </button>
+              <button class="create-btn" onclick="openCreateLesson()">Create Course</button>
             </div>
           </div>
-
         <?php endif; ?>
+
       </div>
 
       <!-- COURSE CONTENT (DISABLED FOR NOW) -->
@@ -160,6 +166,33 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
       </form>
     </div>
   </div>
+
+  <!-- EDIT LESSON MODAL -->
+  <div id="editLessonModal" class="form-overlay hidden">
+    <div class="form-modal">
+      <h2>Edit Lesson</h2>
+
+      <form action="../controllers/editCourseLesson.php" method="POST">
+
+        <input type="hidden" name="course_id" value="<?= $course_id ?>">
+
+        <label>Long Description</label>
+        <textarea name="long_description" required><?= htmlspecialchars($lessons['long_description'] ?? '') ?></textarea>
+
+        <label>What You Will Learn</label>
+        <textarea name="what_you_learn" placeholder="One item per line" required><?= htmlspecialchars($lessons['what_you_learn'] ?? '') ?></textarea>
+
+        <label>Schedule</label>
+        <input type="text" name="schedule" value="<?= htmlspecialchars($lessons['schedule'] ?? '') ?>" required>
+
+        <div class="form-buttons">
+          <button type="button" class="cancel-btn" onclick="closeEditLesson()">Cancel</button>
+          <button type="submit" class="submit-btn">Save Changes</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
   <script>
     function openCreateLesson() {
       document.getElementById("lessonModal").classList.remove("hidden");
@@ -167,8 +200,18 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
     function closeLessonModal() {
       document.getElementById("lessonModal").classList.add("hidden");
+
+    }
+
+    function openEditLesson() {
+      document.getElementById("editLessonModal").classList.remove("hidden");
+    }
+
+    function closeEditLesson() {
+      document.getElementById("editLessonModal").classList.add("hidden");
     }
   </script>
+
   <?php renderFooter(); ?>
 
 </body>

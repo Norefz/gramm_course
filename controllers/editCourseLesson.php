@@ -1,8 +1,22 @@
 <?php
-$lessonModel = new courseLessonModel();
+require_once __DIR__ . "/../autoload.php";
 
-$lessonModel->updateLesson($_POST['lesson_id'], [
-  'long_description' => $_POST['long_description'],
-  'what_you_learn' => $_POST['what_you_learn'],
-  'schedule' => $_POST['schedule']
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+  die("Invalid Access");
+}
+
+$course_id = $_POST['course_id'];
+$long_description = $_POST['long_description'];
+$what_you_learn = $_POST['what_you_learn'];
+$schedule = $_POST['schedule'];
+
+$model = new courseLessonModel();
+
+$model->updateLesson($course_id, [
+  "long_description" => $long_description,
+  "what_you_learn" => $what_you_learn,
+  "schedule" => $schedule
 ]);
+
+header("Location: ../views/insidecourse.php?id=" . $course_id);
+exit;
