@@ -134,21 +134,47 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
       </div>
 
       <!-- COURSE CONTENT (DISABLED FOR NOW) -->
-      <div class="course-content-grid">
-        <?php foreach ($contents as $c): ?>
-          <div class="course-card">
+      <div class="learning-section">
+        <h2 class="section-title"><i class="fa-solid fa-fire"></i> Course Content</h2>
 
-            <div class="card-number">
-              <i class="fa-solid fa-fire"></i>
-            </div>
+        <div class="course-content-grid">
 
-            <h3 class="card-title"><?= htmlspecialchars($c['lesson_title']) ?></h3>
+          <?php if (!empty($contents)): ?>
+            <?php foreach ($contents as $i => $c): ?>
 
-            <p class="card-subtitle"><?= htmlspecialchars($c['lesson_description']) ?></p>
+              <div class="course-card">
 
-            <span class="card-badge badge-watch">watch</span>
-          </div>
-        <?php endforeach; ?>
+                <div class="card-number">
+                  <i class="fa-solid fa-fire"></i>
+                </div>
+
+                <h3 class="card-title"><?= htmlspecialchars($c['lesson_title']) ?></h3>
+
+                <p class="card-subtitle"><?= htmlspecialchars($c['lesson_description']) ?></p>
+
+                <span class="card-badge badge-watch">watch</span>
+
+                <!-- EDIT / DELETE BUTTONS -->
+                <div class="content-actions">
+                  <button class="content-edit-btn" onclick='openEditContent(<?= json_encode($c) ?>)'>
+                    <i class="fa-solid fa-pen"></i>
+                  </button>
+
+                  <a class="content-delete-btn"
+                    href="../controllers/deleteContent.php?lesson_id=<?= $c['lesson_id'] ?>&course_id=<?= $course_id ?>"
+                    onclick="return confirm('Delete this content?')">
+                    <i class="fa-solid fa-trash"></i>
+                  </a>
+                </div>
+
+              </div>
+
+            <?php endforeach; ?>
+          <?php else: ?>
+            <p>No content added yet.</p>
+          <?php endif; ?>
+
+        </div>
       </div>
 
     </div>
@@ -222,6 +248,52 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
     function closeEditLesson() {
       document.getElementById("editLessonModal").classList.add("hidden");
+    }
+  </script>
+
+  <!-- EDIT CONTENT MODAL -->
+  <div id="editContentModal" class="form-overlay hidden">
+    <div class="form-modal">
+      <h2>Edit Content</h2>
+
+      <form action="../controllers/updateCourseContent.php" method="POST">
+
+        <input type="hidden" name="lesson_id" id="edit_lesson_id">
+        <input type="hidden" name="course_id" value="<?= $course_id ?>">
+
+        <label>Lesson Title</label>
+        <input type="text" name="lesson_title" id="edit_lesson_title" required>
+
+        <label>Description</label>
+        <textarea name="lesson_description" id="edit_lesson_description" required></textarea>
+
+        <label>Video URL (optional)</label>
+        <input type="text" name="video_url" id="edit_video_url">
+
+        <label>Order Number</label>
+        <input type="number" name="order_no" id="edit_order_no">
+
+        <div class="form-buttons">
+          <button type="button" class="cancel-btn" onclick="closeEditContent()">Cancel</button>
+          <button type="submit" class="submit-btn">Save Changes</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+  <script>
+    function openEditContent(data) {
+      document.getElementById("editContentModal").classList.remove("hidden");
+
+      document.getElementById("edit_lesson_id").value = data.lesson_id;
+      document.getElementById("edit_lesson_title").value = data.lesson_title;
+      document.getElementById("edit_lesson_description").value = data.lesson_description;
+      document.getElementById("edit_video_url").value = data.video_url ?? "";
+      document.getElementById("edit_order_no").value = data.order_no ?? 1;
+    }
+
+    function closeEditContent() {
+      document.getElementById("editContentModal").classList.add("hidden");
     }
   </script>
 
