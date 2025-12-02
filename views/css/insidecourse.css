@@ -626,3 +626,20 @@ textarea {
     transform: scale(1);
   }
 }
+
+
+.create-content-btn {
+  background: #5b5bff;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: none;
+  color: white;
+  font-weight: 600;
+  margin-bottom: 20px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.create-content-btn:hover {
+  background: #7373ff;
+}

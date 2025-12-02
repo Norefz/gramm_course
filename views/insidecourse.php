@@ -161,7 +161,7 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
                   </button>
 
                   <a class="content-delete-btn"
-                    href="../controllers/deleteContent.php?lesson_id=<?= $c['lesson_id'] ?>&course_id=<?= $course_id ?>"
+                    href="../controllers/deleteCourseContent.php?lesson_id=<?= $c['lesson_id'] ?>&course_id=<?= $course_id ?>"
                     onclick="return confirm('Delete this content?')">
                     <i class="fa-solid fa-trash"></i>
                   </a>
@@ -296,6 +296,47 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
       document.getElementById("editContentModal").classList.add("hidden");
     }
   </script>
+  <!-- CREATE CONTENT MODAL -->
+  <div id="createContentModal" class="form-overlay hidden">
+    <div class="form-modal">
+      <h2>Create New Content</h2>
+
+      <form action="../controllers/createCourseContent.php" method="POST">
+
+        <input type="hidden" name="course_id" value="<?= $course_id ?>">
+
+        <label>Lesson Title</label>
+        <input type="text" name="lesson_title" required>
+
+        <label>Description</label>
+        <textarea name="lesson_description" required></textarea>
+
+        <label>Video URL (optional)</label>
+        <input type="text" name="video_url">
+
+        <label>Order Number</label>
+        <input type="number" name="order_no" value="1" required>
+
+        <div class="form-buttons">
+          <button type="button" class="cancel-btn" onclick="closeCreateContent()">Cancel</button>
+          <button type="submit" class="submit-btn">Save</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+  <script>
+    function openCreateContent() {
+      document.getElementById("createContentModal").classList.remove("hidden");
+    }
+
+    function closeCreateContent() {
+      document.getElementById("createContentModal").classList.add("hidden");
+    }
+  </script>
+  <button class="create-content-btn" onclick="openCreateContent()">
+    + Add New Content
+  </button>
 
   <?php renderFooter(); ?>
 
