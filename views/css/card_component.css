@@ -1,6 +1,7 @@
 /* CARD BASE */
 
 .course-grid {
+
   margin-top: -70px;
   width: 100%;
   display: grid;
@@ -11,20 +12,27 @@
 }
 
 
-/* .course-grid { */
-/*   display: flex; */
-/*   flex-wrap: nowrap; */
-/*   justify-content: center; */
-/* } */
+
 
 .card {
-
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    border 0.25s ease;
+  border: 2px solid transparent;
   width: 343px;
   background-color: #1F4FA3;
   border-radius: 25px;
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   position: relative;
+}
+
+/* //hover anim */
+.card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 /* HEADER IMAGE */

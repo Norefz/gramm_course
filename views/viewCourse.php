@@ -437,8 +437,26 @@ $tags = array_unique($tags); // hapus duplikat
 
     loadURLFilters();
   </script>
+  //to make card clicalbe
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll(".card").forEach(card => {
 
+        card.addEventListener("click", function(e) {
 
+          // Cegah klik pada tombol edit / delete
+          if (e.target.closest(".btn-action")) return;
+
+          const id = this.dataset.id;
+          if (id) {
+            window.location.href = `insidecourse.php?id=${id}`;
+          }
+
+        });
+
+      });
+    });
+  </script>
 
 
 

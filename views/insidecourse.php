@@ -18,6 +18,16 @@ $lessonModel = new courseLessonModel();
 
 // Ambil data utama course (FULL JOIN)
 $course = $lessonModel->getFullCourseData($course_id);
+// $lessonModel->getLessonByCourseId($course_id);
+$lessons = $lessonModel->getLessonByCourseId($course_id);
+
+$learnList = [];
+$lessonExists = !empty($lessons) && !empty($lessons['long_description']);
+if (!empty($course['what_you_learn'])) {
+  $learnList = array_filter(array_map('trim', explode("\n", $course['what_you_learn'])));
+} elseif (!empty($lessons['what_you_learn'])) {
+  $learnList = array_filter(array_map('trim', explode("\n", $lessons['what_you_learn'])));
+}
 
 if (!$course) die("Course not found!");
 
@@ -88,21 +98,29 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
       <div class="learning-section">
         <h2 class="section-title">What You Will Learn</h2>
 
-        <ol class="learning-list">
-          <?php
-          if (!empty($course['what_you_learn'])):
-            $learn = explode("\n", $course['what_you_learn']);
-            foreach ($learn as $index => $item):
-              if (trim($item) !== ""):
-          ?>
-                <li><?= ($index + 1) . ". " . htmlspecialchars($item) ?></li>
-            <?php
-              endif;
-            endforeach;
-          else: ?>
-            <p>No learning materials added yet.</p>
-          <?php endif; ?>
-        </ol>
+        <?php if ($lessonExists): ?>
+
+          <ol class="learning-list">
+            <?php foreach ($learnList as $i => $item): ?>
+              <li><?= ($i + 1) . ". " . htmlspecialchars($item) ?></li>
+            <?php endforeach; ?>
+          </ol>
+
+        <?php else: ?>
+
+          <!-- OVERLAY TAMPIL KALAU BELUM ADA LESSON -->
+          <div class="lesson-overlay">
+            <div class="lesson-modal">
+              <h3>Lesson Not Created</h3>
+
+              <button class="create-btn"
+                onclick="openCreateLesson()">
+                Create Course
+              </button>
+            </div>
+          </div>
+
+        <?php endif; ?>
       </div>
 
       <!-- COURSE CONTENT (DISABLED FOR NOW) -->
@@ -116,7 +134,41 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
     </div>
   </div>
+  <!-- FLOATING CREATE LESSON MODAL -->
+  <div id="lessonModal" class="form-overlay hidden">
+    <div class="form-modal">
+      <h2>Create Lesson</h2>
 
+      <form action="../controllers/createCourseLesson.php" method="POST">
+
+        <input type="hidden" name="course_id" value="<?= $course_id ?>">
+
+        <label>Long Description</label>
+        <textarea name="long_description" required></textarea>
+
+        <label>What You Will Learn</label>
+        <textarea name="what_you_learn" placeholder="One item per line" required></textarea>
+
+        <label>Schedule</label>
+        <input type="text" name="schedule" placeholder="ex: monday-saturday" required>
+
+        <div class="form-buttons">
+          <button type="button" class="cancel-btn" onclick="closeLessonModal()">Cancel</button>
+          <button type="submit" class="submit-btn">Save</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+  <script>
+    function openCreateLesson() {
+      document.getElementById("lessonModal").classList.remove("hidden");
+    }
+
+    function closeLessonModal() {
+      document.getElementById("lessonModal").classList.add("hidden");
+    }
+  </script>
   <?php renderFooter(); ?>
 
 </body>
