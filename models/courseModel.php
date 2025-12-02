@@ -60,8 +60,8 @@ VALUES(?,?,?,?,?,?,?)
             rating = ?, 
             thumbnail = ?, 
             description = ?, 
+            prices = ?,
             tags = ?
-            prices = ?
         WHERE course_id = ?
     ");
 
@@ -71,8 +71,8 @@ VALUES(?,?,?,?,?,?,?)
       $data['rating'],
       $data['thumbnail'],
       $data['description'],
-      $data['tags'],
       $data['prices'],
+      $data['tags'],
       $id
     ]);
   }

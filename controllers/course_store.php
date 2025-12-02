@@ -8,7 +8,8 @@ $data = [
   'rating' => $_POST['rating'],
   'thumbnail' => $_POST['thumbnail'],
   'description' => $_POST['description'],
-  'tags' => $_POST['tags']
+  'tags' => $_POST['tags'],
+  'prices' => $_POST['prices']
 ];
 $course = new courseModel();
 $course->insertCourse($data);

@@ -12,6 +12,7 @@ $data = [
   'rating' => $_POST['rating'],
   'thumbnail' => $_POST['thumbnail'],
   'description' => $_POST['description'],
+  'prices' => $_POST['prices'],
   'tags' => $_POST['tags']
 ];
 

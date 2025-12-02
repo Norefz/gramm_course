@@ -132,6 +132,9 @@ $tags = array_unique($tags); // hapus duplikat
             <label style="color:white;">Description</label>
             <textarea name="description" rows="3" required></textarea>
              
+             <label style="color:white;">Price</label>
+            <input type="number" name="prices" required>
+             
             <label style="color:white;" >Tech Stack:</label>
 
             <div style="color:white;" class="tag-select">
@@ -235,6 +238,9 @@ $tags = array_unique($tags); // hapus duplikat
 
             <label style="color:white;">Description</label>
             <textarea name="description" rows="3" required>${course.description}</textarea>
+             
+             <label style="color:white;">Price</label>
+            <input type="number" name="prices" value="${course.prices}" required>
 
             <label style="color:white;">Tech Stack:</label>
 
