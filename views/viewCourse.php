@@ -121,11 +121,13 @@ $tags = array_unique($tags); // hapus duplikat
             <label style="color:white;">Title</label>
             <input type="text" name="title" required>
 
+             <label style="color:white;">Rating</label>
+             <input type="number" min="1" max="5" step="any" name="rating" required>
+
             <label style="color:white;">Thumbnail URL</label>
             <input type="text" name="thumbnail" required>
 
-             <label style="color:white;">Rating</label>
-             <input type="number" name="rating" required>
+             
 
             <label style="color:white;">Description</label>
             <textarea name="description" rows="3" required></textarea>
@@ -222,12 +224,14 @@ $tags = array_unique($tags); // hapus duplikat
 
             <label style="color:white;">Title</label>
             <input type="text" name="title" value="${course.title}" required>
+              
+             <label style="color:white;">Rating</label>
+             <input type="number" min="1" max="5" step="any" name="rating" value="${course.rating}" required>
 
             <label style="color:white;">Thumbnail URL</label>
             <input type="text" name="thumbnail" value="${course.thumbnail}" required>
 
-               <label style="color:white;">Rating</label>
-               <input type="number" name="rating" value="${course.rating}" required>
+               
 
             <label style="color:white;">Description</label>
             <textarea name="description" rows="3" required>${course.description}</textarea>

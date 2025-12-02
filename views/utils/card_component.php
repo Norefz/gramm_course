@@ -34,7 +34,7 @@ require_once __DIR__ . "/tag_helper.php";
 
         <div class="rating">
           <span class="star">★</span>
-          <span class="rating-value">4.5</span>
+          <span class="rating-value"> <?= htmlspecialchars($course['rating']) ?> </span>
         </div>
       </div>
 
