@@ -267,6 +267,10 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
         <label>Description</label>
         <textarea name="lesson_description" id="edit_lesson_description" required></textarea>
 
+        <label>lesson Materi</label>
+        <textarea name="lesson_material" id="edit_lesson_material" required></textarea>
+
+
         <label>Video URL (optional)</label>
         <input type="text" name="video_url" id="edit_video_url">
 
@@ -288,6 +292,7 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
       document.getElementById("edit_lesson_id").value = data.lesson_id;
       document.getElementById("edit_lesson_title").value = data.lesson_title;
       document.getElementById("edit_lesson_description").value = data.lesson_description;
+      document.getElementById("edit_lesson_material").value = data.lesson_material;
       document.getElementById("edit_video_url").value = data.video_url ?? "";
       document.getElementById("edit_order_no").value = data.order_no ?? 1;
     }
@@ -311,8 +316,8 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
         <label>Description</label>
         <textarea name="lesson_description" required></textarea>
 
-        <label>Video URL (optional)</label>
-        <input type="text" name="video_url">
+        <label>Lesson Materi</label>
+        <textarea name="lesson_material" required></textarea>
 
         <label>Order Number</label>
         <input type="number" name="order_no" value="1" required>
