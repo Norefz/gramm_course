@@ -1,0 +1,162 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #0f172a;
+  color: white;
+  font-family: "Outfit", sans-serif;
+  display: flex;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* 🔥 Scroll Indicator */
+#scrollIndicator {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #3b82f6, #6366f1);
+  width: 0%;
+  z-index: 9999;
+}
+
+.sidebar {
+  width: 300px;
+  background-color: #162032;
+  padding: 20px;
+  border-right: 1px solid #3b82f6;
+  overflow-y: auto;
+  position: fixed;
+  top: 80px;
+  left: 0;
+  height: calc(100vh - 80px);
+  z-index: 10;
+}
+
+
+
+.course-logo {
+  font-family: 'Urbanist';
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 15px;
+  color: #3b82f6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lesson-item {
+  padding: 12px 15px;
+  background: #1e293b;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: 0.25s;
+  border-left: 3px solid transparent;
+}
+
+.lesson-item:hover {
+  background: #293447;
+  transform: translateX(6px);
+}
+
+.lesson-item.active {
+  background: #3b82f6;
+  border-left: 3px solid #60a5fa;
+}
+
+.lesson-title {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* MAIN CONTENT */
+.main-content {
+  margin-left: 300px;
+  padding: 40px 60px;
+  flex: 1;
+}
+
+.progress-bar {
+  background: #1e293b;
+  padding: 18px;
+  border-radius: 10px;
+  margin-bottom: 30px;
+}
+
+.progress-track {
+  height: 8px;
+  background: #334155;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(135deg, #3b82f6, #60a5fa);
+  width: 40%;
+}
+
+.video-container {
+  border: 3px solid #3b82f6;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 30px;
+  background: #000;
+}
+
+iframe {
+  width: 100%;
+  aspect-ratio: 16/9;
+}
+
+.content-title {
+  font-family: 'Urbanist';
+  font-size: 32px;
+  font-weight: 700;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.content-description {
+  color: #cbd5e0;
+  margin-bottom: 25px;
+  font-size: 16px;
+}
+
+.content-material {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #e2e8f0;
+  margin-top: 20px;
+  margin-bottom: 50px;
+}
+
+.back-btn {
+  background: #3b82f6;
+  padding: 10px 20px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  margin-bottom: 20px;
+  transition: 0.25s;
+}
+
+.back-btn:hover {
+  background: #2563eb;
+  transform: translateY(-2px);
+}

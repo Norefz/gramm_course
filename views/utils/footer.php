@@ -8,7 +8,7 @@ function renderFooter()
   <footer style="
         background:#3557d4;
         padding:30px 60px;
-        margin-top:40px;
+        margin-top:80px;
         color:white;
         font-family:'Outfit', sans-serif;
     ">

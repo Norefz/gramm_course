@@ -59,4 +59,12 @@ class courseContentModel extends Connection
     $query = $this->db->prepare("DELETE FROM course_contents WHERE lesson_id = ?");
     return $query->execute([$id]);
   }
+
+  public function getContentById($lesson_id)
+  {
+    $sql = "SELECT * FROM course_contents WHERE lesson_id = ?";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$lesson_id]);
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+  }
 }

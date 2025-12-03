@@ -11,7 +11,6 @@ if (!isset($_GET['id']) || empty($_GET['id'])) {
   die("Course ID missing in URL");
 }
 $course_id = $_GET['id'];
-
 // Ambil CONTENT setelah course_id valid
 $contentModel = new courseContentModel();
 $contents = $contentModel->getContentsByCourse($course_id);
@@ -99,12 +98,10 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
       </div>
 
       <!-- WHAT YOU WILL LEARN -->
-      <!-- WHAT YOU WILL LEARN -->
       <div class="learning-section">
         <h2 class="section-title">What You Will Learn</h2>
 
         <?php if ($lessonExists): ?>
-          <!-- kalau lesson ada: tampilkan list + tombol edit -->
           <?php if (!empty($learnList)): ?>
             <ol class="learning-list">
               <?php foreach ($learnList as $i => $item): ?>
@@ -112,17 +109,14 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
               <?php endforeach; ?>
             </ol>
           <?php else: ?>
-            <!-- fallback (jarang terjadi) kalau lessonExists tapi learnList kosong -->
             <p class="no-data">No learning items added yet.</p>
           <?php endif; ?>
 
-          <!-- tombol edit muncul cuma di sini (ketika lesson ada) -->
           <div style="margin-top:18px;">
             <button onclick="openEditLesson()" class="edit-lesson-btn">Edit Lesson</button>
           </div>
 
         <?php else: ?>
-          <!-- kalau belum ada lesson: overlay di tengah + tombol create -->
           <div class="lesson-overlay">
             <div class="lesson-modal">
               <h3>Lesson Not Created</h3>
@@ -133,7 +127,7 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
       </div>
 
-      <!-- COURSE CONTENT (DISABLED FOR NOW) -->
+      <!-- COURSE CONTENT -->
       <div class="learning-section">
         <h2 class="section-title"><i class="fa-solid fa-fire"></i> Course Content</h2>
 
@@ -142,7 +136,10 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
           <?php if (!empty($contents)): ?>
             <?php foreach ($contents as $i => $c): ?>
 
-              <div class="course-card">
+              <!-- CARD (onclick redirect) -->
+              <div class="course-card"
+                onclick="goToContent(<?= $c['lesson_id'] ?>)"
+                style="cursor:pointer; position:relative;">
 
                 <div class="card-number">
                   <i class="fa-solid fa-fire"></i>
@@ -154,17 +151,20 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
                 <span class="card-badge badge-watch">watch</span>
 
-                <!-- EDIT / DELETE BUTTONS -->
-                <div class="content-actions">
-                  <button class="content-edit-btn" onclick='openEditContent(<?= json_encode($c) ?>)'>
+                <!-- EDIT / DELETE BUTTONS (STOP REDIRECT) -->
+                <div class="content-actions" style="z-index:20;">
+
+                  <button class="content-edit-btn"
+                    onclick="event.stopPropagation(); openEditContent(<?= htmlspecialchars(json_encode($c)) ?>)">
                     <i class="fa-solid fa-pen"></i>
                   </button>
 
                   <a class="content-delete-btn"
                     href="../controllers/deleteCourseContent.php?lesson_id=<?= $c['lesson_id'] ?>&course_id=<?= $course_id ?>"
-                    onclick="return confirm('Delete this content?')">
+                    onclick="event.stopPropagation(); return confirm('Delete this content?')">
                     <i class="fa-solid fa-trash"></i>
                   </a>
+
                 </div>
 
               </div>
@@ -179,29 +179,38 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
     </div>
   </div>
-  <!-- FLOATING CREATE LESSON MODAL -->
+
+  <!-- JS FUNCTION REDIRECT CARD -->
+  <script>
+    function goToContent(id) {
+      window.location.href = "insideCardContent.php?id=" + id;
+    }
+  </script>
+
+  <!-- ===============================
+       ALL MODALS (TIDAK DIUBAH)
+  =============================== -->
+
+  <!-- CREATE LESSON MODAL -->
   <div id="lessonModal" class="form-overlay hidden">
     <div class="form-modal">
       <h2>Create Lesson</h2>
 
       <form action="../controllers/createCourseLesson.php" method="POST">
-
         <input type="hidden" name="course_id" value="<?= $course_id ?>">
-
         <label>Long Description</label>
         <textarea name="long_description" required></textarea>
 
         <label>What You Will Learn</label>
-        <textarea name="what_you_learn" placeholder="One item per line" required></textarea>
+        <textarea name="what_you_learn" required></textarea>
 
         <label>Schedule</label>
-        <input type="text" name="schedule" placeholder="ex: monday-saturday" required>
+        <input type="text" name="schedule" required>
 
         <div class="form-buttons">
           <button type="button" class="cancel-btn" onclick="closeLessonModal()">Cancel</button>
           <button type="submit" class="submit-btn">Save</button>
         </div>
-
       </form>
     </div>
   </div>
@@ -212,14 +221,13 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
       <h2>Edit Lesson</h2>
 
       <form action="../controllers/editCourseLesson.php" method="POST">
-
         <input type="hidden" name="course_id" value="<?= $course_id ?>">
 
         <label>Long Description</label>
         <textarea name="long_description" required><?= htmlspecialchars($lessons['long_description'] ?? '') ?></textarea>
 
         <label>What You Will Learn</label>
-        <textarea name="what_you_learn" placeholder="One item per line" required><?= htmlspecialchars($lessons['what_you_learn'] ?? '') ?></textarea>
+        <textarea name="what_you_learn" required><?= htmlspecialchars($lessons['what_you_learn'] ?? '') ?></textarea>
 
         <label>Schedule</label>
         <input type="text" name="schedule" value="<?= htmlspecialchars($lessons['schedule'] ?? '') ?>" required>
@@ -228,10 +236,10 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
           <button type="button" class="cancel-btn" onclick="closeEditLesson()">Cancel</button>
           <button type="submit" class="submit-btn">Save Changes</button>
         </div>
-
       </form>
     </div>
   </div>
+
   <script>
     function openCreateLesson() {
       document.getElementById("lessonModal").classList.remove("hidden");
@@ -239,7 +247,6 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
     function closeLessonModal() {
       document.getElementById("lessonModal").classList.add("hidden");
-
     }
 
     function openEditLesson() {
@@ -257,7 +264,6 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
       <h2>Edit Content</h2>
 
       <form action="../controllers/updateCourseContent.php" method="POST">
-
         <input type="hidden" name="lesson_id" id="edit_lesson_id">
         <input type="hidden" name="course_id" value="<?= $course_id ?>">
 
@@ -267,11 +273,10 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
         <label>Description</label>
         <textarea name="lesson_description" id="edit_lesson_description" required></textarea>
 
-        <label>lesson Materi</label>
+        <label>Lesson Materi</label>
         <textarea name="lesson_material" id="edit_lesson_material" required></textarea>
 
-
-        <label>Video URL (optional)</label>
+        <label>Video URL</label>
         <input type="text" name="video_url" id="edit_video_url">
 
         <label>Order Number</label>
@@ -279,16 +284,15 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
         <div class="form-buttons">
           <button type="button" class="cancel-btn" onclick="closeEditContent()">Cancel</button>
-          <button type="submit" class="submit-btn">Save Changes</button>
+          <button type="submit" class="submit-btn">Save</button>
         </div>
-
       </form>
     </div>
   </div>
+
   <script>
     function openEditContent(data) {
       document.getElementById("editContentModal").classList.remove("hidden");
-
       document.getElementById("edit_lesson_id").value = data.lesson_id;
       document.getElementById("edit_lesson_title").value = data.lesson_title;
       document.getElementById("edit_lesson_description").value = data.lesson_description;
@@ -301,15 +305,14 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
       document.getElementById("editContentModal").classList.add("hidden");
     }
   </script>
+
   <!-- CREATE CONTENT MODAL -->
   <div id="createContentModal" class="form-overlay hidden">
     <div class="form-modal">
       <h2>Create New Content</h2>
 
       <form action="../controllers/createCourseContent.php" method="POST">
-
         <input type="hidden" name="course_id" value="<?= $course_id ?>">
-
         <label>Lesson Title</label>
         <input type="text" name="lesson_title" required>
 
@@ -326,10 +329,10 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
           <button type="button" class="cancel-btn" onclick="closeCreateContent()">Cancel</button>
           <button type="submit" class="submit-btn">Save</button>
         </div>
-
       </form>
     </div>
   </div>
+
   <script>
     function openCreateContent() {
       document.getElementById("createContentModal").classList.remove("hidden");
@@ -339,6 +342,7 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
       document.getElementById("createContentModal").classList.add("hidden");
     }
   </script>
+
   <button class="create-content-btn" onclick="openCreateContent()">
     + Add New Content
   </button>
