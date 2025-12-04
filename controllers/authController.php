@@ -87,14 +87,32 @@ class AuthController
       ];
     }
 
-    // Stored user
+    // Ambil photo dari database
+    $photo = $user["photo"];
+
+    // Jika NULL atau kosong → pakai default
+    if (!$photo) {
+      $photo = "/tr_course/views/img/default_pfp.jpg";
+    }
+    // AUTO CREATE TEACHER PROFILE
+    if ($user["role"] === "teacher") {
+      $teacherModel = new teacherModel();
+
+      // cek apakah teacher sudah punya row di tabel teachers
+      $check = $teacherModel->getTeacherByUserId($user["id"]);
+
+      if (!$check) {
+        // kalau belum ada → buat baru otomatis
+        $teacherModel->createTeacherProfile($user["id"]);
+      }
+    }
+    // Simpan ke session
     $_SESSION["user"] = [
       "id"       => $user["id"],
       "username" => $user["username"],
       "role"     => $user["role"],
-      "photo"     => $user["photo"] ?? "uploads/profile/default.png"
+      "photo"    => $photo
     ];
-
     return [
       "success" => true,
       // "message" => "Login successful.",

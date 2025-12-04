@@ -6,6 +6,9 @@ require_once "utils/footer.php";
 require_once "utils/auth.php";
 require_once "../views/utils/tag_helper.php";
 
+//preventing sql injection
+
+
 $data = new courseModel();
 $courses = $data->selectCourse();
 $no = 1;
@@ -82,7 +85,9 @@ $tags = array_unique($tags); // hapus duplikat
   </div>
 
 
-  <button class=" btn-create-course" onclick="openCreateCourse()">+ Create Course</button>
+  <?php if (isset($_SESSION["user"]) && ($_SESSION["user"]["role"] === "admin" || $_SESSION["user"]["role"] === "teacher")): ?>
+    <button class="btn-create-course" onclick="openCreateCourse()">+ Create Course</button>
+  <?php endif; ?>
   <div class="spacer"></div>
 
   <?php renderFooter(); ?>
