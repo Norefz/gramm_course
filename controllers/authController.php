@@ -91,7 +91,8 @@ class AuthController
     $_SESSION["user"] = [
       "id"       => $user["id"],
       "username" => $user["username"],
-      "role"     => $user["role"]
+      "role"     => $user["role"],
+      "photo"     => $user["photo"] ?? "uploads/profile/default.png"
     ];
 
     return [
