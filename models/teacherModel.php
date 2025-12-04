@@ -28,4 +28,16 @@ class teacherModel extends Connection
     $query->execute();
     return $query->fetchAll(PDO::FETCH_ASSOC);
   }
+  public function getTeacherByTeacherId($teacherId)
+  {
+    $query = $this->db->prepare("
+        SELECT t.teacher_id, t.bio, t.expertise, t.user_id,
+               u.username, u.photo
+        FROM teachers t
+        LEFT JOIN users u ON t.user_id = u.id
+        WHERE t.teacher_id = ?
+    ");
+    $query->execute([$teacherId]);
+    return $query->fetch(PDO::FETCH_ASSOC);
+  }
 }

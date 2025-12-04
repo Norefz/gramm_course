@@ -132,21 +132,17 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
           <?php if ($role === "student" && !$canAccess): ?>
             <button class="booking-btn"
-              onclick="window.location.href='buyCourse.php?course_id=<?= $course_id ?>'">
-              Buy Course – Rp <?= number_format($course['prices'], 0, ',', '.') ?> 🛒
+              onclick="window.location.href='confirmBuy.php?course_id=<?= $course_id ?>'">
+              Beli Course – Rp <?= number_format($course['prices'], 0, ',', '.') ?> 🛒
             </button>
           <?php else: ?>
             <button class="booking-btn">
               Rp <?= number_format($course['prices'], 0, ',', '.') ?>
             </button>
           <?php endif; ?>
-
         </div>
       </div>
-
-      <!-- ====================================== -->
-      <!--        WHAT YOU WILL LEARN            -->
-      <!-- ====================================== -->
+      /card course content seciton
       <div class="learning-section">
         <h2 class="section-title">What You Will Learn</h2>
 
