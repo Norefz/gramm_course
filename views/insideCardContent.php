@@ -99,8 +99,21 @@ $contents = $contentModel->getContentsByCourse($content["course_id"]);
 
   </div>
 
-  <?php renderFooter(); ?>
+  <footer class="gc-footer">
+    <div class="gc-footer-container">
 
+      <div class="gc-footer-left">
+        © <?= date('Y') ?> GRAMCOURSE — All rights reserved
+      </div>
+
+      <div class="gc-footer-socials">
+        <a href="https://instagram.com" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+        <a href="https://facebook.com" target="_blank"><i class="fa-brands fa-facebook"></i></a>
+        <a href="https://github.com" target="_blank"><i class="fa-brands fa-github"></i></a>
+      </div>
+
+    </div>
+  </footer>
 
   <!-- Scroll Indicator Script -->
   <script>

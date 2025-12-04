@@ -160,3 +160,46 @@ iframe {
   background: #2563eb;
   transform: translateY(-2px);
 }
+
+
+.gc-footer {
+  background: #3557d4;
+  padding: 26px 60px;
+  color: white;
+  font-family: "Outfit", sans-serif;
+  margin-top: 40px;
+
+  /* Prevent ketimpa sidebar */
+  margin-left: 300px;
+  /* === width sidebar */
+}
+
+.gc-footer-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.gc-footer-left {
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+.gc-footer-socials {
+  display: flex;
+  gap: 22px;
+}
+
+.gc-footer-socials a {
+  color: white;
+  font-size: 22px;
+  text-decoration: none;
+  opacity: 0.9;
+  transition: 0.2s ease;
+}
+
+.gc-footer-socials a:hover {
+  opacity: 1;
+  transform: translateY(-3px);
+}
