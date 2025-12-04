@@ -104,6 +104,8 @@ class AuthController
       if (!$check) {
         // kalau belum ada → buat baru otomatis
         $teacherModel->createTeacherProfile($user["id"]);
+        // fetch ulang setelah insert
+        $check = $teacherModel->getTeacherByUserId($user["id"]);
       }
     }
     // Simpan ke session
@@ -111,6 +113,7 @@ class AuthController
       "id"       => $user["id"],
       "username" => $user["username"],
       "role"     => $user["role"],
+      "teacher_id" => $check["teacher_id"] ?? null,
       "photo"    => $photo
     ];
     return [

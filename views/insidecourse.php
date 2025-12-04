@@ -350,6 +350,9 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
           <label>Lesson Materi</label>
           <textarea name="lesson_material" required></textarea>
 
+          <label>Video Course</label>
+          <input type="text" name="video_url" required>
+
           <label>Order Number</label>
           <input type="number" name="order_no" value="1" required>
 
