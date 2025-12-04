@@ -10,7 +10,9 @@ require_once "../views/utils/tag_helper.php";
 if (!isset($_GET['id']) || empty($_GET['id'])) {
   die("Course ID missing in URL");
 }
+
 $course_id = $_GET['id'];
+
 // Ambil CONTENT setelah course_id valid
 $contentModel = new courseContentModel();
 $contents = $contentModel->getContentsByCourse($course_id);
@@ -24,7 +26,21 @@ $lessons = $lessonModel->getLessonByCourseId($course_id);
 
 if (!$course) die("Course not found!");
 
-// Buat what you will learn list
+// ===== ROLE PROTECTION =====
+$canManage = false;
+
+if (isset($_SESSION["user"])) {
+  $role = $_SESSION["user"]["role"];
+  $userId = $_SESSION["user"]["id"];
+
+  if ($role === "admin") $canManage = true;
+
+  if ($role === "teacher" && $course["teacher_id"] == $userId) {
+    $canManage = true;
+  }
+}
+
+// WHAT YOU WILL LEARN LIST
 $learnList = [];
 $lessonExists = !empty($lessons) && !empty($lessons['long_description']);
 
@@ -34,7 +50,6 @@ if (!empty($course['what_you_learn'])) {
   $learnList = array_filter(array_map('trim', explode("\n", $lessons['what_you_learn'])));
 }
 
-// Decode tags
 $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 ?>
 <html lang="en">
@@ -46,7 +61,6 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/insidecourse.css">
   <link rel="stylesheet" href="css/search_tag.css">
-
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
@@ -112,15 +126,21 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
             <p class="no-data">No learning items added yet.</p>
           <?php endif; ?>
 
-          <div style="margin-top:18px;">
-            <button onclick="openEditLesson()" class="edit-lesson-btn">Edit Lesson</button>
-          </div>
+          <?php if ($canManage): ?>
+            <div style="margin-top:18px;">
+              <button onclick="openEditLesson()" class="edit-lesson-btn">Edit Lesson</button>
+            </div>
+          <?php endif; ?>
 
         <?php else: ?>
           <div class="lesson-overlay">
             <div class="lesson-modal">
               <h3>Lesson Not Created</h3>
-              <button class="create-btn" onclick="openCreateLesson()">Create Course</button>
+
+              <?php if ($canManage): ?>
+                <button class="create-btn" onclick="openCreateLesson()">Create Course</button>
+              <?php endif; ?>
+
             </div>
           </div>
         <?php endif; ?>
@@ -136,7 +156,6 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
           <?php if (!empty($contents)): ?>
             <?php foreach ($contents as $i => $c): ?>
 
-              <!-- CARD (onclick redirect) -->
               <div class="course-card"
                 onclick="goToContent(<?= $c['lesson_id'] ?>)"
                 style="cursor:pointer; position:relative;">
@@ -151,21 +170,20 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
                 <span class="card-badge badge-watch">watch</span>
 
-                <!-- EDIT / DELETE BUTTONS (STOP REDIRECT) -->
-                <div class="content-actions" style="z-index:20;">
+                <?php if ($canManage): ?>
+                  <div class="content-actions" style="z-index:20;">
+                    <button class="content-edit-btn"
+                      onclick="event.stopPropagation(); openEditContent(<?= htmlspecialchars(json_encode($c)) ?>)">
+                      <i class="fa-solid fa-pen"></i>
+                    </button>
 
-                  <button class="content-edit-btn"
-                    onclick="event.stopPropagation(); openEditContent(<?= htmlspecialchars(json_encode($c)) ?>)">
-                    <i class="fa-solid fa-pen"></i>
-                  </button>
-
-                  <a class="content-delete-btn"
-                    href="../controllers/deleteCourseContent.php?lesson_id=<?= $c['lesson_id'] ?>&course_id=<?= $course_id ?>"
-                    onclick="event.stopPropagation(); return confirm('Delete this content?')">
-                    <i class="fa-solid fa-trash"></i>
-                  </a>
-
-                </div>
+                    <a class="content-delete-btn"
+                      href="../controllers/deleteCourseContent.php?lesson_id=<?= $c['lesson_id'] ?>&course_id=<?= $course_id ?>"
+                      onclick="event.stopPropagation(); return confirm('Delete this content?')">
+                      <i class="fa-solid fa-trash"></i>
+                    </a>
+                  </div>
+                <?php endif; ?>
 
               </div>
 
@@ -180,65 +198,70 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
     </div>
   </div>
 
-  <!-- JS FUNCTION REDIRECT CARD -->
   <script>
     function goToContent(id) {
       window.location.href = "insideCardContent.php?id=" + id;
     }
   </script>
 
-  <!-- ===============================
-       ALL MODALS (TIDAK DIUBAH)
-  =============================== -->
+  <!-- =============================== -->
+  <!--            MODALS              -->
+  <!-- =============================== -->
 
-  <!-- CREATE LESSON MODAL -->
-  <div id="lessonModal" class="form-overlay hidden">
-    <div class="form-modal">
-      <h2>Create Lesson</h2>
+  <!-- CREATE LESSON -->
+  <?php if ($canManage): ?>
+    <div id="lessonModal" class="form-overlay hidden">
+      <div class="form-modal">
+        <h2>Create Lesson</h2>
 
-      <form action="../controllers/createCourseLesson.php" method="POST">
-        <input type="hidden" name="course_id" value="<?= $course_id ?>">
-        <label>Long Description</label>
-        <textarea name="long_description" required></textarea>
+        <form action="../controllers/createCourseLesson.php" method="POST">
+          <input type="hidden" name="course_id" value="<?= $course_id ?>">
 
-        <label>What You Will Learn</label>
-        <textarea name="what_you_learn" required></textarea>
+          <label>Long Description</label>
+          <textarea name="long_description" required></textarea>
 
-        <label>Schedule</label>
-        <input type="text" name="schedule" required>
+          <label>What You Will Learn</label>
+          <textarea name="what_you_learn" required></textarea>
 
-        <div class="form-buttons">
-          <button type="button" class="cancel-btn" onclick="closeLessonModal()">Cancel</button>
-          <button type="submit" class="submit-btn">Save</button>
-        </div>
-      </form>
+          <label>Schedule</label>
+          <input type="text" name="schedule" required>
+
+          <div class="form-buttons">
+            <button type="button" class="cancel-btn" onclick="closeLessonModal()">Cancel</button>
+            <button type="submit" class="submit-btn">Save</button>
+          </div>
+        </form>
+      </div>
     </div>
-  </div>
+  <?php endif; ?>
 
-  <!-- EDIT LESSON MODAL -->
-  <div id="editLessonModal" class="form-overlay hidden">
-    <div class="form-modal">
-      <h2>Edit Lesson</h2>
+  <!-- EDIT LESSON -->
+  <?php if ($canManage): ?>
+    <div id="editLessonModal" class="form-overlay hidden">
+      <div class="form-modal">
+        <h2>Edit Lesson</h2>
 
-      <form action="../controllers/editCourseLesson.php" method="POST">
-        <input type="hidden" name="course_id" value="<?= $course_id ?>">
+        <form action="../controllers/editCourseLesson.php" method="POST">
+          <input type="hidden" name="course_id" value="<?= $course_id ?>">
 
-        <label>Long Description</label>
-        <textarea name="long_description" required><?= htmlspecialchars($lessons['long_description'] ?? '') ?></textarea>
+          <label>Long Description</label>
+          <textarea name="long_description" required><?= htmlspecialchars($lessons['long_description'] ?? '') ?></textarea>
 
-        <label>What You Will Learn</label>
-        <textarea name="what_you_learn" required><?= htmlspecialchars($lessons['what_you_learn'] ?? '') ?></textarea>
+          <label>What You Will Learn</label>
+          <textarea name="what_you_learn" required><?= htmlspecialchars($lessons['what_you_learn'] ?? '') ?></textarea>
 
-        <label>Schedule</label>
-        <input type="text" name="schedule" value="<?= htmlspecialchars($lessons['schedule'] ?? '') ?>" required>
+          <label>Schedule</label>
+          <input type="text" name="schedule" value="<?= htmlspecialchars($lessons['schedule'] ?? '') ?>" required>
 
-        <div class="form-buttons">
-          <button type="button" class="cancel-btn" onclick="closeEditLesson()">Cancel</button>
-          <button type="submit" class="submit-btn">Save Changes</button>
-        </div>
-      </form>
+          <div class="form-buttons">
+            <button type="button" class="cancel-btn" onclick="closeEditLesson()">Cancel</button>
+            <button type="submit" class="submit-btn">Save Changes</button>
+          </div>
+
+        </form>
+      </div>
     </div>
-  </div>
+  <?php endif; ?>
 
   <script>
     function openCreateLesson() {
@@ -258,41 +281,44 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
     }
   </script>
 
-  <!-- EDIT CONTENT MODAL -->
-  <div id="editContentModal" class="form-overlay hidden">
-    <div class="form-modal">
-      <h2>Edit Content</h2>
+  <!-- EDIT CONTENT -->
+  <?php if ($canManage): ?>
+    <div id="editContentModal" class="form-overlay hidden">
+      <div class="form-modal">
+        <h2>Edit Content</h2>
 
-      <form action="../controllers/updateCourseContent.php" method="POST">
-        <input type="hidden" name="lesson_id" id="edit_lesson_id">
-        <input type="hidden" name="course_id" value="<?= $course_id ?>">
+        <form action="../controllers/updateCourseContent.php" method="POST">
+          <input type="hidden" name="lesson_id" id="edit_lesson_id">
+          <input type="hidden" name="course_id" value="<?= $course_id ?>">
 
-        <label>Lesson Title</label>
-        <input type="text" name="lesson_title" id="edit_lesson_title" required>
+          <label>Lesson Title</label>
+          <input type="text" name="lesson_title" id="edit_lesson_title" required>
 
-        <label>Description</label>
-        <textarea name="lesson_description" id="edit_lesson_description" required></textarea>
+          <label>Description</label>
+          <textarea name="lesson_description" id="edit_lesson_description" required></textarea>
 
-        <label>Lesson Materi</label>
-        <textarea name="lesson_material" id="edit_lesson_material" required></textarea>
+          <label>Lesson Materi</label>
+          <textarea name="lesson_material" id="edit_lesson_material" required></textarea>
 
-        <label>Video URL</label>
-        <input type="text" name="video_url" id="edit_video_url">
+          <label>Video URL</label>
+          <input type="text" name="video_url" id="edit_video_url">
 
-        <label>Order Number</label>
-        <input type="number" name="order_no" id="edit_order_no">
+          <label>Order Number</label>
+          <input type="number" name="order_no" id="edit_order_no">
 
-        <div class="form-buttons">
-          <button type="button" class="cancel-btn" onclick="closeEditContent()">Cancel</button>
-          <button type="submit" class="submit-btn">Save</button>
-        </div>
-      </form>
+          <div class="form-buttons">
+            <button type="button" class="cancel-btn" onclick="closeEditContent()">Cancel</button>
+            <button type="submit" class="submit-btn">Save</button>
+          </div>
+        </form>
+      </div>
     </div>
-  </div>
+  <?php endif; ?>
 
   <script>
     function openEditContent(data) {
       document.getElementById("editContentModal").classList.remove("hidden");
+
       document.getElementById("edit_lesson_id").value = data.lesson_id;
       document.getElementById("edit_lesson_title").value = data.lesson_title;
       document.getElementById("edit_lesson_description").value = data.lesson_description;
@@ -306,32 +332,36 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
     }
   </script>
 
-  <!-- CREATE CONTENT MODAL -->
-  <div id="createContentModal" class="form-overlay hidden">
-    <div class="form-modal">
-      <h2>Create New Content</h2>
+  <!-- CREATE CONTENT -->
+  <?php if ($canManage): ?>
+    <div id="createContentModal" class="form-overlay hidden">
+      <div class="form-modal">
+        <h2>Create New Content</h2>
 
-      <form action="../controllers/createCourseContent.php" method="POST">
-        <input type="hidden" name="course_id" value="<?= $course_id ?>">
-        <label>Lesson Title</label>
-        <input type="text" name="lesson_title" required>
+        <form action="../controllers/createCourseContent.php" method="POST">
+          <input type="hidden" name="course_id" value="<?= $course_id ?>">
 
-        <label>Description</label>
-        <textarea name="lesson_description" required></textarea>
+          <label>Lesson Title</label>
+          <input type="text" name="lesson_title" required>
 
-        <label>Lesson Materi</label>
-        <textarea name="lesson_material" required></textarea>
+          <label>Description</label>
+          <textarea name="lesson_description" required></textarea>
 
-        <label>Order Number</label>
-        <input type="number" name="order_no" value="1" required>
+          <label>Lesson Materi</label>
+          <textarea name="lesson_material" required></textarea>
 
-        <div class="form-buttons">
-          <button type="button" class="cancel-btn" onclick="closeCreateContent()">Cancel</button>
-          <button type="submit" class="submit-btn">Save</button>
-        </div>
-      </form>
+          <label>Order Number</label>
+          <input type="number" name="order_no" value="1" required>
+
+          <div class="form-buttons">
+            <button type="button" class="cancel-btn" onclick="closeCreateContent()">Cancel</button>
+            <button type="submit" class="submit-btn">Save</button>
+          </div>
+
+        </form>
+      </div>
     </div>
-  </div>
+  <?php endif; ?>
 
   <script>
     function openCreateContent() {
@@ -343,9 +373,12 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
     }
   </script>
 
-  <button class="create-content-btn" onclick="openCreateContent()">
-    + Add New Content
-  </button>
+  <!-- CREATE CONTENT BUTTON -->
+  <?php if ($canManage): ?>
+    <button class="create-content-btn" onclick="openCreateContent()">
+      + Add New Content
+    </button>
+  <?php endif; ?>
 
   <?php renderFooter(); ?>
 

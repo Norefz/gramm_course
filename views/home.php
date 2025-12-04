@@ -28,8 +28,9 @@ require_once "utils/auth.php";
     <?php include "utils/card_component.php"; ?>
 
   </div>
-
-  <button class="btn-create-course" onclick="openCreateCourse()">+ Create Course</button>
+  <?php foreach ($courses as $course): ?>
+    <?php include "utils/card_component.php"; ?>
+  <?php endforeach; ?>
   <div class="spacer"></div>
 
   <?php renderFooter(); ?>

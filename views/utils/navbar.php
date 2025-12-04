@@ -132,7 +132,7 @@ function renderNavbar($active = "")
 
       <nav class="navbar-links">
         <a href="index.php" class="<?= $active === 'home' ? 'active' : '' ?>">home</a>
-        <a href="../../../tr_course/views/viewCourse.php" class="<?= $active === 'course' ? 'active' : '' ?>">course</a>
+        <a href="course.php" class="<?= $active === 'course' ? 'active' : '' ?>">course</a>
         <a href="about.php" class="<?= $active === 'about' ? 'active' : '' ?>">about</a>
 
         <!-- STUDENT MENU -->

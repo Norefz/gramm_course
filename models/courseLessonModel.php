@@ -57,7 +57,6 @@ class courseLessonModel extends Connection
   }
 
   /**
-   * 🔥 FUNGSI PALING PENTING
    * Ambil data complete untuk halaman insideCourse:
    * - course info
    * - teacher info
@@ -66,33 +65,46 @@ class courseLessonModel extends Connection
   public function getFullCourseData($course_id)
   {
     $query = $this->db->prepare("
-            SELECT 
-                c.course_id,
-                c.title,
-                c.thumbnail,
-                c.prices,
-                c.rating,
-                c.description AS short_description,
-                c.tags,
-                
-                t.teacher_id,
-                u.username AS teacher_name,
-                t.photo AS teacher_photo,
-                t.expertise,
+        SELECT 
+            c.course_id,
+            c.title,
+            c.thumbnail,
+            c.prices,
+            c.rating,
+            c.description AS short_description,
+            c.tags,
 
-                l.long_description,
-                l.what_you_learn,
-                l.schedule
+            -- Teacher data (optional)
+            t.teacher_id,
+            t.photo AS teacher_photo,
+            t.expertise,
+            
+            -- User data (optional)
+            u.username AS teacher_name,
 
-            FROM courses c
-            LEFT JOIN teachers t ON c.teacher_id = t.teacher_id
-            LEFT JOIN users u ON t.user_id = u.id
-            LEFT JOIN course_lessons l ON l.course_id = c.course_id
+            -- Lesson data
+            l.long_description,
+            l.what_you_learn,
+            l.schedule
 
-            WHERE c.course_id = ?
-        ");
+        FROM courses c
+
+        LEFT JOIN teachers t 
+            ON c.teacher_id = t.teacher_id
+        
+        LEFT JOIN users u 
+            ON t.user_id = u.id
+
+        LEFT JOIN course_lessons l 
+            ON l.course_id = c.course_id
+
+        WHERE c.course_id = ?
+        LIMIT 1
+    ");
 
     $query->execute([$course_id]);
-    return $query->fetch(PDO::FETCH_ASSOC);
+    $result = $query->fetch(PDO::FETCH_ASSOC);
+
+    return $result ?: []; // 👉 TIDAK bikin FALSE
   }
 }
