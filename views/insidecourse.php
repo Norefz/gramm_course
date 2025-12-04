@@ -6,41 +6,67 @@ require_once "utils/footer.php";
 require_once "utils/auth.php";
 require_once "../views/utils/tag_helper.php";
 
-// Ambil course_id dari URL
+// ================================
+//   VALIDATE COURSE ID
+// ================================
 if (!isset($_GET['id']) || empty($_GET['id'])) {
   die("Course ID missing in URL");
 }
 
-$course_id = $_GET['id'];
+$course_id = intval($_GET['id']);
 
-// Ambil CONTENT setelah course_id valid
-$contentModel = new courseContentModel();
-$contents = $contentModel->getContentsByCourse($course_id);
-
-// Ambil model lesson
+// ================================
+//   LOAD MODELS
+// ================================
+require_once "../models/enrollModel.php";
 $lessonModel = new courseLessonModel();
+$contentModel = new courseContentModel();
 
-// Ambil data utama course (FULL JOIN)
+// Full course info
 $course = $lessonModel->getFullCourseData($course_id);
 $lessons = $lessonModel->getLessonByCourseId($course_id);
+$contents = $contentModel->getContentsByCourse($course_id);
 
 if (!$course) die("Course not found!");
 
-// ===== ROLE PROTECTION =====
-$canManage = false;
+// ================================
+//   ROLE / ACCESS LOGIC
+// ================================
+$canManage = false;   // teacher/admin
+$canAccess = false;   // student purchased
 
 if (isset($_SESSION["user"])) {
   $role = $_SESSION["user"]["role"];
   $userId = $_SESSION["user"]["id"];
 
-  if ($role === "admin") $canManage = true;
-
-  if ($role === "teacher" && $course["teacher_id"] == $userId) {
+  // Admin → full access
+  if ($role === "admin") {
     $canManage = true;
+    $canAccess = true;
+  }
+
+  // Teacher assigned → full access
+  if ($role === "teacher" && isset($_SESSION["user"]["teacher_id"])) {
+    if ($_SESSION["user"]["teacher_id"] == $course["teacher_id"]) {
+      $canManage = true;
+      $canAccess = true;
+    }
+  }
+
+  // Student purchased course → access
+  if ($role === "student") {
+    $enroll = new enrollModel();
+    $hasPurchased = $enroll->isEnrolled($userId, $course_id);
+
+    if ($hasPurchased) {
+      $canAccess = true;
+    }
   }
 }
 
-// WHAT YOU WILL LEARN LIST
+// ================================
+// WHAT YOU WILL LEARN
+// ================================
 $learnList = [];
 $lessonExists = !empty($lessons) && !empty($lessons['long_description']);
 
@@ -51,6 +77,7 @@ if (!empty($course['what_you_learn'])) {
 }
 
 $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
+
 ?>
 <html lang="en">
 
@@ -69,12 +96,12 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
   <?php renderNavbar("viewCourse"); ?>
 
-  <div id="auth-modal"></div>
-
   <div class="inside-container">
     <div class="insidecourse-wrapper">
 
-      <!-- HERO SECTION -->
+      <!-- ====================================== -->
+      <!--              HERO SECTION              -->
+      <!-- ====================================== -->
       <div class="hero-section">
 
         <div class="hero-image">
@@ -87,9 +114,8 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
           <div class="instructor">
             <div class="instructor-avatar">
-              <img src="<?= $course['teacher_photo'] === 'no photos' ? 'https://via.placeholder.com/150' : $course['teacher_photo'] ?>">
+              <img src="<?= $course['teacher_photo'] ?: 'https://via.placeholder.com/150' ?>">
             </div>
-
             <div>
               <div class="instructor-name">
                 <?= htmlspecialchars($course['teacher_name']) ?>
@@ -104,68 +130,87 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
             <?= nl2br(htmlspecialchars($course['long_description'])) ?>
           </p>
 
-          <button class="booking-btn">
-            Rp <?= number_format($course['prices'], 0, ',', '.') ?> 🛒
-          </button>
+          <?php if ($role === "student" && !$canAccess): ?>
+            <button class="booking-btn"
+              onclick="window.location.href='buyCourse.php?course_id=<?= $course_id ?>'">
+              Buy Course – Rp <?= number_format($course['prices'], 0, ',', '.') ?> 🛒
+            </button>
+          <?php else: ?>
+            <button class="booking-btn">
+              Rp <?= number_format($course['prices'], 0, ',', '.') ?>
+            </button>
+          <?php endif; ?>
 
         </div>
       </div>
 
-      <!-- WHAT YOU WILL LEARN -->
+      <!-- ====================================== -->
+      <!--        WHAT YOU WILL LEARN            -->
+      <!-- ====================================== -->
       <div class="learning-section">
         <h2 class="section-title">What You Will Learn</h2>
 
         <?php if ($lessonExists): ?>
-          <?php if (!empty($learnList)): ?>
-            <ol class="learning-list">
-              <?php foreach ($learnList as $i => $item): ?>
-                <li><?= ($i + 1) . ". " . htmlspecialchars($item) ?></li>
-              <?php endforeach; ?>
-            </ol>
-          <?php else: ?>
-            <p class="no-data">No learning items added yet.</p>
-          <?php endif; ?>
+          <ol class="learning-list">
+            <?php foreach ($learnList as $i => $item): ?>
+              <li><?= ($i + 1) . ". " . htmlspecialchars($item) ?></li>
+            <?php endforeach; ?>
+          </ol>
 
           <?php if ($canManage): ?>
-            <div style="margin-top:18px;">
-              <button onclick="openEditLesson()" class="edit-lesson-btn">Edit Lesson</button>
-            </div>
+            <button onclick="openEditLesson()" class="edit-lesson-btn">Edit Lesson</button>
           <?php endif; ?>
 
         <?php else: ?>
+
           <div class="lesson-overlay">
             <div class="lesson-modal">
               <h3>Lesson Not Created</h3>
 
               <?php if ($canManage): ?>
-                <button class="create-btn" onclick="openCreateLesson()">Create Course</button>
+                <button class="create-btn" onclick="openCreateLesson()">Create Lesson</button>
               <?php endif; ?>
 
             </div>
           </div>
-        <?php endif; ?>
 
+        <?php endif; ?>
       </div>
 
-      <!-- COURSE CONTENT -->
+      <!-- ====================================== -->
+      <!--            COURSE CONTENT              -->
+      <!-- ====================================== -->
       <div class="learning-section">
         <h2 class="section-title"><i class="fa-solid fa-fire"></i> Course Content</h2>
 
         <div class="course-content-grid">
 
           <?php if (!empty($contents)): ?>
-            <?php foreach ($contents as $i => $c): ?>
+            <?php foreach ($contents as $c): ?>
 
-              <div class="course-card"
-                onclick="goToContent(<?= $c['lesson_id'] ?>)"
-                style="cursor:pointer; position:relative;">
+              <div class="course-card" style="position:relative; cursor:pointer;"
+                onclick="<?php if ($canAccess): ?>goToContent(<?= $c['lesson_id'] ?>)<?php endif; ?>">
+
+                <?php if (!$canAccess): ?>
+                  <!-- LOCKED OVERLAY (GRADIENT + BLUR + PADLOCK) -->
+                  <div class="locked-overlay"
+                    style="
+                            position:absolute; inset:0;
+                            background:rgba(0,0,0,0.45);
+                            backdrop-filter:blur(6px);
+                            display:flex; flex-direction:column;
+                            align-items:center; justify-content:center;
+                            color:white; font-size:18px; border-radius:12px;">
+                    <i class="fa-solid fa-lock" style="font-size:32px; margin-bottom:8px;"></i>
+                    <span>Buy course to see</span>
+                  </div>
+                <?php endif; ?>
 
                 <div class="card-number">
                   <i class="fa-solid fa-fire"></i>
                 </div>
 
                 <h3 class="card-title"><?= htmlspecialchars($c['lesson_title']) ?></h3>
-
                 <p class="card-subtitle"><?= htmlspecialchars($c['lesson_description']) ?></p>
 
                 <span class="card-badge badge-watch">watch</span>
