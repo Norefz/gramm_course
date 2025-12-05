@@ -9,102 +9,96 @@ class courseLessonModel extends Connection
    */
   public function getLessonByCourseId($course_id)
   {
-    $query = $this->db->prepare("
+    $q = $this->db->prepare("
             SELECT *
             FROM course_lessons
             WHERE course_id = ?
             LIMIT 1
         ");
-    $query->execute([$course_id]);
-    return $query->fetch(PDO::FETCH_ASSOC);
+    $q->execute([$course_id]);
+    return $q->fetch(PDO::FETCH_ASSOC);
   }
 
   /**
-   * Update lesson (tanpa hapus)
+   * Insert lesson baru
+   */
+  public function insertLesson($data)
+  {
+    $q = $this->db->prepare("
+            INSERT INTO course_lessons
+            (course_id, long_description, what_you_learn, schedule_day, schedule_time)
+            VALUES (?, ?, ?, ?, ?)
+        ");
+
+    return $q->execute([
+      $data['course_id'],
+      $data['long_description'],
+      $data['what_you_learn'],
+      $data['schedule_day'],
+      $data['schedule_time']
+    ]);
+  }
+
+  /**
+   * Update lesson berdasarkan course_id
    */
   public function updateLesson($course_id, $data)
   {
-    $query = $this->db->prepare("
+    $q = $this->db->prepare("
             UPDATE course_lessons
-            SET long_description = ?, what_you_learn = ?, schedule = ?
+            SET 
+                long_description = ?, 
+                what_you_learn = ?, 
+                schedule_day = ?, 
+                schedule_time = ?
             WHERE course_id = ?
         ");
-    return $query->execute([
+
+    return $q->execute([
       $data['long_description'],
       $data['what_you_learn'],
-      $data['schedule'],
+      $data['schedule_day'],
+      $data['schedule_time'],
       $course_id
     ]);
   }
 
   /**
-   * Insert lesson baru untuk course
-   * hanya dipanggil sekali (setelah itu hanya update)
-   */
-  public function insertLesson($data)
-  {
-    $query = $this->db->prepare("
-            INSERT INTO course_lessons(course_id, long_description, what_you_learn, schedule)
-            VALUES (?, ?, ?, ?)
-        ");
-
-    return $query->execute([
-      $data['course_id'],
-      $data['long_description'],
-      $data['what_you_learn'],
-      $data['schedule']
-    ]);
-  }
-
-  /**
-   * Ambil data complete untuk halaman insideCourse:
-   * - course info
-   * - teacher info
-   * - lesson info
+   * Ambil data lengkap untuk insideCourse
    */
   public function getFullCourseData($course_id)
   {
-    $query = $this->db->prepare("
-        SELECT 
-            c.course_id,
-            c.title,
-            c.thumbnail,
-            c.prices,
-            c.rating,
-            c.description AS short_description,
-            c.tags,
+    $q = $this->db->prepare("
+            SELECT 
+                c.course_id,
+                c.title,
+                c.thumbnail,
+                c.prices,
+                c.rating,
+                c.description AS short_description,
+                c.tags,
 
-            -- Teacher data (optional)
-            t.teacher_id,
-            t.photo AS teacher_photo,
-            t.expertise,
-            
-            -- User data (optional)
-            u.username AS teacher_name,
+                -- Teacher info
+                t.teacher_id,
+                t.photo AS teacher_photo,
+                t.expertise,
+                u.username AS teacher_name,
 
-            -- Lesson data
-            l.long_description,
-            l.what_you_learn,
-            l.schedule
+                -- Lesson info
+                l.long_description,
+                l.what_you_learn,
+                l.schedule_day,
+                l.schedule_time
 
-        FROM courses c
+            FROM courses c
+            LEFT JOIN teachers t ON c.teacher_id = t.teacher_id
+            LEFT JOIN users u ON t.user_id = u.id
+            LEFT JOIN course_lessons l ON l.course_id = c.course_id
+            WHERE c.course_id = ?
+            LIMIT 1
+        ");
 
-        LEFT JOIN teachers t 
-            ON c.teacher_id = t.teacher_id
-        
-        LEFT JOIN users u 
-            ON t.user_id = u.id
-
-        LEFT JOIN course_lessons l 
-            ON l.course_id = c.course_id
-
-        WHERE c.course_id = ?
-        LIMIT 1
-    ");
-
-    $query->execute([$course_id]);
-    $result = $query->fetch(PDO::FETCH_ASSOC);
-
-    return $result ?: []; // 👉 TIDAK bikin FALSE
+    $q->execute([$course_id]);
+    return $q->fetch(PDO::FETCH_ASSOC) ?: [];
   }
 }

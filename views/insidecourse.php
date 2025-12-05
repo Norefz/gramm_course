@@ -263,8 +263,22 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
           <label>What You Will Learn</label>
           <textarea name="what_you_learn" required></textarea>
 
-          <label>Schedule</label>
-          <input type="text" name="schedule" required>
+          <!-- NEW: Schedule Day -->
+          <label>Hari</label>
+          <select name="schedule_day" required>
+            <option value="">-- Pilih Hari --</option>
+            <option value="Senin">Senin</option>
+            <option value="Selasa">Selasa</option>
+            <option value="Rabu">Rabu</option>
+            <option value="Kamis">Kamis</option>
+            <option value="Jumat">Jumat</option>
+            <option value="Sabtu">Sabtu</option>
+            <option value="Minggu">Minggu</option>
+          </select>
+
+          <!-- NEW: Schedule Time -->
+          <label>Waktu</label>
+          <input type="text" name="schedule_time" placeholder="14:00 - 16:00" required>
 
           <div class="form-buttons">
             <button type="button" class="cancel-btn" onclick="closeLessonModal()">Cancel</button>
@@ -290,8 +304,24 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
           <label>What You Will Learn</label>
           <textarea name="what_you_learn" required><?= htmlspecialchars($lessons['what_you_learn'] ?? '') ?></textarea>
 
-          <label>Schedule</label>
-          <input type="text" name="schedule" value="<?= htmlspecialchars($lessons['schedule'] ?? '') ?>" required>
+          <!-- NEW: Schedule Day -->
+          <label>Hari</label>
+          <select name="schedule_day" required>
+            <?php $day = $lessons['schedule_day'] ?? ''; ?>
+            <option value="Senin" <?= $day == 'Senin' ? 'selected' : '' ?>>Senin</option>
+            <option value="Selasa" <?= $day == 'Selasa' ? 'selected' : '' ?>>Selasa</option>
+            <option value="Rabu" <?= $day == 'Rabu' ? 'selected' : '' ?>>Rabu</option>
+            <option value="Kamis" <?= $day == 'Kamis' ? 'selected' : '' ?>>Kamis</option>
+            <option value="Jumat" <?= $day == 'Jumat' ? 'selected' : '' ?>>Jumat</option>
+            <option value="Sabtu" <?= $day == 'Sabtu' ? 'selected' : '' ?>>Sabtu</option>
+            <option value="Minggu" <?= $day == 'Minggu' ? 'selected' : '' ?>>Minggu</option>
+          </select>
+
+          <!-- NEW: Schedule Time -->
+          <label>Waktu</label>
+          <input type="text" name="schedule_time"
+            value="<?= htmlspecialchars($lessons['schedule_time'] ?? '') ?>"
+            placeholder="14:00 - 16:00" required>
 
           <div class="form-buttons">
             <button type="button" class="cancel-btn" onclick="closeEditLesson()">Cancel</button>
