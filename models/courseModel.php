@@ -93,7 +93,15 @@ VALUES(?,?,?,?,?,?,?)
   public function getCoursesByTeacherId($teacherId)
   {
     $query = $this->db->prepare("
-        SELECT *
+        SELECT 
+            course_id,
+            teacher_id,
+            title,
+            rating,
+            thumbnail,
+            description,
+            tags,
+            prices
         FROM courses
         WHERE teacher_id = ?
         ORDER BY course_id DESC

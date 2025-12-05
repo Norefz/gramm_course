@@ -4,6 +4,7 @@ require_once "utils/navbar.php";
 require_once "../config/error.php";
 require_once "utils/footer.php";
 
+
 if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "teacher") {
   die("Unauthorized access.");
 }
