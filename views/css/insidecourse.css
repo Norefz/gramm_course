@@ -649,3 +649,80 @@ textarea {
 .create-content-btn:hover {
   background: #7373ff;
 }
+
+/* ================================
+   DROPDOWN HARI (SCHEDULE DAY)
+================================ */
+
+.form-modal select[name="schedule_day"] {
+  width: 100%;
+  padding: 12px 14px;
+
+  background: #253449;
+  /* Sama dengan input */
+  color: white;
+
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+
+  font-size: 14px;
+  cursor: pointer;
+
+  transition: 0.2s ease;
+  appearance: none;
+
+  /* custom arrow */
+  background-image: url("data:image/svg+xml;utf8,<svg fill='white' xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'><path d='M7 10l5 5 5-5z'/></svg>");
+  background-repeat: no-repeat;
+  background-size: 16px;
+  background-position: right 14px center;
+}
+
+.form-modal select[name="schedule_day"]:hover {
+  border-color: #3e8bff;
+  background: #2d3d55;
+}
+
+.form-modal select[name="schedule_day"]:focus {
+  outline: none;
+  border-color: #4a90ff;
+  box-shadow: 0 0 0 3px rgba(62, 139, 255, 0.35);
+}
+
+
+/* OPTION style (untuk browser yang support) */
+.form-modal select[name="schedule_day"] option {
+  background: #1f2937;
+  color: white;
+  padding: 12px;
+}
+
+/* WAKTU MULAI & WAKTU SELESAI */
+.form-modal input[name="schedule_start"],
+.form-modal input[name="schedule_end"] {
+  width: 100%;
+  padding: 12px;
+
+  background: #253449;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+
+  color: white;
+  font-size: 14px;
+
+  transition: 0.2s ease;
+  cursor: pointer;
+}
+
+.form-modal input[name="schedule_start"]:hover,
+.form-modal input[name="schedule_end"]:hover {
+  border-color: #3e8bff;
+  background: #2d3d55;
+}
+
+.form-modal input[name="schedule_start"]:focus,
+.form-modal input[name="schedule_end"]:focus {
+  outline: none;
+  border-color: #4a90ff;
+  box-shadow: 0 0 0 3px rgba(62, 139, 255, 0.35);
+}

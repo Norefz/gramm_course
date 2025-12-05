@@ -77,6 +77,9 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
 <head>
   <meta charset="UTF-8">
+  <!-- Flatpickr CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <!-- Flatpickr Script -->
   <link rel="stylesheet" href="css/button_action.css">
   <link rel="stylesheet" href="css/card_component.css">
   <link rel="stylesheet" href="css/style.css">
@@ -84,6 +87,84 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
   <link rel="stylesheet" href="css/search_tag.css">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ================================
+   DROPDOWN HARI (SCHEDULE DAY)
+================================ */
+
+    .form-modal select[name="schedule_day"] {
+      width: 100%;
+      padding: 12px 14px;
+
+      background: #253449;
+      /* Sama dengan input */
+      color: white;
+
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+
+      font-size: 14px;
+      cursor: pointer;
+
+      transition: 0.2s ease;
+      appearance: none;
+
+      /* custom arrow */
+      background-image: url("data:image/svg+xml;utf8,<svg fill='white' xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'><path d='M7 10l5 5 5-5z'/></svg>");
+      background-repeat: no-repeat;
+      background-size: 16px;
+      background-position: right 14px center;
+    }
+
+    .form-modal select[name="schedule_day"]:hover {
+      border-color: #3e8bff;
+      background: #2d3d55;
+    }
+
+    .form-modal select[name="schedule_day"]:focus {
+      outline: none;
+      border-color: #4a90ff;
+      box-shadow: 0 0 0 3px rgba(62, 139, 255, 0.35);
+    }
+
+
+    /* OPTION style (untuk browser yang support) */
+    .form-modal select[name="schedule_day"] option {
+      background: #1f2937;
+      color: white;
+      padding: 12px;
+    }
+
+    /* WAKTU MULAI & WAKTU SELESAI */
+    .form-modal input[name="schedule_start"],
+    .form-modal input[name="schedule_end"] {
+      width: 100%;
+      padding: 12px;
+
+      background: #253449;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+
+      color: white;
+      font-size: 14px;
+
+      transition: 0.2s ease;
+      cursor: pointer;
+    }
+
+    .form-modal input[name="schedule_start"]:hover,
+    .form-modal input[name="schedule_end"]:hover {
+      border-color: #3e8bff;
+      background: #2d3d55;
+    }
+
+    .form-modal input[name="schedule_start"]:focus,
+    .form-modal input[name="schedule_end"]:focus {
+      outline: none;
+      border-color: #4a90ff;
+      box-shadow: 0 0 0 3px rgba(62, 139, 255, 0.35);
+    }
+  </style>
 </head>
 
 <body>
@@ -113,7 +194,12 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
                 <?= htmlspecialchars($course['teacher_name']) ?>
               </div>
               <div class="schedule">
-                📅 <?= htmlspecialchars($course['schedule'] ?? 'No schedule') ?>
+                📅
+                <?php if (!empty($lessons['schedule_day']) && !empty($lessons['schedule_time'])): ?>
+                  <?= htmlspecialchars($lessons['schedule_day']) ?> — <?= htmlspecialchars($lessons['schedule_time']) ?>
+                <?php else: ?>
+                  No schedule
+                <?php endif; ?>
               </div>
             </div>
           </div>
@@ -277,8 +363,14 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
           </select>
 
           <!-- NEW: Schedule Time -->
-          <label>Waktu</label>
-          <input type="text" name="schedule_time" placeholder="14:00 - 16:00" required>
+          <label>Waktu Mulai</label>
+          <input type="text" id="start_time" placeholder="14:00" required>
+
+          <label>Waktu Selesai</label>
+          <input type="text" id="end_time" placeholder="16:00" required>
+
+          <!-- Hidden untuk gabungan -->
+          <input type="hidden" name="schedule_time" id="schedule_time">
 
           <div class="form-buttons">
             <button type="button" class="cancel-btn" onclick="closeLessonModal()">Cancel</button>
@@ -318,10 +410,17 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
           </select>
 
           <!-- NEW: Schedule Time -->
-          <label>Waktu</label>
-          <input type="text" name="schedule_time"
-            value="<?= htmlspecialchars($lessons['schedule_time'] ?? '') ?>"
-            placeholder="14:00 - 16:00" required>
+          <label>Waktu Mulai</label>
+          <input type="text" id="edit_schedule_start" name="schedule_start"
+            value="<?= $start ?>" required>
+
+          <label>Waktu Selesai</label>
+          <input type="text" id="edit_schedule_end" name="schedule_end"
+            value="<?= $end ?>" required>
+
+          <!-- Field final yang dikirim -->
+          <input type="hidden" name="schedule_time" id="edit_schedule_time"
+            value="<?= htmlspecialchars($lessons['schedule_time']) ?>">
 
           <div class="form-buttons">
             <button type="button" class="cancel-btn" onclick="closeEditLesson()">Cancel</button>
@@ -452,6 +551,80 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
       + Add New Content
     </button>
   <?php endif; ?>
+
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script>
+    // ------------------------------
+    //  UPDATE UNTUK EDIT LESSON
+    // ------------------------------
+    function updateEditSchedule() {
+      let start = document.getElementById("edit_schedule_start").value;
+      let end = document.getElementById("edit_schedule_end").value;
+
+      if (start && end) {
+        document.getElementById("edit_schedule_time").value = `${start} - ${end}`;
+      }
+    }
+
+    // ------------------------------
+    //  UPDATE UNTUK CREATE LESSON
+    // ------------------------------
+    function updateCreateSchedule() {
+      let start = document.getElementById("create_schedule_start").value;
+      let end = document.getElementById("create_schedule_end").value;
+
+      if (start && end) {
+        document.getElementById("create_schedule_time").value = `${start} - ${end}`;
+      }
+    }
+
+    // ------------------------------
+    //  OPTIONAL: FLATPICKR WAKTU
+    // ------------------------------
+    // Pastikan kamu sudah menambahkan CDN:
+    // <script src="https://cdn.jsdelivr.net/npm/flatpickr">
+    //
+    document.addEventListener("DOMContentLoaded", function() {
+
+      if (window.flatpickr) {
+
+        // EDIT — time picker
+        flatpickr("#edit_schedule_start", {
+          enableTime: true,
+          noCalendar: true,
+          dateFormat: "H:i",
+          time_24hr: true,
+          onChange: updateEditSchedule
+        });
+
+        flatpickr("#edit_schedule_end", {
+          enableTime: true,
+          noCalendar: true,
+          dateFormat: "H:i",
+          time_24hr: true,
+          onChange: updateEditSchedule
+        });
+
+        // CREATE — time picker
+        flatpickr("#create_schedule_start", {
+          enableTime: true,
+          noCalendar: true,
+          dateFormat: "H:i",
+          time_24hr: true,
+          onChange: updateCreateSchedule
+        });
+
+        flatpickr("#create_schedule_end", {
+          enableTime: true,
+          noCalendar: true,
+          dateFormat: "H:i",
+          time_24hr: true,
+          onChange: updateCreateSchedule
+        });
+      }
+    });
+  </script>
+
 
   <?php renderFooter(); ?>
 

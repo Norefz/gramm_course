@@ -18,7 +18,7 @@ if (!$course_id || !$schedule_day || !$schedule_time) {
 
 $lessonModel = new courseLessonModel();
 
-$success = $LessonModel->insertLesson([
+$success = $lessonModel->insertLesson([
   "course_id"        => $course_id,
   "long_description" => $long_description,
   "what_you_learn"   => $what_you_learn,
