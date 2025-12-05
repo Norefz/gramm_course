@@ -13,18 +13,15 @@ $teacherId = $_SESSION["user"]["teacher_id"];
 require_once "../models/teacherModel.php";
 require_once "../models/courseModel.php";
 require_once "../models/enrollModel.php";
-require_once "../models/courseLessonModel.php";
 
 $teacherModel = new teacherModel();
 $courseModel  = new courseModel();
 $enrollModel  = new enrollModel();
-$lessonModel  = new courseLessonModel();
 
-$teachingSchedule = $lessonModel->getLessonsByTeacher($teacherId);
+$teachingSchedule = $teacherModel->getTeachingSchedule($teacherId);
 $courses = $courseModel->getCoursesByTeacherId($teacherId);
 
 $totalCourses = count($courses);
-
 $totalStudents = 0;
 $totalEarnings = 0;
 
@@ -33,8 +30,6 @@ foreach ($courses as $c) {
   $totalStudents += $count;
   $totalEarnings += ($count * $c["prices"]);
 }
-
-$schedule = $teacherModel->getTeachingSchedule($teacherId);
 ?>
 
 <!DOCTYPE html>
@@ -43,9 +38,11 @@ $schedule = $teacherModel->getTeachingSchedule($teacherId);
 <head>
   <meta charset="UTF-8">
   <title>Manage Courses</title>
+
   <link rel="stylesheet" href="css/managecourse.css">
   <link rel="stylesheet" href="css/card_component.css">
   <link rel="stylesheet" href="css/style.css">
+
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
 </head>
 
@@ -55,17 +52,16 @@ $schedule = $teacherModel->getTeachingSchedule($teacherId);
 
   <div class="manage-container">
 
-    <!-- =============================== -->
-    <!--           WELCOME               -->
-    <!-- =============================== -->
-    <h1 class="welcome-title">Welcome Back, <?= htmlspecialchars($_SESSION["user"]["username"]) ?> 👋</h1>
-    <p class="welcome-subtitle">Here’s your teaching dashboard overview.</p>
+    <!-- WELCOME CARD -->
+    <div class="welcome-card">
+      <h1 class="welcome-title">
+        Welcome Back, <?= htmlspecialchars($_SESSION["user"]["username"]) ?> 👋
+      </h1>
+      <p class="welcome-subtitle">Here’s your teaching dashboard overview.</p>
+    </div>
 
-
-    <!-- =============================== -->
-    <!--        SUMMARY CARDS            -->
-    <!-- =============================== -->
-    <div class="summary-grid">
+    <!-- SUMMARY CARDS -->
+    <div class="summary-card-wrapper">
 
       <div class="summary-card">
         <div class="summary-icon"><i class="fa-solid fa-book"></i></div>
@@ -93,51 +89,47 @@ $schedule = $teacherModel->getTeachingSchedule($teacherId);
 
     </div>
 
+    <!-- TEACHING SCHEDULE SECTION -->
+    <div class="section-wrapper">
+      <div class="schedule-card-big">
+        <h2 class="schedule-title">
+          <i class="fa-solid fa-calendar-days"></i> Teaching Schedule
+        </h2>
 
-    <!-- =============================== -->
-    <!--        TEACHING SCHEDULE        -->
-    <!-- =============================== -->
-    <h2 class="section-title">Teaching Schedule</h2>
+        <?php if (!empty($teachingSchedule)): ?>
+          <?php foreach ($teachingSchedule as $s): ?>
 
-    <div class="schedule-grid">
-      <?php if (!empty($schedule)): ?>
-        <?php foreach ($schedule as $s): ?>
-          <div class="schedule-card"
-            onclick="window.location.href='insidecourse.php?id=<?= $s['course_id'] ?>'">
+            <div class="schedule-item"
+              onclick="window.location='insidecourse.php?id=<?= $s['course_id'] ?>'">
 
-            <div class="schedule-left">
-              <div class="schedule-day"><?= $s['schedule_day'] ?></div>
-              <div class="schedule-time"><?= $s['schedule_time'] ?></div>
-            </div>
-
-            <div class="schedule-right">
-              <div class="schedule-course"><?= htmlspecialchars($s['title']) ?></div>
-              <div class="schedule-students">
-                <i class="fa-solid fa-users"></i> <?= $s['student_count'] ?> siswa
+              <div>
+                <div class="schedule-day"><?= $s['schedule_day'] ?></div>
+                <div class="schedule-course"><?= htmlspecialchars($s['title']) ?></div>
+                <div class="schedule-students"><?= $s['student_count'] ?> students</div>
               </div>
+
+              <div class="schedule-time"><?= $s['schedule_time'] ?></div>
+
             </div>
 
-          </div>
-        <?php endforeach; ?>
-      <?php else: ?>
-        <p class="text-muted">No teaching schedule yet.</p>
-      <?php endif; ?>
+          <?php endforeach; ?>
+
+        <?php else: ?>
+          <p>No schedule available.</p>
+        <?php endif; ?>
+      </div>
     </div>
 
+    <!-- COURSE LIST -->
+    <h2 class="section-title">Courses You Teach</h2>
+    <h2 class="section-title">Courses You Teach</h2>
 
-    <!-- =============================== -->
-    <!--           YOUR COURSES          -->
-    <!-- =============================== -->
-    <h2 class="section-title">Your Courses</h2>
-
-    <div class="course-grid-wrapper">
-      <div class="course-grid">
-        <?php foreach ($courses as $course): ?>
-          <div onclick="window.location.href='insidecourse.php?id=<?= $course['course_id'] ?>'">
-            <?php include "utils/card_component.php"; ?>
-          </div>
-        <?php endforeach; ?>
-      </div>
+    <div class="course-grid">
+      <?php foreach ($courses as $course): ?>
+        <div onclick="window.location='insidecourse.php?id=<?= $course['course_id'] ?>'">
+          <?php include "utils/card_component.php"; ?>
+        </div>
+      <?php endforeach; ?>
     </div>
 
   </div>
