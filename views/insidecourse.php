@@ -6,18 +6,14 @@ require_once "utils/footer.php";
 require_once "utils/auth.php";
 require_once "../views/utils/tag_helper.php";
 
-// ================================
 //   VALIDATE COURSE ID
-// ================================
 if (!isset($_GET['id']) || empty($_GET['id'])) {
   die("Course ID missing in URL");
 }
 
 $course_id = intval($_GET['id']);
 
-// ================================
 //   LOAD MODELS
-// ================================
 require_once "../models/enrollModel.php";
 $lessonModel = new courseLessonModel();
 $contentModel = new courseContentModel();
@@ -29,9 +25,7 @@ $contents = $contentModel->getContentsByCourse($course_id);
 
 if (!$course) die("Course not found!");
 
-// ================================
 //   ROLE / ACCESS LOGIC
-// ================================
 $canManage = false;   // teacher/admin
 $canAccess = false;   // student purchased
 
@@ -99,9 +93,7 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
   <div class="inside-container">
     <div class="insidecourse-wrapper">
 
-      <!-- ====================================== -->
       <!--              HERO SECTION              -->
-      <!-- ====================================== -->
       <div class="hero-section">
 
         <div class="hero-image">
@@ -131,18 +123,27 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
           </p>
 
           <?php if ($role === "student" && !$canAccess): ?>
+            <!-- User belum beli -->
             <button class="booking-btn"
               onclick="window.location.href='confirmBuy.php?course_id=<?= $course_id ?>'">
               Beli Course – Rp <?= number_format($course['prices'], 0, ',', '.') ?> 🛒
             </button>
+
+          <?php elseif ($role === "student" && $canAccess): ?>
+            <!-- User sudah beli -->
+            <button class="booking-btn enrolled">
+              ✓ Enrolled This Course
+            </button>
+
           <?php else: ?>
+            <!-- Teacher/Admin lihat harga-->
             <button class="booking-btn">
               Rp <?= number_format($course['prices'], 0, ',', '.') ?>
             </button>
           <?php endif; ?>
         </div>
       </div>
-      /card course content seciton
+
       <div class="learning-section">
         <h2 class="section-title">What You Will Learn</h2>
 
@@ -245,9 +246,7 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
     }
   </script>
 
-  <!-- =============================== -->
   <!--            MODALS              -->
-  <!-- =============================== -->
 
   <!-- CREATE LESSON -->
   <?php if ($canManage): ?>

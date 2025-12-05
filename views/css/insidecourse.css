@@ -9,6 +9,12 @@
   margin-top: 10px;
 }
 
+.booking-btn.enrolled {
+  background: #10b981;
+  cursor: default;
+  color: white;
+}
+
 .edit-lesson-btn:hover {
   background: #2563eb;
 }

@@ -1,0 +1,178 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: #163282;
+  min-height: 100vh;
+  padding-top: 75px;
+}
+
+/* ===== NAVBAR FIX ===== */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 75px;
+  background: #3653C7;
+  display: flex;
+  justify-content: center;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.navbar-inner {
+  width: 100%;
+  max-width: 1410px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 30px;
+}
+
+.navbar-logo {
+  font-family: 'Urbanist', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: white;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  font-size: 18px;
+}
+
+/* WRAPPER */
+.content-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  min-height: calc(100vh - 160px);
+}
+
+/* ===== RECEIPT BOX ===== */
+.receipt-container {
+  background: white;
+  max-width: 500px;
+  width: 100%;
+  border-radius: 15px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  animation: fadeIn 0.4s ease-out;
+  overflow: hidden;
+  border: 1px solid rgba(44, 95, 127, 0.1);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.receipt-header {
+  background: linear-gradient(135deg, #2c5f7f 0%, #1e3a5f 100%);
+  color: white;
+  padding: 30px;
+  text-align: center;
+}
+
+.receipt-header .success-icon {
+  font-size: 50px;
+  margin-bottom: 15px;
+}
+
+.receipt-body {
+  padding: 30px;
+}
+
+.receipt-info {
+  margin-bottom: 25px;
+  padding-bottom: 20px;
+  border-bottom: 2px dashed #e0e0e0;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.course-details {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 25px;
+}
+
+.course-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #444;
+}
+
+.course-instructor,
+.course-schedule {
+  font-size: 13px;
+  color: #777;
+}
+
+.price-breakdown {
+  margin-bottom: 25px;
+}
+
+/* Buttons */
+.action-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  flex: 1;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #2c5f7f 0%, #1e3a5f 100%);
+  color: white;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background: white;
+  border: 2px solid #2c5f7f;
+  color: #2c5f7f;
+}
+
+.btn-secondary:hover {
+  background: #2c5f7f;
+  color: white;
+}
+
+.receipt-footer {
+  background: #f8f9fa;
+  padding: 20px 30px;
+  text-align: center;
+  border-top: 2px dashed #ddd;
+}
