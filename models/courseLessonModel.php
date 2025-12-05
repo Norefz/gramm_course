@@ -101,4 +101,23 @@ class courseLessonModel extends Connection
     $q->execute([$course_id]);
     return $q->fetch(PDO::FETCH_ASSOC) ?: [];
   }
+
+  public function getLessonsByTeacher($teacherId)
+  {
+    $q = $this->db->prepare("
+        SELECT 
+            c.title,
+            l.schedule_day,
+            l.schedule_time
+        FROM course_lessons l
+        JOIN courses c ON c.course_id = l.course_id
+        WHERE c.teacher_id = ?
+        ORDER BY FIELD(
+            l.schedule_day,
+            'Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'
+        )
+    ");
+    $q->execute([$teacherId]);
+    return $q->fetchAll(PDO::FETCH_ASSOC);
+  }
 }

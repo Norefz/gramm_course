@@ -83,5 +83,24 @@ VALUES(?,?,?,?,?,?,?)
     $query = $this->db->prepare("DELETE FROM courses WHERE course_id = ?");
     return $query->execute([$id]);
   }
+  public function getCoursesByTeacher($teacherId)
+  {
+    $sql = "SELECT * FROM courses WHERE teacher_id = ?";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$teacherId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  public function getCoursesByTeacherId($teacherId)
+  {
+    $query = $this->db->prepare("
+        SELECT *
+        FROM courses
+        WHERE teacher_id = ?
+        ORDER BY course_id DESC
+    ");
+
+    $query->execute([$teacherId]);
+    return $query->fetchAll(PDO::FETCH_ASSOC);
+  }
 }
 // Inside Course
