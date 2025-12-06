@@ -24,7 +24,7 @@ function renderNavbar($active = "")
 
         <!-- TEACHER MENU -->
         <?php if (isset($_SESSION["user"]) && $_SESSION["user"]["role"] === "teacher"): ?>
-          <a href="teacher/manage_course.php" class="<?= $active === 'manage' ? 'active' : '' ?>">manage course</a>
+          <a href="../../../tr_course/views/managercourse.php" class="<?= $active === 'manage' ? 'active' : '' ?>">manage course</a>
         <?php endif; ?>
 
         <!-- LOGIN OR PROFILE -->
