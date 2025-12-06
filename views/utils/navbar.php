@@ -19,7 +19,7 @@ function renderNavbar($active = "")
 
         <!-- STUDENT MENU -->
         <?php if (isset($_SESSION["user"]) && $_SESSION["user"]["role"] === "student"): ?>
-          <a href="mycourse.php" class="<?= $active === 'mycourse' ? 'active' : '' ?>">my course</a>
+          <a href="../../../tr_course/views/mycourse.php" class="<?= $active === 'mycourse' ? 'active' : '' ?>">my course</a>
         <?php endif; ?>
 
         <!-- TEACHER MENU -->

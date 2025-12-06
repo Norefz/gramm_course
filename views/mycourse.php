@@ -120,6 +120,7 @@ $avgProgress = 0;
     <!-- STUDENT COURSES LIST -->
     <!-- =========================== -->
     <h2 class="section-title">Your Courses</h2>
+    <h2 class="section-title">Your Courses</h2>
 
     <div class="course-grid">
       <?php foreach ($courses as $course): ?>
