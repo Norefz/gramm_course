@@ -1,30 +1,34 @@
-/* ============================================================
-   PAGE WRAPPER
-============================================================ */
+/* ===========================
+   Container / Page wrapper
+   =========================== */
 .mycourse-container {
   padding: 40px 80px;
   color: white;
   font-family: 'Outfit', sans-serif;
   max-width: 1400px;
   margin: 0 auto;
+  position: relative;
+  z-index: 1;
 }
 
-/* ============================================================
+/* ===========================
    WELCOME CARD
-============================================================ */
+   =========================== */
 .welcome-card {
   background: #1F4FA3;
   padding: 40px 50px;
   border-radius: 22px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-  margin-bottom: 40px;
+  margin-bottom: 30px;
+  position: relative;
+  z-index: 2;
+  /* above background but below interactive cards */
 }
 
 .welcome-title {
   font-family: 'Urbanist', sans-serif;
   font-size: 42px;
   font-weight: 800;
-  margin-bottom: 8px;
 }
 
 .welcome-subtitle {
@@ -33,23 +37,30 @@
 }
 
 /* ============================================================
-   SUMMARY CARDS (ACTIVE, COMPLETED, AVG PROGRESS)
+   SUMMARY CARDS — MATCH TEACHER LENGTH
 ============================================================ */
 .summary-card-wrapper {
   display: flex;
   gap: 22px;
-  margin-bottom: 40px;
+  margin-bottom: 30px;
   flex-wrap: wrap;
+  justify-content: center;
 }
 
 .summary-card {
   background: #1F4FA3;
   border-radius: 20px;
-  padding: 20px 24px;
+  padding: 22px 26px;
+
   display: flex;
   align-items: center;
   gap: 18px;
-  width: 260px;
+
+  width: 400px;
+  /* <<< SAME AS TEACHER DASHBOARD */
+  height: 100px;
+  /* Keep this for consistent height */
+
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
   transition: 0.25s ease;
 }
@@ -72,30 +83,20 @@
 }
 
 .summary-info h3 {
-  margin: 0;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 800;
+  margin: 0;
 }
 
 .summary-info p {
-  margin: 0;
+  margin-top: 2px;
   font-size: 14px;
   opacity: 0.85;
 }
 
-/* ============================================================
-   SECTION TITLE
-============================================================ */
-.section-title {
-  font-family: 'Urbanist', sans-serif;
-  font-size: 30px;
-  font-weight: 800;
-  margin: 40px 0 20px;
-}
-
-/* ============================================================
-   SCHEDULE WRAPPER MAIN CARD
-============================================================ */
+/* ===========================
+   SECTION / SCHEDULE
+   =========================== */
 .section-wrapper {
   margin-bottom: 50px;
 }
@@ -105,6 +106,8 @@
   padding: 30px;
   border-radius: 22px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  position: relative;
+  z-index: 1;
 }
 
 .schedule-title {
@@ -112,29 +115,24 @@
   font-weight: 800;
   margin-bottom: 20px;
   display: flex;
-  align-items: center;
   gap: 12px;
+  align-items: center;
 }
 
-/* ============================================================
-   SCHEDULE LIST ITEMS
-============================================================ */
 .schedule-item {
   background: rgba(255, 255, 255, 0.08);
-  padding: 18px 22px;
-  border-radius: 16px;
+  padding: 16px 20px;
+  border-radius: 14px;
   margin-bottom: 14px;
-
   display: flex;
   justify-content: space-between;
   align-items: center;
+  transition: transform .14s ease, background .14s ease;
   cursor: pointer;
-
-  transition: 0.25s ease;
 }
 
 .schedule-item:hover {
-  transform: translateY(-4px);
+  transform: translateY(-3px);
   background: rgba(255, 255, 255, 0.12);
 }
 
@@ -149,26 +147,27 @@
 }
 
 .schedule-course {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
   color: #e6e9f2;
 }
 
 .schedule-teacher {
-  font-size: 14px;
-  opacity: 0.7;
-  margin-top: 3px;
+  font-size: 13px;
+  opacity: .8;
+  margin-top: 4px;
 }
 
 .schedule-time {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: #dfe6ff;
 }
 
-/* ============================================================
-   COURSE GRID
-============================================================ */
+/* ===========================
+   COURSE GRID & WRAPPERS
+   =========================== */
+/* main grid */
 .course-grid {
   margin-top: 20px;
   width: 100%;
@@ -179,15 +178,155 @@
   padding-bottom: 60px;
 }
 
-.course-grid>div {
+/* wrapper per-card: clickable container (use this for onclick) */
+.card-wrapper {
   width: 343px;
-  /* Ensures card size is consistent */
-  cursor: pointer;
+  /* fixed width to match card */
+  display: block;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
 }
 
-/* ============================================================
-   RESPONSIVE FIXES
-============================================================ */
+/* ensure wrapper doesn't get overlapped by welcome card */
+.card-wrapper {
+  position: relative;
+  z-index: 3;
+}
+
+/* ===========================
+   Card component base (card_component.css)
+   =========================== */
+.card {
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(.22, 1, .36, 1), box-shadow .2s ease, border .2s ease;
+  border: 2px solid transparent;
+  width: 100%;
+  /* fill wrapper width */
+  background-color: #173DC6;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(3, 10, 23, 0.45);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 28px 60px rgba(2, 8, 20, 0.5);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+
+/* header image */
+.card-header {
+  padding: 14px;
+  background-color: transparent;
+}
+
+.thumbnail-container {
+  width: 100%;
+  height: 160px;
+  background: linear-gradient(135deg, #123b8f, #1852d1);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.thumbnail-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* body */
+.card-body {
+  padding: 14px;
+  display: block;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+}
+
+.subtitle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.subtitle {
+  font-family: 'Urbanist', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  color: #fff;
+  margin: 0;
+}
+
+.rating {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.star {
+  color: #FFB800;
+  font-size: 18px;
+}
+
+.rating-value {
+  color: white;
+  font-weight: 700;
+}
+
+/* description / badges */
+.description {
+  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+}
+
+.tech-stack {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  margin-bottom: 6px;
+}
+
+.tech-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 12px;
+  color: #fff;
+}
+
+/* small icon styles inside badges */
+.tech-icon i {
+  font-size: 14px;
+}
+
+/* ACTIONS (if any) */
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* ===========================
+   Accessibility & click focus
+   =========================== */
+.card-wrapper:focus,
+.card-wrapper:active {
+  outline: 3px solid rgba(99, 102, 241, 0.12);
+  border-radius: 12px;
+}
+
+/* ===========================
+   Responsive
+   =========================== */
 @media (max-width: 1200px) {
   .mycourse-container {
     padding: 30px 40px;
@@ -195,7 +334,6 @@
 }
 
 @media (max-width: 768px) {
-
   .welcome-title {
     font-size: 34px;
   }
@@ -206,5 +344,9 @@
 
   .course-grid {
     grid-template-columns: 1fr;
+  }
+
+  .card-wrapper {
+    width: 100%;
   }
 }
