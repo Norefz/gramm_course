@@ -14,9 +14,6 @@
   margin-bottom: 15px;
 }
 
-/* ============================================================
-   WELCOME CARD
-============================================================ */
 .welcome-card {
   background: #1F4FA3;
   padding: 40px 50px;
@@ -37,9 +34,6 @@
   margin-top: 5px;
 }
 
-/* ============================================================
-   SUMMARY STAT CARDS
-============================================================ */
 .summary-card-wrapper {
   display: flex;
   justify-content: space-between;

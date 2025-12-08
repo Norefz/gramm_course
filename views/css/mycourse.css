@@ -1,6 +1,12 @@
 /* ===========================
    Container / Page wrapper
    =========================== */
+
+* {
+
+  background: #0f172a;
+}
+
 .mycourse-container {
   padding: 40px 80px;
   color: white;

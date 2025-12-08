@@ -1,0 +1,276 @@
+body {
+  background: #0f172a;
+  color: white;
+  margin: 0;
+  padding: 0;
+  font-family: 'Outfit', sans-serif;
+}
+
+h1,
+h2,
+h3,
+.section-title {
+  font-family: 'Urbanist', sans-serif;
+}
+
+/* ======================= */
+/* HERO SECTION             */
+/* ======================= */
+
+.hero {
+  display: flex;
+  margin-left: 183px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 40px 40px;
+  gap: 20px;
+}
+
+.hero-text {
+  max-width: 550px;
+}
+
+.hero h1 {
+  font-size: 48px;
+  line-height: 1.25;
+  font-weight: 800;
+  margin-bottom: 18px;
+  animation: fadeSlideDown 0.7s ease-out forwards;
+  opacity: 0;
+}
+
+.hero p {
+  font-size: 18px;
+  opacity: 0.85;
+  line-height: 1.5;
+  margin-bottom: 24px;
+  animation: fadeSlideUp 0.9s ease-out forwards;
+  opacity: 0;
+}
+
+.hero-cta {
+  display: inline-block;
+  padding: 14px 32px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  border-radius: 12px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.25s;
+  animation: fadeSlideUp 1s ease-out forwards;
+  opacity: 0;
+}
+
+.hero-cta:hover {
+  background: #1d4ed8;
+  transform: translateY(-3px);
+}
+
+.hero-img {
+  width: 480px;
+  margin-right: 154px;
+  animation: float 4s ease-in-out infinite;
+}
+
+/* ======================= */
+/* BENEFIT SECTION          */
+/* ======================= */
+
+.section-title {
+  font-size: 32px;
+  font-weight: 700;
+  text-align: center;
+  margin-top: 40px;
+  margin-bottom: 20px;
+}
+
+.benefit-grid {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding: 20px 80px;
+}
+
+.benefit-card {
+  background: #1e293b;
+  padding: 22px;
+  border-radius: 14px;
+  width: 260px;
+  text-align: center;
+  transition: 0.25s;
+}
+
+.benefit-card:hover {
+  transform: translateY(-6px);
+  background: #243453;
+}
+
+.benefit-card p {
+  font-family: 'Outfit', sans-serif;
+  opacity: 0.8;
+  margin-top: 10px;
+}
+
+/* ======================= */
+/* ANIMATIONS               */
+/* ======================= */
+
+@keyframes fadeSlideDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
+
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+/* SECTION TITLE */
+.section-title-home {
+  text-align: center;
+  font-size: 32px;
+  font-family: 'Urbanist', sans-serif;
+  font-weight: 700;
+  margin-bottom: 25px;
+  color: #ffffff;
+}
+
+
+/* ===================== TESTIMONI ===================== */
+.testi-section {
+  margin-top: 80px;
+  padding: 20px 0;
+}
+
+.testi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+  max-width: 1100px;
+  margin: auto;
+}
+
+.testi-card {
+  background: #111827;
+  border-radius: 16px;
+  padding: 24px;
+  color: #e5e7eb;
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: 0.25s ease;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.testi-card:hover {
+  transform: translateY(-4px);
+  background: #1b2338;
+}
+
+.testi-card strong {
+  display: block;
+  margin-top: 12px;
+  font-size: 14px;
+  color: #a5b4fc;
+}
+
+
+/* ===================== CTA BANNER ===================== */
+.cta-banner {
+  margin-top: 90px;
+  padding: 55px 20px;
+  text-align: center;
+
+  background: linear-gradient(135deg, #1f3b99, #3b82f6);
+  border-radius: 22px;
+
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+.cta-banner h2 {
+  font-family: 'Urbanist', sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  color: white;
+  margin-bottom: 10px;
+}
+
+.cta-banner p {
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  color: #e0e7ff;
+  margin-bottom: 20px;
+}
+
+.cta-btn {
+  display: inline-block;
+  background: white;
+  color: #1f3b99;
+  padding: 13px 28px;
+  border-radius: 10px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  transition: 0.25s ease;
+}
+
+.cta-btn:hover {
+  background: #e7e7e7;
+  transform: translateY(-3px);
+}
+
+/* ======================= */
+/* RESPONSIVE               */
+/* ======================= */
+
+@media (max-width: 900px) {
+  .hero {
+    flex-direction: column;
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .hero-img {
+    width: 330px;
+  }
+
+  .benefit-grid {
+    flex-direction: column;
+    align-items: center;
+  }
+}
