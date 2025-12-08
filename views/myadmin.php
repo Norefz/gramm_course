@@ -189,7 +189,7 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
         "beforeend",
         `
       <div class="modal-overlay" id="modal-create">
-        <div class="modal-box">
+        <div style="" class="modal-box">
           <h2>Create New Course</h2>
 
           <form action="../controllers/course_store.php" method="POST">
@@ -205,22 +205,22 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
               ?>
             </select>
 
-            <label style="color:white;">Title</label>
-            <input type="text" name="title" required>
+            <label style="color:white; ">Title</label>
+            <input type="text" style="width:93%;" name="title" required>
 
              <label style="color:white;">Rating</label>
-             <input type="number" min="1" max="5" step="any" name="rating" required>
+             <input type="number" style="width:93%;" min="1" max="5" step="any" name="rating" required>
 
             <label style="color:white;">Thumbnail URL</label>
-            <input type="text" name="thumbnail" required>
+            <input type="text" style="width:93%;" name="thumbnail" required>
 
              
 
             <label style="color:white;">Description</label>
-            <textarea name="description" rows="3" required></textarea>
+            <textarea name="description" rows="3" style="width:93%;" required></textarea>
              
              <label style="color:white;">Price</label>
-            <input type="number" name="prices" required>
+            <input type="number" style="width:93%;" name="prices" required>
              
             <label style="color:white;" >Tech Stack:</label>
 
@@ -321,6 +321,7 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
             <label style="color:white;">Thumbnail URL</label>
             <input type="text" name="thumbnail" value="${course.thumbnail}" required>
 
+               
 
             <label style="color:white;">Description</label>
             <textarea name="description" rows="3" required>${course.description}</textarea>
