@@ -1,25 +1,40 @@
 <?php
 session_start();
 
-require_once __DIR__ . '/../models/AdminModel.php';
+// ===============================
+// MANUAL REQUIRE
+// ===============================
+require_once "../config/Connection.php";
+require_once "../config/error.php";
+require_once "../autoload.php";
 
+
+// ===============================
+// CEK ROLE ADMIN
+// ===============================
 if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
-  die("Unauthorized access.");
+  die("Unauthorized");
 }
 
-$adminModel = new AdminModel();
+// ===============================
+// LOAD MODEL
+// ===============================
+$model = new adminModel();
 
-/** Dashboard stats */
-$totalUsers        = $adminModel->getTotalUsers();
-$totalTeachers     = $adminModel->getTotalTeachers();
-$totalStudents     = $adminModel->getTotalStudents();
-$totalCourses      = $adminModel->getTotalCourses();
-$totalEnrollments  = $adminModel->getTotalEnrollments();
+// ===============================
+// AMBIL DATA
+// ===============================
+$totalUsers       = $model->countUsers();
+$totalTeachers    = $model->countTeachers();
+$totalStudents    = $model->countStudents();
+$totalCourses     = $model->countCourses();
+$totalEnrollments = $model->countEnrollments();
 
-/** Table data */
-$allEnrollments    = $adminModel->getAllEnrollments();
-$teacherSchedules  = $adminModel->getAllTeacherSchedules();
-$allCourses        = $adminModel->getAllCourses();
+$allEnrollments   = $model->getStudentEnrollments();
+$teacherSchedules = $model->getTeachingSchedule();
+$allCourses       = $model->getAllCourses();
 
-/** Render the view */
-include "../views/myadmin.php";
+// ===============================
+// LOAD VIEW
+// ===============================
+require_once "../views/myadmin.php";

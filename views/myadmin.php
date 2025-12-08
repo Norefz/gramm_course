@@ -1,20 +1,27 @@
 <?php
-// views/myadmin.php
-// Harus dipanggil dari controllers/adminDashboard.php
 require_once __DIR__ . "/../autoload.php";
 require_once "utils/navbar.php";
 require_once "utils/footer.php";
 
-// pastikan session & role dicek di controller, tapi double-check safety:
+$model = new adminModel();
+
+// ===============================
+// AMBIL DATA
+// ===============================
+$totalUsers       = $model->countUsers();
+$totalTeachers    = $model->countTeachers();
+$totalStudents    = $model->countStudents();
+$totalCourses     = $model->countCourses();
+$totalEnrollments = $model->countEnrollments();
+
+$allEnrollments   = $model->getStudentEnrollments();
+$teacherSchedules = $model->getTeachingSchedule();
+$allCourses       = $model->getAllCourses();
 if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
-  die("Unauthorized access.");
+  die("Unauthorized");
 }
-
-// data yang disediakan oleh controller:
-// $totalUsers, $totalTeachers, $totalStudents, $totalCourses, $totalEnrollments
-// $allEnrollments, $teacherSchedules, $allCourses
-
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -22,15 +29,17 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
   <meta charset="UTF-8" />
   <title>Admin Dashboard</title>
 
-  <!-- reuse existing styles + admin specific -->
+  <link rel="stylesheet" href="css/button_action.css">
   <link rel="stylesheet" href="css/managecourse.css">
   <link rel="stylesheet" href="css/card_component.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/search_tag.css">
   <link rel="stylesheet" href="css/myadmin.css">
-
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
 </head>
 
 <body>
+
   <?php renderNavbar("dashboard"); ?>
 
   <div class="manage-container">
@@ -43,10 +52,11 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
 
     <!-- SUMMARY CARDS -->
     <div class="summary-card-wrapper">
+
       <div class="summary-card">
         <div class="summary-icon"><i class="fa-solid fa-users"></i></div>
         <div class="summary-info">
-          <h3><?= intval($totalUsers) ?></h3>
+          <h3><?= $totalUsers ?></h3>
           <p>Total Users</p>
         </div>
       </div>
@@ -54,7 +64,7 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
       <div class="summary-card">
         <div class="summary-icon"><i class="fa-solid fa-user-tie"></i></div>
         <div class="summary-info">
-          <h3><?= intval($totalTeachers) ?></h3>
+          <h3><?= $totalTeachers ?></h3>
           <p>Total Teachers</p>
         </div>
       </div>
@@ -62,7 +72,7 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
       <div class="summary-card">
         <div class="summary-icon"><i class="fa-solid fa-graduation-cap"></i></div>
         <div class="summary-info">
-          <h3><?= intval($totalStudents) ?></h3>
+          <h3><?= $totalStudents ?></h3>
           <p>Total Students</p>
         </div>
       </div>
@@ -70,7 +80,7 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
       <div class="summary-card">
         <div class="summary-icon"><i class="fa-solid fa-book"></i></div>
         <div class="summary-info">
-          <h3><?= intval($totalCourses) ?></h3>
+          <h3><?= $totalCourses ?></h3>
           <p>Total Courses</p>
         </div>
       </div>
@@ -78,13 +88,14 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
       <div class="summary-card">
         <div class="summary-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
         <div class="summary-info">
-          <h3><?= intval($totalEnrollments) ?></h3>
+          <h3><?= $totalEnrollments ?></h3>
           <p>Total Enrollments</p>
         </div>
       </div>
+
     </div>
 
-    <!-- RECENT ACTIVITY / ENROLLMENT TABLE -->
+    <!-- ENROLLMENTS -->
     <div class="section-wrapper admin-section">
       <div class="schedule-card-big">
         <h2 class="schedule-title"><i class="fa-solid fa-list-check"></i> Student Enrollments</h2>
@@ -107,17 +118,15 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
                   <tr>
                     <td><?= $idx + 1 ?></td>
                     <td><?= htmlspecialchars($row['student_name']) ?></td>
-                    <td>
-                      <a href="insidecourse.php?id=<?= htmlspecialchars($row['course_title'] ? $row['course_title'] : '') ?>">
-                        <?= htmlspecialchars($row['course_title']) ?>
-                      </a>
-                    </td>
+                    <td><?= htmlspecialchars($row['course_title']) ?></td>
                     <td><?= htmlspecialchars($row['teacher_name'] ?? '-') ?></td>
                     <td><?= htmlspecialchars($row['purchase_date']) ?></td>
                     <td>
-                      <!-- contoh action: lihat student detail atau remove enrollment -->
-                      <a class="small-btn" href="../controllers/removeEnrollment.php?id=<?= $row['enroll_id'] ?>"
-                        onclick="return confirm('Remove this enrollment?');">Remove</a>
+                      <a class="small-btn"
+                        href="../controllers/removeEnrollment.php?id=<?= $row['enroll_id'] ?>"
+                        onclick="return confirm('Remove this enrollment?');">
+                        Remove
+                      </a>
                     </td>
                   </tr>
                 <?php endforeach; ?>
@@ -127,6 +136,7 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
         <?php else: ?>
           <p>No enrollments yet.</p>
         <?php endif; ?>
+
       </div>
     </div>
 
@@ -135,54 +145,300 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
       <div class="schedule-card-big">
         <h2 class="schedule-title"><i class="fa-solid fa-chalkboard-user"></i> Teacher Teaching Schedule</h2>
 
-        <?php if (!empty($teacherSchedules)): ?>
-          <?php foreach ($teacherSchedules as $s): ?>
-            <div class="schedule-item admin-schedule">
-              <div>
-                <div class="schedule-day"><?= htmlspecialchars($s['schedule_day'] ?? '-') ?></div>
-                <div class="schedule-course"><?= htmlspecialchars($s['course_title'] ?? $s['course_title']) ?></div>
-                <div class="schedule-students"><?= intval($s['student_count']) ?> students</div>
-                <div class="schedule-teacher">By <?= htmlspecialchars($s['teacher_name'] ?? '-') ?></div>
-              </div>
-              <div class="schedule-time"><?= htmlspecialchars($s['schedule_time'] ?? '-') ?></div>
+        <?php foreach ($teacherSchedules as $s): ?>
+          <div class="schedule-item admin-schedule">
+            <div>
+              <div class="schedule-day"><?= $s['schedule_day'] ?></div>
+              <div class="schedule-course"><?= $s['course_title'] ?></div>
+              <div class="schedule-students"><?= $s['student_count'] ?> students</div>
+              <div class="schedule-teacher">By <?= $s['teacher_name'] ?></div>
             </div>
-          <?php endforeach; ?>
-        <?php else: ?>
-          <p>No schedules available.</p>
-        <?php endif; ?>
+            <div class="schedule-time"><?= $s['schedule_time'] ?></div>
+          </div>
+        <?php endforeach; ?>
 
       </div>
     </div>
 
-    <!-- ALL COURSES GRID -->
+    <!-- ALL COURSES -->
     <h2 class="section-title">All Courses</h2>
     <div class="course-grid admin-course-grid">
-      <?php if (!empty($allCourses)): ?>
-        <?php foreach ($allCourses as $course): ?>
-          <div>
-            <?php
-            // card_component expects $course variable
-            // ensure $course is the array used inside include
-            include __DIR__ . "/utils/card_component.php";
-            ?>
-          </div>
-        <?php endforeach; ?>
-      <?php else: ?>
-        <p>No courses yet.</p>
-      <?php endif; ?>
+      <?php foreach ($allCourses as $course): ?>
+        <div>
+          <?php $GLOBALS['course'] = $course;
+          include "utils/card_component.php"; ?>
+        </div>
+      <?php endforeach; ?>
     </div>
 
   </div>
-
+  <?php if (isset($_SESSION["user"]) && ($_SESSION["user"]["role"] === "admin" || $_SESSION["user"]["role"] === "teacher")): ?>
+    <button class="btn-create-course" onclick="openCreateCourse()">+ Create Course</button>
+  <?php endif; ?>
+  <div class="spacer"></div>
   <?php renderFooter(); ?>
-
-  <!-- Optional small inline script for admin -->
+  //creating course script
   <script>
-    function openEditCourse(course) {
-      // redirect to edit page with course id (assuming exists)
-      window.location = "editCourse.php?id=" + course.course_id;
+    let selectedTags = [];
+
+    function openCreateCourse() {
+
+      // reset tags tiap buka modal baru
+      selectedTags = [];
+
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        `
+      <div class="modal-overlay" id="modal-create">
+        <div class="modal-box">
+          <h2>Create New Course</h2>
+
+          <form action="../controllers/course_store.php" method="POST">
+
+            <label style="color:white;">Teacher</label>
+            <select name="teacher_id" required>
+              <option value="">-- Select Teacher --</option>
+              <?php
+              $teachers = (new teacherModel())->getAllTeachers();
+              foreach ($teachers as $t) {
+                echo "<option value='{$t['teacher_id']}'> {$t['username']} </option>";
+              }
+              ?>
+            </select>
+
+            <label style="color:white;">Title</label>
+            <input type="text" name="title" required>
+
+             <label style="color:white;">Rating</label>
+             <input type="number" min="1" max="5" step="any" name="rating" required>
+
+            <label style="color:white;">Thumbnail URL</label>
+            <input type="text" name="thumbnail" required>
+
+             
+
+            <label style="color:white;">Description</label>
+            <textarea name="description" rows="3" required></textarea>
+             
+             <label style="color:white;">Price</label>
+            <input type="number" name="prices" required>
+             
+            <label style="color:white;" >Tech Stack:</label>
+
+            <div style="color:white;" class="tag-select">
+              <button type="button" class="tag-option" data-tag="html">HTML</button>
+              <button type="button" class="tag-option" data-tag="css">CSS</button>
+              <button type="button" class="tag-option" data-tag="js">JavaScript</button>
+              <button type="button" class="tag-option" data-tag="php">PHP</button>
+              <button type="button" class="tag-option" data-tag="react">React</button>
+              <button type="button" class="tag-option" data-tag="vue">Vue</button>
+            </div>
+
+            <input type="hidden" name="tags" id="tags_json">
+
+            <button  style="background-color:green; margin-bottom:15px;" type="submit">Save Course</button>
+
+            <button style="background-color:red;"type="button" onclick="closeCreateCourse()" class="btn-cancel">Cancel</button>
+
+          </form>
+
+        </div>
+      </div>
+      `
+      );
+
+      attachTagEvents(); // pasang listener ke modal baru
+    }
+
+
+    function attachTagEvents() {
+
+      const buttons = document.querySelectorAll("#modal-create .tag-option");
+
+      buttons.forEach(btn => {
+
+        btn.addEventListener("click", function() {
+
+          const tag = this.dataset.tag;
+
+          if (selectedTags.includes(tag)) {
+            selectedTags = selectedTags.filter(t => t !== tag);
+            this.classList.remove("active");
+          } else {
+            selectedTags.push(tag);
+            this.classList.add("active");
+          }
+
+          document.getElementById("tags_json").value = JSON.stringify(selectedTags);
+        });
+
+      });
+    }
+
+
+    function closeCreateCourse() {
+      document.getElementById("modal-create").remove();
     }
   </script>
+
+  // edit course script
+  <script>
+    let editTags = [];
+
+    function openEditCourse(course) {
+
+      // Hapus modal sebelumnya
+      const old = document.getElementById("modal-edit");
+      if (old) old.remove();
+
+      // Parse tags JSON
+      try {
+        editTags = JSON.parse(course.tags);
+      } catch (e) {
+        editTags = [];
+      }
+
+      const html = `
+      <div class="modal-overlay" id="modal-edit">
+        <div class="modal-box">
+          <h2>Edit Course</h2>
+
+          <form action="../controllers/course_update.php" method="POST">
+
+            <input type="hidden" name="course_id" value="${course.course_id}">
+
+            <label style="color:white;">Teacher</label>
+            <select name="teacher_id" id="edit_teacher_select" required>
+              <option value="">-- Select Teacher --</option>
+              ${generateTeacherOptions()}
+            </select>
+
+            <label style="color:white;">Title</label>
+            <input type="text" name="title" value="${course.title}" required>
+              
+             <label style="color:white;">Rating</label>
+             <input type="number" min="1" max="5" step="any" name="rating" value="${course.rating}" required>
+
+            <label style="color:white;">Thumbnail URL</label>
+            <input type="text" name="thumbnail" value="${course.thumbnail}" required>
+
+               
+
+            <label style="color:white;">Description</label>
+            <textarea name="description" rows="3" required>${course.description}</textarea>
+             
+             <label style="color:white;">Price</label>
+            <input type="number" name="prices" value="${course.prices}" required>
+
+            <label style="color:white;">Tech Stack:</label>
+
+            <div class="tag-select" id="edit-tag-select">
+              ${generateTagButtons()}
+            </div>
+
+            <input type="hidden" name="tags" id="edit_tags_json">
+
+            <button style="background-color:green; margin-bottom:15px;" type="submit">
+              Update Course
+            </button>
+
+            <button style="background-color:red;" type="button"
+              onclick="closeEditCourse()">
+              Cancel
+            </button>
+
+          </form>
+        </div>
+      </div>
+    `;
+
+      document.body.insertAdjacentHTML("beforeend", html);
+
+      document.getElementById("edit_teacher_select").value = course.teacher_id;
+
+      activateEditTagButtons();
+      highlightActiveTags();
+    }
+
+    function generateTeacherOptions() {
+      return `<?php
+              $teachers = (new teacherModel())->getAllTeachers();
+              foreach ($teachers as $t) {
+                echo "<option value='{$t['teacher_id']}'>{$t['username']}</option>";
+              }
+              ?>`;
+    }
+
+    function generateTagButtons() {
+      const tags = ["html", "css", "js", "php", "react", "vue"];
+      return tags.map(t => `
+        <button type="button" class="tag-option" data-tag="${t}">
+            ${t.toUpperCase()}
+        </button>
+    `).join("");
+    }
+
+    function activateEditTagButtons() {
+      const buttons = document.querySelectorAll("#modal-edit .tag-option");
+
+      buttons.forEach(btn => {
+        btn.addEventListener("click", function() {
+          const tag = this.dataset.tag;
+
+          if (editTags.includes(tag)) {
+            editTags = editTags.filter(t => t !== tag);
+            this.classList.remove("active");
+          } else {
+            editTags.push(tag);
+            this.classList.add("active");
+          }
+
+          document.getElementById("edit_tags_json").value = JSON.stringify(editTags);
+        });
+      });
+    }
+
+    function highlightActiveTags() {
+      setTimeout(() => {
+        document.querySelectorAll("#modal-edit .tag-option").forEach(btn => {
+          if (editTags.includes(btn.dataset.tag)) {
+            btn.classList.add("active");
+          }
+        });
+
+        document.getElementById("edit_tags_json").value = JSON.stringify(editTags);
+      }, 50);
+    }
+
+    function closeEditCourse() {
+      const modal = document.getElementById("modal-edit");
+      if (modal) modal.remove();
+    }
+  </script>
+  //to make card clickable
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll(".card").forEach(card => {
+
+        card.addEventListener("click", function(e) {
+
+          // Cegah klik pada tombol edit / delete
+          if (e.target.closest(".btn-action")) return;
+
+          const id = this.dataset.id;
+          if (id) {
+            window.location.href = `insidecourse.php?id=${id}`;
+          }
+
+        });
+
+      });
+    });
+  </script>
+
+
+
+
 </body>
 
 </html>
