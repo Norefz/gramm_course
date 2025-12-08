@@ -53,13 +53,13 @@ function loginUser() {
 
       if (data.success) {
         if (data.user.role === "admin")
-          window.location.href = "../../../tr_course/views/viewCourse.php";
+          window.location.href = "../../../tr_course/views/myadmin.php";
 
         if (data.user.role === "teacher")
           window.location.href = "../../../tr_course/views/managercourse.php";
 
         if (data.user.role === "student")
-          window.location.href = "../mycourse.php";
+          window.location.href = "../../views/home.php";
       }
     });
 }

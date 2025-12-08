@@ -15,7 +15,6 @@ function renderNavbar($active = "")
       <nav class="navbar-links">
         <a href="../../../tr_course/views/home.php" class="<?= $active === 'home' ? 'active' : '' ?>">home</a>
         <a href="../../../tr_course/views/viewCourse.php" class="<?= $active === 'course' ? 'active' : '' ?>">course</a>
-        <a href="../../../tr_course/views/about.php" class="<?= $active === 'about' ? 'active' : '' ?>">about</a>
 
         <!-- STUDENT MENU -->
         <?php if (isset($_SESSION["user"]) && $_SESSION["user"]["role"] === "student"): ?>
@@ -26,6 +25,11 @@ function renderNavbar($active = "")
         <?php if (isset($_SESSION["user"]) && $_SESSION["user"]["role"] === "teacher"): ?>
           <a href="../../../tr_course/views/managercourse.php" class="<?= $active === 'manage' ? 'active' : '' ?>">manage course</a>
         <?php endif; ?>
+        <!-- TEACHER MENU -->
+        <?php if (isset($_SESSION["user"]) && $_SESSION["user"]["role"] === "admin"): ?>
+          <a href="../../../tr_course/views/myadmin.php" class="<?= $active === 'manage' ? 'active' : '' ?>">my admin</a>
+        <?php endif; ?>
+        <a href="../../../tr_course/views/about.php" class="<?= $active === 'about' ? 'active' : '' ?>">about</a>
 
         <!-- LOGIN OR PROFILE -->
         <?php if (!isset($_SESSION["user"])): ?>
