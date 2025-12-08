@@ -298,7 +298,7 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
       }
 
       const html = `
-      <div class="modal-overlay" style="margin-top:46px;" id="modal-edit">
+      <div class="modal-overlay" style="margin-top:44px;" id="modal-edit">
         <div class="modal-box">
           <h2>Edit Course</h2>
 
@@ -313,21 +313,21 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
             </select>
 
             <label style="color:white;">Title</label>
-            <input type="text" name="title" value="${course.title}" required>
+            <input type="text" style="width:93%;" name="title" value="${course.title}" required>
               
              <label style="color:white;">Rating</label>
-             <input type="number" min="1" max="5" step="any" name="rating" value="${course.rating}" required>
+             <input type="number" style="width:93%;" min="1" max="5" step="any" name="rating" value="${course.rating}" required>
 
             <label style="color:white;">Thumbnail URL</label>
-            <input type="text" name="thumbnail" value="${course.thumbnail}" required>
+            <input type="text" style="width:93%;" name="thumbnail" value="${course.thumbnail}" required>
 
                
 
             <label style="color:white;">Description</label>
-            <textarea name="description" rows="3" required>${course.description}</textarea>
+            <textarea name="description" style="width:93%;" rows="3" required>${course.description}</textarea>
              
              <label style="color:white;">Price</label>
-            <input type="number" name="prices" value="${course.prices}" required>
+            <input type="number" style="width:93%;" name="prices" value="${course.prices}" required>
 
             <label style="color:white;">Tech Stack:</label>
 
