@@ -1,0 +1,94 @@
+/* views/css/myAdmin.css
+   Admin-specific styles that extend managecourse.css + card_component.css
+   Naming convention: file name myAdmin.css (m kecil, A besar)
+*/
+
+/* Make summary cards wrap nicely on smaller screens (add small tweak) */
+.summary-card-wrapper {
+  gap: 18px;
+}
+
+body {
+  background: #1F2937;
+}
+
+/* Admin table wrapper */
+.table-wrapper {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+
+/* Generic admin table */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: transparent;
+  color: #e9f0ff;
+}
+
+.admin-table thead th {
+  text-align: left;
+  padding: 14px 18px;
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.admin-table tbody td {
+  padding: 12px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  font-size: 14px;
+}
+
+/* small action button */
+.small-btn {
+  display: inline-block;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  text-decoration: none;
+  color: #fff;
+  font-size: 13px;
+  transition: .15s ease;
+}
+
+.small-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+/* Admin schedule tweaks */
+.admin-schedule {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 16px 20px;
+  border-radius: 12px;
+}
+
+.schedule-teacher {
+  font-size: 13px;
+  opacity: .85;
+  margin-top: 6px;
+}
+
+/* Course grid for admin */
+.admin-course-grid>div {
+  width: 360px;
+  /* slightly wider for admin actions */
+}
+
+/* Responsive: make cards full width on very small screens */
+@media (max-width: 720px) {
+
+  .admin-course-grid>div,
+  .course-grid>div {
+    width: 100%;
+  }
+
+  .summary-card-wrapper {
+    flex-direction: column;
+  }
+}
