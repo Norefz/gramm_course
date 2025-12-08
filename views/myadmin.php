@@ -2,7 +2,7 @@
 require_once __DIR__ . "/../autoload.php";
 require_once "utils/navbar.php";
 require_once "utils/footer.php";
-
+require_once "../views/utils/tag_helper.php";
 $model = new adminModel();
 
 // ===============================
@@ -29,12 +29,12 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
   <meta charset="UTF-8" />
   <title>Admin Dashboard</title>
 
-  <link rel="stylesheet" href="css/button_action.css">
-  <link rel="stylesheet" href="css/managecourse.css">
-  <link rel="stylesheet" href="css/card_component.css">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/search_tag.css">
-  <link rel="stylesheet" href="css/myadmin.css">
+  <link rel="stylesheet" href="../views/css/button_action.css">
+  <link rel="stylesheet" href="../views/css/managecourse.css">
+  <link rel="stylesheet" href="../views/css/card_component.css">
+  <link rel="stylesheet" href="../views/css/style.css">
+  <link rel="stylesheet" href="../views/css/search_tag.css">
+  <link rel="stylesheet" href="../views/css/myadmin.css">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
 </head>
 
@@ -177,7 +177,6 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
   <?php endif; ?>
   <div class="spacer"></div>
   <?php renderFooter(); ?>
-  //creating course script
   <script>
     let selectedTags = [];
 
@@ -281,8 +280,8 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
     }
   </script>
 
-  // edit course script
   <script>
+    // edit course script
     let editTags = [];
 
     function openEditCourse(course) {
@@ -322,7 +321,6 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
             <label style="color:white;">Thumbnail URL</label>
             <input type="text" name="thumbnail" value="${course.thumbnail}" required>
 
-               
 
             <label style="color:white;">Description</label>
             <textarea name="description" rows="3" required>${course.description}</textarea>
@@ -415,7 +413,6 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
       if (modal) modal.remove();
     }
   </script>
-  //to make card clickable
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll(".card").forEach(card => {
