@@ -188,7 +188,7 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
       document.body.insertAdjacentHTML(
         "beforeend",
         `
-      <div class="modal-overlay" id="modal-create">
+      <div class="modal-overlay" style="margin-top:36px;" id="modal-create">
         <div style="" class="modal-box">
           <h2>Create New Course</h2>
 
@@ -298,7 +298,7 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
       }
 
       const html = `
-      <div class="modal-overlay" id="modal-edit">
+      <div class="modal-overlay" style="margin-top:46px;" id="modal-edit">
         <div class="modal-box">
           <h2>Edit Course</h2>
 
