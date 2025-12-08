@@ -5,9 +5,7 @@ require_once "utils/footer.php";
 require_once "../views/utils/tag_helper.php";
 $model = new adminModel();
 
-// ===============================
 // AMBIL DATA
-// ===============================
 $totalUsers       = $model->countUsers();
 $totalTeachers    = $model->countTeachers();
 $totalStudents    = $model->countStudents();
@@ -20,11 +18,24 @@ $allCourses       = $model->getAllCourses();
 if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
   die("Unauthorized");
 }
+//display time in recentActivities
+
+$activities = $model->getCombinedActivities(5);
 //look for the id in teaching schedule 
 $lookup = [];
 foreach ($allCourses as $c) {
   $lookup[$c['title']] = $c['course_id'];
 }
+$page = isset($_GET['page']) ? intval($_GET['page']) : 1;
+if ($page < 1) $page = 1;
+
+$limit = 5;
+$offset = ($page - 1) * $limit;
+
+$totalPurchases = $model->countTotalPurchases();
+$totalPages = ceil($totalPurchases / $limit);
+$recentActivities = $model->getRecentPurchases(5);
+$recentPurchases = $model->getRecentPurchases($limit, $offset);
 ?>
 
 <!DOCTYPE html>
@@ -115,7 +126,6 @@ foreach ($allCourses as $c) {
                   <th>Course</th>
                   <th>Teacher</th>
                   <th>Joined At</th>
-                  <th>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -126,13 +136,7 @@ foreach ($allCourses as $c) {
                     <td><?= htmlspecialchars($row['course_title']) ?></td>
                     <td><?= htmlspecialchars($row['teacher_name'] ?? '-') ?></td>
                     <td><?= htmlspecialchars($row['purchase_date']) ?></td>
-                    <td>
-                      <a class="small-btn"
-                        href="../controllers/removeEnrollment.php?id=<?= $row['enroll_id'] ?>"
-                        onclick="return confirm('Remove this enrollment?');">
-                        Remove
-                      </a>
-                    </td>
+
                   </tr>
                 <?php endforeach; ?>
               </tbody>
@@ -165,8 +169,61 @@ foreach ($allCourses as $c) {
 
       </div>
     </div>
+    <!-- RECENT ACTIVITY -->
+    <div class="activity-container">
+
+      <div class="activity-title">
+        <i class="fa-solid fa-bell" style="color:#f1c40f;"></i>
+        Recent Activities
+      </div>
+
+      <div class="activity-list">
+
+        <?php foreach ($activities as $a): ?>
+
+          <div class="activity-row">
+
+            <!-- Icon -->
+            <div class="activity-icon-circle 
+            <?= $a['type'] == 'student' ? 'icon-student' : 'icon-teacher' ?>">
+              <?php if ($a['type'] == "student"): ?>
+                <i class="fa-solid fa-cart-shopping"></i>
+              <?php else: ?>
+                <i class="fa-solid fa-book"></i>
+              <?php endif; ?>
+            </div>
+
+            <!-- Text -->
+            <div>
+              <div class="activity-text-title">
+                <?= $a['type'] == 'student' ? 'Buyying Course' : 'Course Just Added' ?>
+              </div>
+
+              <div class="activity-text-desc">
+                <?php if ($a['type'] == 'student'): ?>
+                  <strong><?= htmlspecialchars($a['name']) ?></strong> Buy
+                  <strong><?= htmlspecialchars($a['course']) ?></strong>
+                <?php else: ?>
+                  <strong><?= htmlspecialchars($a['name']) ?></strong> create course
+                  <strong><?= htmlspecialchars($a['course']) ?></strong>
+                <?php endif; ?>
+              </div>
+
+              <div class="activity-text-time">
+                <?= $model->timeAgo($a['time']) ?>
+              </div>
+            </div>
+
+          </div>
+
+        <?php endforeach; ?>
+
+      </div>
+
+    </div>
 
     <!-- ALL COURSES -->
+    <h2 class="section-title">All Courses</h2>
     <h2 class="section-title">All Courses</h2>
     <div class="course-grid admin-course-grid">
       <?php foreach ($allCourses as $course): ?>
