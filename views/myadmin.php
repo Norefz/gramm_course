@@ -20,6 +20,11 @@ $allCourses       = $model->getAllCourses();
 if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
   die("Unauthorized");
 }
+//look for the id in teaching schedule 
+$lookup = [];
+foreach ($allCourses as $c) {
+  $lookup[$c['title']] = $c['course_id'];
+}
 ?>
 
 <!DOCTYPE html>
@@ -146,7 +151,8 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
         <h2 class="schedule-title"><i class="fa-solid fa-chalkboard-user"></i> Teacher Teaching Schedule</h2>
 
         <?php foreach ($teacherSchedules as $s): ?>
-          <div class="schedule-item admin-schedule">
+          <div class="schedule-item admin-schedule"
+            data-id="<?= $lookup[$s['course_title']] ?? '' ?>">
             <div>
               <div class="schedule-day"><?= $s['schedule_day'] ?></div>
               <div class="schedule-course"><?= $s['course_title'] ?></div>
@@ -434,7 +440,19 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
     });
   </script>
 
+  <script>
+    document.querySelectorAll(".admin-schedule").forEach(item => {
+      item.addEventListener("click", function() {
 
+        const id = this.dataset.id;
+
+        if (id) {
+          window.location.href = `insidecourse.php?id=${id}`;
+        }
+
+      });
+    });
+  </script>
 
 
 </body>
