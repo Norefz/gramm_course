@@ -87,84 +87,7 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
   <link rel="stylesheet" href="css/search_tag.css">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <style>
-    /* ================================
-   DROPDOWN HARI (SCHEDULE DAY)
-================================ */
-
-    .form-modal select[name="schedule_day"] {
-      width: 100%;
-      padding: 12px 14px;
-
-      background: #253449;
-      /* Sama dengan input */
-      color: white;
-
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 12px;
-
-      font-size: 14px;
-      cursor: pointer;
-
-      transition: 0.2s ease;
-      appearance: none;
-
-      /* custom arrow */
-      background-image: url("data:image/svg+xml;utf8,<svg fill='white' xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'><path d='M7 10l5 5 5-5z'/></svg>");
-      background-repeat: no-repeat;
-      background-size: 16px;
-      background-position: right 14px center;
-    }
-
-    .form-modal select[name="schedule_day"]:hover {
-      border-color: #3e8bff;
-      background: #2d3d55;
-    }
-
-    .form-modal select[name="schedule_day"]:focus {
-      outline: none;
-      border-color: #4a90ff;
-      box-shadow: 0 0 0 3px rgba(62, 139, 255, 0.35);
-    }
-
-
-    /* OPTION style (untuk browser yang support) */
-    .form-modal select[name="schedule_day"] option {
-      background: #1f2937;
-      color: white;
-      padding: 12px;
-    }
-
-    /* WAKTU MULAI & WAKTU SELESAI */
-    .form-modal input[name="schedule_start"],
-    .form-modal input[name="schedule_end"] {
-      width: 100%;
-      padding: 12px;
-
-      background: #253449;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 12px;
-
-      color: white;
-      font-size: 14px;
-
-      transition: 0.2s ease;
-      cursor: pointer;
-    }
-
-    .form-modal input[name="schedule_start"]:hover,
-    .form-modal input[name="schedule_end"]:hover {
-      border-color: #3e8bff;
-      background: #2d3d55;
-    }
-
-    .form-modal input[name="schedule_start"]:focus,
-    .form-modal input[name="schedule_end"]:focus {
-      outline: none;
-      border-color: #4a90ff;
-      box-shadow: 0 0 0 3px rgba(62, 139, 255, 0.35);
-    }
-  </style>
+  <script> </script>
 </head>
 
 <body>
@@ -364,13 +287,13 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
           <!-- NEW: Schedule Time -->
           <label>Waktu Mulai</label>
-          <input type="text" name="schedule_start" id="start_time" placeholder="14:00" required>
+          <input type="text" id="create_schedule_start" name="schedule_start" placeholder="14:00" required>
 
           <label>Waktu Selesai</label>
-          <input type="text" id="end_time" name="schedule_end" placeholder="16:00" required>
+          <input type="text" id="create_schedule_end" name="schedule_end" placeholder="16:00" required>
 
           <!-- Hidden untuk gabungan -->
-          <input type="hidden" name="schedule_time" id="schedule_time">
+          <input type="hidden" name="schedule_time" id="create_schedule_time">
 
           <div class="form-buttons">
             <button type="button" class="cancel-btn" onclick="closeLessonModal()">Cancel</button>
@@ -624,19 +547,7 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
       }
     });
   </script>
-  <script>
-    function updateSchedule() {
-      let start = document.getElementById("start_time").value;
-      let end = document.getElementById("end_time").value;
 
-      if (start && end) {
-        document.getElementById("schedule_time").value = start + " - " + end;
-      }
-    }
-
-    document.getElementById("start_time").addEventListener("change", updateSchedule);
-    document.getElementById("end_time").addEventListener("change", updateSchedule);
-  </script>
 
   <?php renderFooter(); ?>
 
