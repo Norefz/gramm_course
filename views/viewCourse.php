@@ -33,6 +33,7 @@ $tags = array_unique($tags); // hapus duplikat
 <head>
   <meta charset="UTF-8">
   <link rel="stylesheet" href="css/button_action.css">
+  <link rel="stylesheet" href="css/auth.css">
   <link rel="stylesheet" href="css/card_component.css">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
   <link rel="stylesheet"

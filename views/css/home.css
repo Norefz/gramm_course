@@ -1,5 +1,5 @@
 body {
-  background: #0f172a;
+  background-color: #1E293B;
   color: white;
   margin: 0;
   padding: 0;
@@ -12,10 +12,6 @@ h3,
 .section-title {
   font-family: 'Urbanist', sans-serif;
 }
-
-/* ======================= */
-/* HERO SECTION             */
-/* ======================= */
 
 .hero {
   display: flex;
@@ -74,9 +70,7 @@ h3,
   animation: float 4s ease-in-out infinite;
 }
 
-/* ======================= */
-/* BENEFIT SECTION          */
-/* ======================= */
+/*benefit section*/
 
 .section-title {
   font-size: 32px;
@@ -94,7 +88,7 @@ h3,
 }
 
 .benefit-card {
-  background: #1e293b;
+  background: #111827;
   padding: 22px;
   border-radius: 14px;
   width: 260px;

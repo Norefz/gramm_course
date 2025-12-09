@@ -1,7 +1,9 @@
 <?php
+
+require_once __DIR__ . "/../autoload.php";
 require_once "utils/navbar.php";
 require_once "utils/footer.php";
-require_once "utils/auth.php";
+require_once "../views/utils/auth.php";
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -13,6 +15,7 @@ require_once "utils/auth.php";
   <!-- Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
+  <link rel="stylesheet" href="css/auth.css">
   <!-- Home CSS -->
   <link rel="stylesheet" href="css/home.css">
 </head>
@@ -21,6 +24,7 @@ require_once "utils/auth.php";
 
   <?php renderNavbar("home"); ?>
 
+  <div id="auth-modal"></div>
 
   <div class="hero">
 
@@ -38,9 +42,7 @@ require_once "utils/auth.php";
       class="hero-img">
   </div>
 
-  <!-- ====================== -->
   <!-- BENEFITS SECTION       -->
-  <!-- ====================== -->
 
   <h2 class="section-title">Kenapa GramCourse?</h2>
 
@@ -96,6 +98,7 @@ require_once "utils/auth.php";
     <a href="../views/viewCourse.php" class="cta-btn">Lihat Semua Course</a>
   </section>
 
+  <script src="../views/js/auth.js"></script>
   <?php renderFooter(); ?>
 
 </body>
