@@ -85,6 +85,8 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/insidecourse.css">
   <link rel="stylesheet" href="css/search_tag.css">
+
+  <link rel="stylesheet" href="css/auth.css">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
   <script> </script>
@@ -94,6 +96,7 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
   <?php renderNavbar("viewCourse"); ?>
 
+  <div id="auth-modal"></div>
   <div class="inside-container">
     <div class="insidecourse-wrapper">
 
@@ -131,24 +134,35 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
             <?= nl2br(htmlspecialchars($course['long_description'])) ?>
           </p>
 
-          <?php if ($role === "student" && !$canAccess): ?>
-            <!-- User belum beli -->
+          <?php if (!isset($_SESSION["user"])): ?>
+
+            <!--  Guest → harus login dulu -->
+            <button class="booking-btn" onclick="openLogin()">
+              Rp <?= number_format($course['prices'], 0, ',', '.') ?>
+            </button>
+
+          <?php elseif ($role === "student" && !$canAccess): ?>
+
+            <!-- Student belum beli -->
             <button class="booking-btn"
               onclick="window.location.href='confirmBuy.php?course_id=<?= $course_id ?>'">
-              Beli Course – Rp <?= number_format($course['prices'], 0, ',', '.') ?> 🛒
+              Beli Course – Rp <?= number_format($course['prices'], 0, ',', '.') ?>
             </button>
 
           <?php elseif ($role === "student" && $canAccess): ?>
-            <!-- User sudah beli -->
+
+            <!--  Student sudah beli -->
             <button class="booking-btn enrolled">
               ✓ Enrolled This Course
             </button>
 
           <?php else: ?>
-            <!-- Teacher/Admin lihat harga-->
+
+            <!-- Teacher / Admin lihat harga saja -->
             <button class="booking-btn">
               Rp <?= number_format($course['prices'], 0, ',', '.') ?>
             </button>
+
           <?php endif; ?>
         </div>
       </div>
@@ -195,9 +209,15 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
             <?php foreach ($contents as $c): ?>
 
               <div class="course-card" style="position:relative; cursor:pointer;"
-                onclick="<?php if ($canAccess): ?>goToContent(<?= $c['lesson_id'] ?>)<?php endif; ?>">
-
-                <?php if (!$canAccess): ?>
+                onclick="
+    <?php if (!isset($_SESSION['user'])): ?>
+        openLogin()
+    <?php elseif ($canAccess): ?>
+        goToContent(<?= $c['lesson_id'] ?>)
+    <?php else: ?>
+        openAuthModal()
+    <?php endif; ?>
+  "> <?php if (!$canAccess): ?>
                   <!-- LOCKED OVERLAY (GRADIENT + BLUR + PADLOCK) -->
                   <div class="locked-overlay"
                     style="
@@ -549,6 +569,7 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
   </script>
 
 
+  <script src="../views/js/auth.js"></script>
   <?php renderFooter(); ?>
 
 </body>
