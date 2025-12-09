@@ -62,7 +62,8 @@ function renderNavbar($active = "")
 
             <!-- DROPDOWN -->
             <div id="profileDropdown" class="profile-dropdown">
-              <a href="profile.php">Profile</a>
+
+              <!--  <a href="profile.php">Profile</a> -->
               <a href="../../../tr_course/logout.php">Logout</a>
             </div>
           </div>

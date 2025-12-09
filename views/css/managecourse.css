@@ -161,6 +161,91 @@
   width: 343px;
 }
 
+/* --- STUDENT SECTION WRAPPER --- */
+.teacher-student-section {
+  margin-top: 32px;
+  background: #1F4FA3;
+  padding: 22px 26px;
+  border-radius: 18px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  color: white;
+}
+
+/* Title */
+.student-title {
+  font-family: 'Urbanist', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.student-title i {
+  font-size: 26px;
+}
+
+/* Each student item */
+.student-card {
+  background: rgba(255, 255, 255, 0.07);
+  padding: 16px 18px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  transition: .2s ease;
+}
+
+.student-card:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-2px);
+}
+
+/* Left side layout */
+.student-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Avatar */
+.student-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.25);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 20px;
+}
+
+/* Texts */
+.student-name {
+  font-family: 'Urbanist', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.student-course {
+  font-size: 14px;
+  color: #a8cbff;
+  margin-top: 2px;
+}
+
+.student-date {
+  font-size: 12px;
+  opacity: .8;
+  margin-top: 3px;
+}
+
+.student-empty {
+  color: #ccc;
+  font-size: 14px;
+}
+
+
 /* ============================================================
    RESPONSIVE FIXES
 ============================================================ */

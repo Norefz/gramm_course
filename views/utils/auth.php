@@ -1,7 +1,4 @@
 <?php
-
-
-
 function loginTemplate()
 {
   return '

@@ -18,7 +18,8 @@ require_once "../models/enrollModel.php";
 $teacherModel = new teacherModel();
 $courseModel  = new courseModel();
 $enrollModel  = new enrollModel();
-
+$teacher_id = $_SESSION["user"]["teacher_id"];
+$students = (new teacherModel())->getStudentsForTeacher($teacher_id);
 $teachingSchedule = $teacherModel->getTeachingSchedule($teacherId);
 $courses = $courseModel->getCoursesByTeacherId($teacherId);
 
@@ -121,7 +122,41 @@ foreach ($courses as $c) {
       </div>
     </div>
 
-    <!-- COURSE LIST -->
+    <div class="teacher-student-section">
+      <h2 class="student-title">
+        <i class="fa-solid fa-user-graduate"></i> Your Students
+      </h2>
+
+      <?php if (!empty($students)): ?>
+
+        <?php foreach ($students as $s): ?>
+          <div class="student-card">
+
+            <div class="student-left">
+              <div class="student-avatar">
+                <i class="fa-solid fa-user"></i>
+              </div>
+
+              <div>
+                <div class="student-name"><?= htmlspecialchars($s['student_name']) ?></div>
+
+                <div class="student-course">
+                  <?= htmlspecialchars($s['course_title']) ?>
+                </div>
+
+                <div class="student-date">
+                  Enrolled at <?= htmlspecialchars($s['purchase_date']) ?>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        <?php endforeach; ?>
+
+      <?php else: ?>
+        <p class="student-empty">No students enrolled yet.</p>
+      <?php endif; ?>
+    </div> <!-- COURSE LIST -->
     <h2 class="section-title">Courses You Teach</h2>
     <h2 class="section-title">Courses You Teach</h2>
 

@@ -73,4 +73,25 @@ class teacherModel extends Connection
     $q->execute([$teacher_id]);
     return $q->fetchAll(PDO::FETCH_ASSOC);
   }
+  public function getStudentsForTeacher($teacher_id)
+  {
+    $sql = "
+        SELECT 
+            ec.enroll_id,
+            u.username AS student_name,
+            c.title AS course_title,
+            ec.purchase_date
+        FROM enrolled_courses ec
+        JOIN users u ON u.id = ec.user_id
+        JOIN courses c ON c.course_id = ec.course_id
+        WHERE c.teacher_id = :teacher_id
+        ORDER BY ec.purchase_date DESC
+    ";
+
+    $q = $this->db->prepare($sql);
+    $q->bindValue(":teacher_id", $teacher_id);
+    $q->execute();
+
+    return $q->fetchAll(PDO::FETCH_ASSOC);
+  }
 }

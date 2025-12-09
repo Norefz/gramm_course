@@ -67,6 +67,7 @@ $contents = $contentModel->getContentsByCourse($content["course_id"]);
       <i class="fa-solid fa-arrow-left"></i> Back to Course
     </button>
 
+    <!-- MAIN CONTENT 
     <div class="progress-bar">
       <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
         <span>Progress Kursus</span>
@@ -76,6 +77,11 @@ $contents = $contentModel->getContentsByCourse($content["course_id"]);
         <div class="progress-fill"></div>
       </div>
     </div>
+
+
+
+
+ -->
 
     <!-- VIDEO -->
     <div class="video-container">

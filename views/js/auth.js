@@ -59,7 +59,7 @@ function loginUser() {
           window.location.href = "../../../tr_course/views/managercourse.php";
 
         if (data.user.role === "student")
-          window.location.href = "../../views/home.php";
+          window.location.href = "../../../tr_course/views/home.php";
       }
     });
 }
