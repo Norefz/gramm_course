@@ -15,12 +15,14 @@ require_once "utils/footer.php";
 
   <!-- About CSS -->
   <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/auth.css">
 </head>
 
 <body>
 
   <?php renderNavbar("about"); ?>
 
+  <div id="auth-modal"></div>
   <div class="about-hero">
     <h1>Tentang GramCourse</h1>
     <p>Membantu kamu belajar skill digital dengan cara yang lebih mudah, modern, dan terstruktur.</p>
@@ -86,6 +88,7 @@ require_once "utils/footer.php";
     </div>
   </section>
 
+  <script src="../views/js/auth.js"></script>
   <?php renderFooter(); ?>
 
 </body>

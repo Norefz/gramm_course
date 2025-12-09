@@ -187,7 +187,7 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
           <div class="instructor">
             <div class="instructor-avatar">
-              <img src="<?= $course['teacher_photo'] ?: 'https://via.placeholder.com/150' ?>">
+              <img src="<?= $course['teacher_photo'] ?: '../views/img/Default_pfp.jpg' ?>">
             </div>
             <div>
               <div class="instructor-name">
@@ -364,10 +364,10 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
 
           <!-- NEW: Schedule Time -->
           <label>Waktu Mulai</label>
-          <input type="text" id="start_time" placeholder="14:00" required>
+          <input type="text" name="schedule_start" id="start_time" placeholder="14:00" required>
 
           <label>Waktu Selesai</label>
-          <input type="text" id="end_time" placeholder="16:00" required>
+          <input type="text" id="end_time" name="schedule_end" placeholder="16:00" required>
 
           <!-- Hidden untuk gabungan -->
           <input type="hidden" name="schedule_time" id="schedule_time">
@@ -624,7 +624,19 @@ $tags = !empty($course['tags']) ? json_decode($course['tags'], true) : [];
       }
     });
   </script>
+  <script>
+    function updateSchedule() {
+      let start = document.getElementById("start_time").value;
+      let end = document.getElementById("end_time").value;
 
+      if (start && end) {
+        document.getElementById("schedule_time").value = start + " - " + end;
+      }
+    }
+
+    document.getElementById("start_time").addEventListener("change", updateSchedule);
+    document.getElementById("end_time").addEventListener("change", updateSchedule);
+  </script>
 
   <?php renderFooter(); ?>
 

@@ -86,7 +86,7 @@ $tags = array_unique($tags); // hapus duplikat
   </div>
 
 
-  <?php if (isset($_SESSION["user"]) && ($_SESSION["user"]["role"] === "admin" || $_SESSION["user"]["role"] === "teacher")): ?>
+  <?php if (isset($_SESSION["user"]) && ($_SESSION["user"]["role"] === "admin")): ?>
     <button class="btn-create-course" onclick="openCreateCourse()">+ Create Course</button>
   <?php endif; ?>
   <div class="spacer"></div>
