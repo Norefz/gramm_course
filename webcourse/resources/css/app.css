@@ -56,7 +56,7 @@
     .gc-footer span:first-child { @apply font-display text-lg font-bold tracking-wide text-white; }
     .gc-catalog { @apply mx-auto min-h-[calc(100vh-75px)] max-w-[1400px] px-6 py-12 text-white md:px-10 lg:pl-[200px]; }
     .gc-catalog > h1 { @apply mb-6 font-display text-4xl font-bold; }
-    .gc-search { @apply mb-12 flex max-w-[400px] items-center gap-3 rounded-lg border border-slate-600 bg-gray-700 px-4 py-3 text-slate-300; }
+    .gc-search { @apply mb-12 flex max-w-[400px] items-center gap-3 rounded-lg border border-slate-600 bg-gray-700 px-4 py-3 text-white/85; }
     .gc-search input { @apply w-full border-0 bg-transparent text-base text-white outline-none placeholder:text-slate-200; }
     .gc-category-heading { @apply mb-5 flex items-center justify-between; }
     .gc-category-heading h2, .gc-course-heading { @apply m-0 font-display text-3xl font-bold; }
