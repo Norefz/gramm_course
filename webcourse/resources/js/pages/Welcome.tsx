@@ -45,8 +45,9 @@ function TechIcon({ name }: { name: string }) {
 
 export default function Welcome({ laravelVersion, courses: courseRecords = [] }: Props) {
     const [page, setPage] = useState('home');
-    const [tag, setTag] = useState('all');
+    const [activeTags, setActiveTags] = useState<string[]>([]);
     const [search, setSearch] = useState('');
+    const [filtersReady, setFiltersReady] = useState(false);
     const [selected, setSelected] = useState<Course | null>(null);
     const [user, setUser] = useState<UserSummary | null>(null);
     const [detailLessons, setDetailLessons] = useState<Array<{ id: number; title: string; description: string; material: string; video_url?: string | null }>>([]);
@@ -83,7 +84,7 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
         });
     }, [courseRecords]);
     const categories = useMemo(() => [...new Set(pageCourses.flatMap((course) => course.tags))].sort(), [pageCourses]);
-    const filtered = useMemo(() => pageCourses.filter((course) => (tag === 'all' || course.tags.includes(tag)) && `${course.title} ${course.description} ${course.tags.join(' ')}`.toLowerCase().includes(search.toLowerCase())), [tag, search, pageCourses]);
+    const filtered = useMemo(() => pageCourses.filter((course) => activeTags.every((item) => course.tags.includes(item)) && `${course.title} ${course.description} ${course.tags.join(' ')}`.toLowerCase().includes(search.trim().toLowerCase())), [activeTags, search, pageCourses]);
     const teacherCourses = user?.role === 'teacher' && dashboard && Array.isArray(dashboard.courses) ? dashboard.courses as TeacherCourseSummary[] : [];
     const teacherStudentCount = teacherCourses.reduce((total, course) => total + (course.students ?? 0), 0);
     const teacherScheduledCount = teacherCourses.filter((course) => course.schedule_day && course.schedule_time).length;
@@ -141,6 +142,37 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     useEffect(() => {
         fetch('/api/me').then((response) => response.json()).then((data) => setUser(data.user ?? null)).catch(() => setUser(null));
     }, []);
+
+    useEffect(() => {
+        const readFilters = () => {
+            const params = new URLSearchParams(window.location.search);
+            const legacyTag = params.get('tag');
+            const tags = (params.get('tags') ?? legacyTag ?? '').split(',').map((item) => item.trim().toLowerCase()).filter(Boolean);
+            setSearch(params.get('search') ?? '');
+            setActiveTags([...new Set(tags)]);
+            setFiltersReady(true);
+        };
+        readFilters();
+        window.addEventListener('popstate', readFilters);
+        return () => window.removeEventListener('popstate', readFilters);
+    }, []);
+
+    useEffect(() => {
+        if (!filtersReady) return;
+        const url = new URL(window.location.href);
+        const query = new URLSearchParams(url.search);
+        if (search.trim()) query.set('search', search.trim());
+        else query.delete('search');
+        if (activeTags.length) {
+            query.set('tags', activeTags.join(','));
+            query.delete('tag');
+        } else {
+            query.delete('tags');
+            query.delete('tag');
+        }
+        const nextQuery = query.toString();
+        window.history.replaceState(window.history.state, '', `${url.pathname}${nextQuery ? `?${nextQuery}` : ''}${url.hash}`);
+    }, [activeTags, filtersReady, search]);
 
     useEffect(() => {
         if (user?.role !== 'student') { setEnrolledIds([]); return; }
@@ -206,7 +238,7 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                 <section className="gc-cta"><h2>Mulai Langkah Pertama Menuju Karier Digital 🚀</h2><p>Bergabung dengan ribuan pelajar yang sudah meningkatkan skill mereka lewat course.</p><button onClick={() => nav('course')}>Lihat Semua Course</button></section>
             </main>}
 
-            {page === 'course' && <main className="gc-catalog"><h1>Browser Course</h1><label className="gc-search"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="search the product" /></label><div className="gc-category-heading"><h2>Categories</h2><button onClick={() => setTag('all')}>all category</button></div><div className="gc-tags">{categories.map((item) => <button key={item} className={`gc-tag ${item} ${tag === item ? 'selected' : ''}`} onClick={() => setTag(tag === item ? 'all' : item)}><TechIcon name={item} />{item.toUpperCase()}</button>)}</div><h2 className="gc-course-heading">Course</h2><div className="gc-course-grid">{filtered.map((course) => <button className="gc-course-card" key={course.id ?? course.title} onClick={() => { setSelected(course); setPage('detail'); }}><div className="gc-card-image"><img src={course.image.startsWith('http') ? course.image : `https://images.unsplash.com/${course.image}?auto=format&fit=crop&w=700&q=80`} alt="" /></div><div className="gc-card-content"><div className="gc-card-title-row"><h3>{course.title}</h3><span>★ {course.rating}</span></div><p>{course.description}</p><div className="gc-card-tags">{course.tags.map((item) => <span className={`gc-tag ${item}`} key={item}><TechIcon name={item} />{item.toUpperCase()}</span>)}</div><div className="gc-card-price">{money(course.price)} <small>by {course.teacher}</small></div></div></button>)}</div>{filtered.length === 0 && <p className="gc-empty">Course tidak ditemukan.</p>}</main>}
+            {page === 'course' && <main className="gc-catalog"><h1>Browser Course</h1><label className="gc-search"><span aria-hidden="true">⌕</span><input aria-label="Cari course" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="search the product" /></label><div className="gc-category-heading"><h2>Categories</h2><button onClick={() => setActiveTags([])}>all category</button></div><div className="gc-tags">{categories.map((item) => <button key={item} aria-pressed={activeTags.includes(item)} className={`gc-tag ${item} ${activeTags.includes(item) ? 'selected' : ''}`} onClick={() => setActiveTags((current) => current.includes(item) ? current.filter((tagName) => tagName !== item) : [...current, item])}><TechIcon name={item} />{item.toUpperCase()}</button>)}</div>{activeTags.length > 0 && <p className="gc-filter-summary">Filter: {activeTags.map((item) => item.toUpperCase()).join(' + ')} <button onClick={() => setActiveTags([])}>Hapus filter</button></p>}<h2 className="gc-course-heading">Course</h2><div className="gc-course-grid">{filtered.map((course) => <button className="gc-course-card" key={course.id ?? course.title} onClick={() => { setSelected(course); setPage('detail'); }}><div className="gc-card-image"><img src={course.image.startsWith('http') ? course.image : `https://images.unsplash.com/${course.image}?auto=format&fit=crop&w=700&q=80`} alt="" /></div><div className="gc-card-content"><div className="gc-card-title-row"><h3>{course.title}</h3><span>★ {course.rating}</span></div><p>{course.description}</p><div className="gc-card-tags">{course.tags.map((item) => <span className={`gc-tag ${item}`} key={item}><TechIcon name={item} />{item.toUpperCase()}</span>)}</div><div className="gc-card-price">{money(course.price)} <small>by {course.teacher}</small></div></div></button>)}</div>{filtered.length === 0 && <p className="gc-empty">Course tidak ditemukan.</p>}</main>}
 
             {page === 'detail' && selected && <main className="gc-detail"><button className="gc-back" onClick={() => nav('course')}>← Kembali ke course</button><div className="gc-detail-panel"><img src={imageUrl(selected.image, 1000)} alt="" /><div><span className="gc-detail-kicker">GRAMCOURSE · COURSE</span><h1>{selected.title}</h1><p>{selected.description}</p><p>Instruktur: {selected.teacher}</p>{schedule && <p>Jadwal: {schedule.day} · {schedule.time}</p>}<strong>{money(selected.price)}</strong>{user?.role === 'student' && selected.id && (enrolledIds.includes(selected.id) ? <button className="gc-primary" onClick={() => nav('reader')}>Lanjut belajar</button> : <button className="gc-primary" onClick={() => { setPaymentMethod(''); setTermsAccepted(false); setCheckoutOpen(true); }}>Beli Course</button>)}{!user && <button className="gc-primary" onClick={() => { setAuthMode('login'); setLoginOpen(true); }}>Login untuk membeli</button>}{user && user.role !== 'student' && <p>Course ini hanya dapat dibeli oleh akun student.</p>}</div></div><section className="gc-detail-lessons"><h2>Materi Kursus</h2>{lessonState === 'loading' && <p>Memuat materi…</p>}{lessonState === 'locked' && <div className="gc-locked"><p>Materi lengkap tersedia untuk student yang sudah terdaftar di kursus ini.</p>{user?.role === 'student' && selected.id && <button className="gc-primary" onClick={() => { setPaymentMethod(''); setTermsAccepted(false); setCheckoutOpen(true); }}>Daftar dan mulai belajar</button>}</div>}{lessonState === 'error' && <p>Materi gagal dimuat. Coba buka ulang halaman detail kursus.</p>}{lessonState === 'ready' && (detailLessons.length ? <><div className="gc-lesson-list">{detailLessons.map((lesson, index) => <button key={lesson.id} onClick={() => { setActiveLessonId(lesson.id); nav('reader'); }}><span>{String(index + 1).padStart(2, '0')}</span><span><strong>{lesson.title}</strong><small>{lesson.description}</small></span><b>Belajar →</b></button>)}</div>{!enrolledIds.includes(selected.id ?? -1) && user?.role !== 'teacher' && user?.role !== 'admin' && <p className="gc-muted">Daftar kursus untuk membuka isi materi dan video.</p>}</> : <p>Belum ada materi untuk kursus ini.</p>)}</section></main>}
 
