@@ -9,6 +9,7 @@ use crate::models::User;
 pub struct Enroll {
     #[validate(required, min_value(1))]
     course_id: i64,
+    payment_method: Option<String>,
 }
 
 pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Value>> {
@@ -38,6 +39,7 @@ pub async fn store(Authenticated(user): Authenticated<User>, Valid(form): Valid<
         return Err(laravel::abort(403));
     }
     let course_id = form.course_id;
+    let _payment_method = form.payment_method;
     let exists = db::query!("SELECT id FROM courses WHERE id = {course_id}")
         .select_one()
         .await?;

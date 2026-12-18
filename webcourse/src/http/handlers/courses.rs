@@ -1,3 +1,4 @@
+use laravel::auth::Auth;
 use laravel::db;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
@@ -48,11 +49,19 @@ pub async fn api_index() -> laravel::Result<Json<Value>> {
     Ok(Json(json!({ "data": courses })))
 }
 
-pub async fn show(Params(id): Params<i64>) -> laravel::Result<Json<Value>> {
+pub async fn show(auth: Auth<crate::models::User>, Params(id): Params<i64>) -> laravel::Result<Json<Value>> {
+    let user = auth.user().await?;
+    let can_manage = match user.as_ref() {
+        Some(user) if user.role == "admin" => true,
+        Some(user) if user.role == "teacher" => {
+            crate::http::handlers::lessons::can_manage_course(user.id, &user.role, id).await?
+        }
+        _ => false,
+    };
     let row = db::query!("SELECT c.id, c.teacher_id, c.title, c.description, c.thumbnail, CAST(c.rating AS DOUBLE) AS rating, CAST(c.price AS DOUBLE) AS price, c.tags, u.username AS teacher, l.long_description, l.what_you_learn, l.schedule_day, l.schedule_time FROM courses c LEFT JOIN teachers t ON t.id = c.teacher_id LEFT JOIN users u ON u.id = t.user_id LEFT JOIN course_lessons l ON l.course_id = c.id WHERE c.id = {id}")
         .select_one().await?.or_abort(404)?;
     Ok(Json(json!({
-        "id": row.try_get::<i64>("id")?, "teacher_id": row.try_get::<Option<i64>>("teacher_id")?, "title": row.try_get::<String>("title")?,
+        "id": row.try_get::<i64>("id")?, "teacher_id": row.try_get::<Option<i64>>("teacher_id")?, "title": row.try_get::<String>("title")?, "can_manage": can_manage,
         "description": row.try_get::<String>("description")?, "thumbnail": row.try_get::<String>("thumbnail")?,
         "rating": row.try_get::<f64>("rating")?, "price": row.try_get::<f64>("price")?,
         "tags": row.try_get::<Option<String>>("tags")?, "teacher": row.try_get::<Option<String>>("teacher")?,

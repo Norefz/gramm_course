@@ -97,6 +97,57 @@
     .gc-detail-lessons article > span { @apply font-display text-xl font-bold text-blue-300; }
     .gc-detail-lessons h3 { @apply m-0 font-display; }
     .gc-detail-lessons p { @apply mb-0 mt-1 text-sm text-white/70; }
+    .gc-lesson-list { @apply divide-y divide-white/10; }
+    .gc-lesson-list > button { @apply flex w-full items-center gap-4 border-0 bg-transparent py-4 text-left text-white hover:bg-white/5; }
+    .gc-lesson-list > button > span:first-child { @apply font-display text-xl font-bold text-blue-300; }
+    .gc-lesson-list > button > span:nth-child(2) { @apply min-w-0 flex-1; }
+    .gc-lesson-list strong, .gc-lesson-list small { @apply block; }
+    .gc-lesson-list small { @apply mt-1 line-clamp-2 text-sm text-white/60; }
+    .gc-lesson-list b { @apply text-sm text-blue-300; }
+    .gc-muted { @apply text-sm text-white/55; }
+    .gc-locked { @apply flex flex-wrap items-center justify-between gap-4; }
+    .gc-reader-wrap { @apply mx-auto min-h-[calc(100vh-75px)] max-w-[1400px] px-5 py-8 md:px-8; }
+    .gc-reader-heading { @apply mb-6 border-b border-white/10 pb-5; }
+    .gc-reader-heading > span { @apply text-xs font-bold tracking-[.18em] text-blue-300; }
+    .gc-reader-heading h1 { @apply mb-0 mt-2 font-display text-3xl font-bold md:text-4xl; }
+    .gc-reader { @apply grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]; }
+    .gc-reader-sidebar { @apply h-fit rounded-2xl bg-gray-900 p-4 lg:sticky lg:top-6; }
+    .gc-reader-sidebar h2 { @apply flex items-center justify-between px-2 font-display text-lg; }
+    .gc-reader-sidebar h2 small { @apply font-sans text-xs font-normal text-white/50; }
+    .gc-reader-sidebar > button { @apply flex w-full items-start gap-3 rounded-xl border-0 bg-transparent p-3 text-left text-sm text-white/75 hover:bg-white/5; }
+    .gc-reader-sidebar > button.selected { @apply bg-blue-600/20 text-white ring-1 ring-blue-400/40; }
+    .gc-reader-sidebar > button span { @apply font-bold text-blue-300; }
+    .gc-reader-content { @apply min-w-0 rounded-2xl bg-gray-900 p-5 md:p-8; }
+    .gc-reader-content > h2 { @apply mt-2 font-display text-2xl font-bold md:text-3xl; }
+    .gc-reader-description { @apply text-white/65; }
+    .gc-material { @apply my-7 whitespace-pre-wrap break-words text-[15px] leading-8 text-white/85; }
+    .gc-video { @apply mb-7 aspect-video overflow-hidden rounded-xl bg-black; }
+    .gc-video iframe { @apply h-full w-full border-0; }
+    .gc-video-file { @apply mb-7 max-h-[70vh] w-full rounded-xl bg-black; }
+    .gc-reader-content > footer { @apply flex flex-wrap justify-between gap-3 border-t border-white/10 pt-5; }
+    .gc-reader-content > footer button { @apply rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm text-white hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40; }
+    .gc-reader-empty { @apply rounded-2xl bg-gray-900 p-8 text-center; }
+    .gc-reader-empty h2 { @apply font-display; }
+    .gc-reader-empty p { @apply text-white/65; }
+    .gc-checkout-dialog, .gc-receipt-dialog { @apply relative max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-2xl bg-[#1f2937] p-6 text-white shadow-2xl md:p-8; }
+    .gc-checkout-dialog > h2, .gc-receipt-dialog > h2 { @apply mb-5 mt-2 font-display text-3xl font-bold; }
+    .gc-checkout-summary { @apply grid gap-2 rounded-xl bg-[#111827] p-4 text-sm; }
+    .gc-checkout-summary > strong { @apply text-lg; }
+    .gc-checkout-summary > span { @apply text-white/65; }
+    .gc-checkout-summary > b { @apply mt-3 flex justify-between border-t border-white/10 pt-3 text-base; }
+    .gc-payment-options { @apply mt-5 grid grid-cols-2 gap-3 border-0 p-0; }
+    .gc-payment-options legend { @apply mb-3 font-semibold; }
+    .gc-payment-options label { @apply flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-3 text-sm hover:border-blue-400/50; }
+    .gc-payment-options input, .gc-terms input { @apply accent-blue-500; }
+    .gc-terms { @apply mt-5 flex cursor-pointer items-start gap-3 text-sm leading-5 text-white/75; }
+    .gc-checkout-dialog > .gc-primary { @apply mt-3 w-full disabled:cursor-not-allowed disabled:opacity-50; }
+    .gc-receipt-mark { @apply mb-3 grid h-12 w-12 place-items-center rounded-full bg-emerald-500/15 text-2xl font-bold text-emerald-300; }
+    .gc-receipt-dialog dl { @apply grid grid-cols-[minmax(110px,1fr)_2fr] gap-x-4 gap-y-3 rounded-xl bg-[#111827] p-4 text-sm; }
+    .gc-receipt-dialog dt { @apply text-white/55; }
+    .gc-receipt-dialog dd { @apply m-0 break-words text-right font-medium; }
+    .gc-receipt-actions { @apply mt-5 flex flex-wrap gap-3; }
+    .gc-receipt-actions > button:first-child, .gc-receipt-close { @apply rounded-lg border border-white/20 bg-transparent px-4 py-2 text-white hover:bg-white/10; }
+    .gc-receipt-close { @apply mt-3 border-0 px-0 text-sm text-white/55; }
     .gc-user-name { @apply hidden max-w-28 truncate text-sm text-white/90 md:block; }
     .gc-dashboard { @apply mx-auto min-h-[calc(100vh-75px)] max-w-[1200px] px-6 py-12; }
     .gc-dashboard > h1 { @apply mb-8 font-display text-4xl font-bold; }
@@ -176,4 +227,14 @@
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+@media print {
+    body * { visibility: hidden !important; }
+    .gc-receipt-dialog, .gc-receipt-dialog * { visibility: visible !important; }
+    .gc-receipt-overlay { position: absolute !important; inset: 0 !important; display: block !important; background: white !important; padding: 0 !important; backdrop-filter: none !important; }
+    .gc-receipt-dialog { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; max-width: none !important; max-height: none !important; overflow: visible !important; border-radius: 0 !important; background: white !important; color: #111827 !important; box-shadow: none !important; }
+    .gc-receipt-dialog dl { background: white !important; border: 1px solid #d1d5db; }
+    .gc-receipt-dialog dt, .gc-receipt-dialog .gc-muted { color: #4b5563 !important; }
+    .gc-no-print, .gc-receipt-close { display: none !important; }
 }
