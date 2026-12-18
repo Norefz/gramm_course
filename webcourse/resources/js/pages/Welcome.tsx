@@ -16,6 +16,7 @@ const parseTags = (value: string | null | undefined): string[] => {
     }
 };
 const money = (price: number) => `Rp ${new Intl.NumberFormat('id-ID').format(price)}`;
+const imageUrl = (image: string, width = 700) => image.startsWith('http') ? image : `https://images.unsplash.com/${image}?auto=format&fit=crop&w=${width}&q=85`;
 
 function TechIcon({ name }: { name: string }) {
     const common = { width: 19, height: 19, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const };
@@ -79,12 +80,20 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     }, []);
 
     useEffect(() => {
+        if (page === 'dashboard' && user?.role === 'student') {
+            setPage('mycourse');
+            return;
+        }
         if (page === 'dashboard' && user) {
             const path = user.role === 'student' ? '/api/dashboard/student' : user.role === 'teacher' ? '/api/dashboard/teacher' : '/api/dashboard/admin';
             fetch(path).then((response) => response.json()).then(setDashboard).catch(() => setDashboard({ error: 'Dashboard gagal dimuat.' }));
         }
         if (page === 'mycourse' && user?.role === 'student') {
-            fetch('/api/my-courses').then((response) => response.json()).then(setDashboard).catch(() => setDashboard({ error: 'Kursus gagal dimuat.' }));
+            setDashboard(null);
+            fetch('/api/my-courses').then((response) => {
+                if (!response.ok) throw new Error('Kursus gagal dimuat.');
+                return response.json();
+            }).then(setDashboard).catch(() => setDashboard({ error: 'Kursus gagal dimuat.' }));
         }
     }, [page, user]);
 
@@ -103,7 +112,7 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
         <div className="gramcourse">
             <header className="gc-navbar"><div className="gc-navbar-inner">
                 <button className="gc-logo" onClick={() => nav('home')}>GRAMCOURSE</button>
-                <nav className="gc-nav"><button className={page === 'home' ? 'active' : ''} onClick={() => nav('home')}>home</button><button className={page === 'course' || page === 'detail' ? 'active' : ''} onClick={() => nav('course')}>course</button>{user?.role === 'student' && <button className={page === 'mycourse' ? 'active' : ''} onClick={() => nav('mycourse')}>my course</button>}{user && <button className={page === 'dashboard' ? 'active' : ''} onClick={() => nav('dashboard')}>{user.role === 'teacher' ? 'manage course' : user.role === 'admin' ? 'my admin' : 'dashboard'}</button>}<button className={page === 'about' ? 'active' : ''} onClick={() => nav('about')}>about</button>{user ? <><span className="gc-user-name">{user.username}</span><button className="gc-login" onClick={() => router.post('/logout', {}, { onSuccess: () => { setUser(null); nav('home'); } })}>logout</button></> : <button className="gc-login" onClick={() => { setAuthMode('login'); setLoginOpen(true); }}>login</button>}</nav>
+                <nav className="gc-nav"><button className={page === 'home' ? 'active' : ''} onClick={() => nav('home')}>home</button><button className={page === 'course' || page === 'detail' ? 'active' : ''} onClick={() => nav('course')}>course</button>{user?.role === 'student' && <button className={page === 'mycourse' ? 'active' : ''} onClick={() => nav('mycourse')}>my course</button>}{user && (user.role === 'teacher' || user.role === 'admin') && <button className={page === 'dashboard' ? 'active' : ''} onClick={() => nav('dashboard')}>{user.role === 'teacher' ? 'manage course' : 'my admin'}</button>}<button className={page === 'about' ? 'active' : ''} onClick={() => nav('about')}>about</button>{user ? <><span className="gc-user-name">{user.username}</span><button className="gc-login" onClick={() => router.post('/logout', {}, { onSuccess: () => { setUser(null); nav('home'); } })}>logout</button></> : <button className="gc-login" onClick={() => { setAuthMode('login'); setLoginOpen(true); }}>login</button>}</nav>
             </div></header>
 
             {page === 'home' && <main className="gc-home">
@@ -119,9 +128,9 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
 
             {page === 'about' && <main className="gc-about"><section><h1>Tentang GramCourse</h1><p>Membantu kamu belajar skill digital dengan cara yang lebih mudah, modern, dan terstruktur.</p></section><article><h2>Visi Kami</h2><p>GramCourse hadir dengan misi untuk membuat belajar teknologi menjadi lebih accessible, terarah, dan menyenangkan. Kami percaya setiap orang bisa belajar skill digital, asalkan diberikan panduan yang tepat.</p></article><article><h2>Cerita Kami</h2><p>Berawal dari kesulitan banyak orang dalam menemukan course yang jelas, rapi, dan mudah dipahami, GramCourse dibuat untuk memberikan pengalaman belajar terbaik melalui materi terstruktur, contoh nyata, dan mentor profesional.</p></article><h2 className="gc-section-title">Tim Kami</h2><div className="gc-team">{[['Rizal', 'Founder & Lead Instructor', '12'], ['Sarah', 'UI/UX Mentor', '5'], ['Budi', 'Full-Stack Developer', '32']].map(([name, role, image]) => <article key={name}><img src={`https://i.pravatar.cc/150?img=${image}`} alt="" /><h3>{name}</h3><p>{role}</p></article>)}</div></main>}
 
-            {page === 'mycourse' && <main className="gc-dashboard"><h1>My Course</h1>{dashboard && 'courses' in dashboard && Array.isArray(dashboard.courses) ? dashboard.courses.map((course: { id: number; title: string; thumbnail: string; schedule_day?: string; schedule_time?: string }) => <button className="gc-dashboard-row" key={course.id} onClick={() => { const match = pageCourses.find((item) => item.id === course.id); if (match) { setSelected(match); nav('detail'); } }}><img src={course.thumbnail} alt="" /><span><strong>{course.title}</strong><small>{course.schedule_day ?? 'Jadwal belum diatur'} {course.schedule_time ?? ''}</small></span></button>) : <p>{dashboard && 'error' in dashboard ? String(dashboard.error) : 'Memuat kursus...'}</p>}</main>}
+            {page === 'mycourse' && user?.role === 'student' && <main className="gc-dashboard"><h1>My Course</h1>{dashboard && Array.isArray(dashboard.data) ? dashboard.data.length ? dashboard.data.map((course: { id: number; title: string; thumbnail: string; schedule_day?: string; schedule_time?: string }) => <button className="gc-dashboard-row" key={course.id} onClick={() => { const match = pageCourses.find((item) => item.id === course.id); if (match) { setSelected(match); nav('detail'); } }}><img src={imageUrl(course.thumbnail)} alt="" /><span><strong>{course.title}</strong><small>{course.schedule_day ?? 'Jadwal belum diatur'} {course.schedule_time ?? ''}</small></span></button>) : <p>Kamu belum terdaftar di kursus apa pun.</p> : dashboard && 'error' in dashboard ? <p>{String(dashboard.error)}</p> : <p>Memuat kursus...</p>}</main>}
 
-            {page === 'dashboard' && <main className="gc-dashboard"><h1>{user?.role === 'admin' ? 'My Admin' : 'Manage Course'}</h1>{dashboard && 'counts' in dashboard && <div className="gc-admin-counts">{Object.entries(dashboard.counts as Record<string, number>).map(([label, count]) => <article key={label}><strong>{count}</strong><span>{label}</span></article>)}</div>}{dashboard && 'courses' in dashboard && Array.isArray(dashboard.courses) ? <><CourseEditor role={user?.role ?? 'student'} courses={dashboard.courses as CourseRecord[]} onDone={() => { reloadDashboard(); setNotice('Perubahan course tersimpan.'); }} /><div className="gc-dashboard-grid">{dashboard.courses.map((course: { id: number; title: string; students?: number; schedule_day?: string; schedule_time?: string }) => <article key={course.id}><h2>{course.title}</h2><p>{course.students ?? 0} student · {course.schedule_day ?? 'Jadwal belum diatur'} {course.schedule_time ?? ''}</p><button onClick={() => { const match = pageCourses.find((item) => item.id === course.id); if (match) { setSelected(match); nav('detail'); } }}>Kelola materi</button></article>)}</div></> : dashboard && !('counts' in dashboard) ? <p>{'error' in dashboard ? String(dashboard.error) : 'Belum ada course.'}</p> : !dashboard && <p>Memuat dashboard...</p>}</main>}
+            {page === 'dashboard' && user && (user.role === 'teacher' || user.role === 'admin') && <main className="gc-dashboard"><h1>{user.role === 'admin' ? 'My Admin' : 'Manage Course'}</h1>{dashboard && 'counts' in dashboard && <div className="gc-admin-counts">{Object.entries(dashboard.counts as Record<string, number>).map(([label, count]) => <article key={label}><strong>{count}</strong><span>{label}</span></article>)}</div>}{dashboard && 'courses' in dashboard && Array.isArray(dashboard.courses) ? <><CourseEditor role={user.role} courses={dashboard.courses as CourseRecord[]} onDone={() => { reloadDashboard(); setNotice('Perubahan course tersimpan.'); }} /><div className="gc-dashboard-grid">{dashboard.courses.map((course: { id: number; title: string; students?: number; schedule_day?: string; schedule_time?: string }) => <article key={course.id}><h2>{course.title}</h2><p>{course.students ?? 0} student · {course.schedule_day ?? 'Jadwal belum diatur'} {course.schedule_time ?? ''}</p><button onClick={() => { const match = pageCourses.find((item) => item.id === course.id); if (match) { setSelected(match); nav('detail'); } }}>Kelola materi</button></article>)}</div></> : dashboard && !('counts' in dashboard) ? <p>{'error' in dashboard ? String(dashboard.error) : 'Belum ada course.'}</p> : !dashboard && <p>Memuat dashboard...</p>}</main>}
 
             {page === 'detail' && selected?.id && user && (user.role === 'admin' || user.role === 'teacher') && <main className="gc-manage-wrap"><LessonManager courseId={selected.id} lessons={detailLessons} schedule={schedule} onDone={() => { reloadLessons(); setNotice('Materi dan jadwal tersimpan.'); }} /></main>}
 

@@ -11,11 +11,13 @@ pub async fn index(auth: Auth<User>, Params(course_id): Params<i64>) -> laravel:
         true
     } else if user.role == "teacher" {
         can_manage_course(user.id, &user.role, course_id).await?
-    } else {
+    } else if user.role == "student" {
         db::query!("SELECT id FROM enrolled_courses WHERE user_id = {user.id} AND course_id = {course_id}")
             .select_one()
             .await?
             .is_some()
+    } else {
+        false
     };
     if !allowed {
         return Err(laravel::abort(403));
