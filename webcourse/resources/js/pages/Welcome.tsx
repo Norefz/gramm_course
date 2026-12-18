@@ -6,12 +6,15 @@ interface Props { laravelVersion: string; courses?: CourseRecord[] }
 type Course = { id?: number; title: string; description: string; teacher: string; category: string; price: number; rating: string | number; image: string; tags: string[] };
 type UserSummary = { id: number; username: string; role: 'student' | 'teacher' | 'admin'; photo?: string | null };
 
-const courses: Course[] = [
-    { title: 'UI/UX Design untuk Pemula', description: 'Pelajari dasar desain antarmuka dan pengalaman pengguna.', teacher: 'Sarah', category: 'ui/ux', price: 189000, rating: '4.9', image: 'photo-1586717791821-3f44a563fa4c', tags: ['figma', 'design'] },
-    { title: 'Web Development dengan React', description: 'Bangun antarmuka web interaktif dengan React.', teacher: 'Rizky', category: 'react', price: 249000, rating: '4.8', image: 'photo-1633356122544-f134324a6cee', tags: ['react', 'js'] },
-    { title: 'Belajar HTML, CSS, dan JavaScript', description: 'Mulai membuat website dari dasar sampai siap dipublikasikan.', teacher: 'Budi', category: 'web', price: 159000, rating: '4.9', image: 'photo-1498050108023-c5249f4df085', tags: ['html', 'css', 'js'] },
-    { title: 'Data Analytics dengan SQL', description: 'Gunakan SQL untuk membaca dan mengolah data.', teacher: 'Dimas', category: 'data', price: 179000, rating: '4.7', image: 'photo-1551288049-bebda4e38f71', tags: ['sql', 'data'] },
-];
+const courseTags = ['html', 'css', 'js', 'php', 'react', 'vue', 'design', 'sql', 'data', 'figma'];
+const parseTags = (value: string | null | undefined): string[] => {
+    try {
+        const parsed: unknown = value ? JSON.parse(value) : [];
+        return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
+    } catch {
+        return [];
+    }
+};
 const money = (price: number) => `Rp ${new Intl.NumberFormat('id-ID').format(price)}`;
 
 function TechIcon({ name }: { name: string }) {
@@ -44,13 +47,12 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     const lessonForm = useForm({ course_id: 0, title: '', description: '', material: '', video_url: '', order: 1 });
     const scheduleForm = useForm({ course_id: 0, day: 'Senin', time: '', description: '', what_you_learn: '' });
     const pageCourses = useMemo(() => {
-        if (!courseRecords.length) return courses;
         return courseRecords.map((record) => {
-            let tags: string[] = [];
-            try { tags = record.tags ? JSON.parse(record.tags) as string[] : []; } catch { tags = []; }
+            const tags = parseTags(record.tags);
             return { ...record, image: record.thumbnail, teacher: record.teacher ?? 'GramCourse', category: tags[0] ?? 'course', tags };
         });
     }, [courseRecords]);
+    const categories = useMemo(() => [...new Set(pageCourses.flatMap((course) => course.tags))].sort(), [pageCourses]);
     const filtered = useMemo(() => pageCourses.filter((course) => (tag === 'all' || course.tags.includes(tag)) && `${course.title} ${course.description} ${course.tags.join(' ')}`.toLowerCase().includes(search.toLowerCase())), [tag, search, pageCourses]);
 
     const nav = (target: string) => { setPage(target); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -108,7 +110,7 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                 <section className="gc-cta"><h2>Mulai Langkah Pertama Menuju Karier Digital 🚀</h2><p>Bergabung dengan ribuan pelajar yang sudah meningkatkan skill mereka lewat course.</p><button onClick={() => nav('course')}>Lihat Semua Course</button></section>
             </main>}
 
-            {page === 'course' && <main className="gc-catalog"><h1>Browser Course</h1><label className="gc-search"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="search the product" /></label><div className="gc-category-heading"><h2>Categories</h2><button onClick={() => setTag('all')}>all category</button></div><div className="gc-tags">{['html', 'css', 'js', 'php', 'react', 'vue', 'design', 'sql'].map((item) => <button key={item} className={`gc-tag ${item} ${tag === item ? 'selected' : ''}`} onClick={() => setTag(tag === item ? 'all' : item)}><TechIcon name={item} />{item.toUpperCase()}</button>)}</div><h2 className="gc-course-heading">Course</h2><div className="gc-course-grid">{filtered.map((course) => <button className="gc-course-card" key={course.title} onClick={() => { setSelected(course); setPage('detail'); }}><div className="gc-card-image"><img src={`https://images.unsplash.com/${course.image}?auto=format&fit=crop&w=700&q=80`} alt="" /></div><div className="gc-card-content"><div className="gc-card-title-row"><h3>{course.title}</h3><span>★ {course.rating}</span></div><p>{course.description}</p><div className="gc-card-tags">{course.tags.map((item) => <span className={`gc-tag ${item}`} key={item}><TechIcon name={item} />{item.toUpperCase()}</span>)}</div><div className="gc-card-price">{money(course.price)} <small>by {course.teacher}</small></div></div></button>)}</div>{filtered.length === 0 && <p className="gc-empty">Course tidak ditemukan.</p>}</main>}
+            {page === 'course' && <main className="gc-catalog"><h1>Browser Course</h1><label className="gc-search"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="search the product" /></label><div className="gc-category-heading"><h2>Categories</h2><button onClick={() => setTag('all')}>all category</button></div><div className="gc-tags">{categories.map((item) => <button key={item} className={`gc-tag ${item} ${tag === item ? 'selected' : ''}`} onClick={() => setTag(tag === item ? 'all' : item)}><TechIcon name={item} />{item.toUpperCase()}</button>)}</div><h2 className="gc-course-heading">Course</h2><div className="gc-course-grid">{filtered.map((course) => <button className="gc-course-card" key={course.id ?? course.title} onClick={() => { setSelected(course); setPage('detail'); }}><div className="gc-card-image"><img src={course.image.startsWith('http') ? course.image : `https://images.unsplash.com/${course.image}?auto=format&fit=crop&w=700&q=80`} alt="" /></div><div className="gc-card-content"><div className="gc-card-title-row"><h3>{course.title}</h3><span>★ {course.rating}</span></div><p>{course.description}</p><div className="gc-card-tags">{course.tags.map((item) => <span className={`gc-tag ${item}`} key={item}><TechIcon name={item} />{item.toUpperCase()}</span>)}</div><div className="gc-card-price">{money(course.price)} <small>by {course.teacher}</small></div></div></button>)}</div>{filtered.length === 0 && <p className="gc-empty">Course tidak ditemukan.</p>}</main>}
 
             {page === 'detail' && selected && <main className="gc-detail"><button className="gc-back" onClick={() => nav('course')}>← Kembali ke course</button><div className="gc-detail-panel"><img src={selected.image.startsWith('http') ? selected.image : `https://images.unsplash.com/${selected.image}?auto=format&fit=crop&w=1000&q=85`} alt="" /><div><span className="gc-detail-kicker">GRAMCOURSE · COURSE</span><h1>{selected.title}</h1><p>{selected.description}</p><p>Instruktur: {selected.teacher}</p>{schedule && <p>Jadwal: {schedule.day} · {schedule.time}</p>}<strong>{money(selected.price)}</strong>{user?.role === 'student' && selected.id ? <button className="gc-primary" onClick={() => router.post('/api/enrollments', { course_id: selected.id }, { onSuccess: () => setNotice('Kursus berhasil ditambahkan ke My Course.'), onError: () => setNotice('Pembelian gagal diproses.') })}>Beli Course</button> : !user ? <button className="gc-primary" onClick={() => { setAuthMode('login'); setLoginOpen(true); }}>Login untuk membeli</button> : <p>Course ini hanya dapat dibeli oleh akun student.</p>}</div></div><section className="gc-detail-lessons"><h2>Materi Kursus</h2>{detailLessons.length ? detailLessons.map((lesson, index) => <article key={lesson.id}><span>{String(index + 1).padStart(2, '0')}</span><div><h3>{lesson.title}</h3><p>{lesson.description}</p></div></article>) : <p>Materi belum tersedia.</p>}</section></main>}
 
@@ -130,8 +132,14 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
 
 function CourseEditor({ role, courses, onDone }: { role: UserSummary['role']; courses: CourseRecord[]; onDone: () => void }) {
     const [editingId, setEditingId] = useState<number | null>(null);
+    const [formOpen, setFormOpen] = useState(false);
     const [teachers, setTeachers] = useState<Array<{ id: number; username: string }>>([]);
     const form = useForm({ title: '', thumbnail: '', description: '', price: 0, rating: 5, tags: '', teacher_id: null as number | null });
+    const selectedTags = parseTags(form.data.tags);
+    const toggleTag = (tag: string) => {
+        const next = selectedTags.includes(tag) ? selectedTags.filter((item) => item !== tag) : [...selectedTags, tag];
+        form.setData('tags', JSON.stringify(next));
+    };
     useEffect(() => {
         if (role !== 'admin') return;
         fetch('/api/teachers').then((response) => response.json()).then((data) => setTeachers(data.data ?? [])).catch(() => setTeachers([]));
@@ -142,17 +150,32 @@ function CourseEditor({ role, courses, onDone }: { role: UserSummary['role']; co
         const course = await response.json();
         setEditingId(id);
         form.setData({ title: course.title, thumbnail: course.thumbnail, description: course.description, price: course.price, rating: course.rating, tags: course.tags ?? '', teacher_id: course.teacher_id ?? null });
+        form.clearErrors();
+        setFormOpen(true);
     };
-    return <section className="gc-crud-panel"><h2>{editingId ? 'Edit Course' : 'Buat Course'}</h2><form className="gc-crud-form" onSubmit={(event) => { event.preventDefault(); form.submit(editingId ? 'put' : 'post', editingId ? `/api/courses/${editingId}` : '/api/courses', { onSuccess: () => { setEditingId(null); form.reset(); onDone(); } }); }}>
-        <input required placeholder="Judul course" value={form.data.title} onChange={(event) => form.setData('title', event.target.value)} />
-        <input required placeholder="URL thumbnail" value={form.data.thumbnail} onChange={(event) => form.setData('thumbnail', event.target.value)} />
-        <textarea required placeholder="Deskripsi course" value={form.data.description} onChange={(event) => form.setData('description', event.target.value)} />
-        {role === 'admin' && <select required value={form.data.teacher_id ?? ''} onChange={(event) => form.setData('teacher_id', event.target.value ? Number(event.target.value) : null)}><option value="">Pilih pengajar</option>{teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.username}</option>)}</select>}
-        <div className="gc-crud-row"><label>Harga<input type="number" min="0" required value={form.data.price} onChange={(event) => form.setData('price', Number(event.target.value))} /></label><label>Rating<input type="number" min="1" max="5" step="0.1" required value={form.data.rating} onChange={(event) => form.setData('rating', Number(event.target.value))} /></label></div>
-        <input placeholder='Tags JSON, contoh: ["html","css"]' value={form.data.tags} onChange={(event) => form.setData('tags', event.target.value)} />
-        <div className="gc-crud-actions"><button className="gc-primary" disabled={form.processing}>{editingId ? 'Simpan Perubahan' : 'Tambah Course'}</button>{editingId && <button type="button" onClick={() => { setEditingId(null); form.reset(); }}>Batal</button>}</div>
-        {Object.values(form.errors).map((error) => <small className="gc-auth-error" key={error}>{error}</small>)}
-    </form><div className="gc-crud-list">{courses.map((course) => <div key={course.id}><span>{course.title}</span><button onClick={() => void edit(course.id)}>Edit</button><button className="danger" onClick={() => { if (window.confirm(`Hapus course “${course.title}”?`)) router.delete(`/api/courses/${course.id}`, { onSuccess: onDone }); }}>Hapus</button></div>)}</div></section>;
+    const closeForm = () => {
+        if (form.processing) return;
+        setFormOpen(false);
+        setEditingId(null);
+        form.reset();
+        form.clearErrors();
+    };
+    return <>
+        <section className="gc-crud-panel"><div className="gc-crud-heading"><h2>Kelola Course</h2><button className="gc-primary" type="button" onClick={() => { setEditingId(null); form.reset(); form.clearErrors(); setFormOpen(true); }}>Tambah Course</button></div><div className="gc-crud-list">{courses.map((course) => <div key={course.id}><span>{course.title}</span><button onClick={() => void edit(course.id)}>Edit</button><button className="danger" onClick={() => { if (window.confirm(`Hapus course “${course.title}”?`)) router.delete(`/api/courses/${course.id}`, { onSuccess: onDone }); }}>Hapus</button></div>)}</div></section>
+        {formOpen && <div className="gc-form-overlay" onClick={closeForm}><section className="gc-course-dialog" role="dialog" aria-modal="true" aria-labelledby="gc-course-form-title" onClick={(event) => event.stopPropagation()}>
+            <header><h2 id="gc-course-form-title">{editingId ? 'Edit Course' : 'Buat Course'}</h2><button type="button" aria-label="Tutup form" onClick={closeForm}>×</button></header>
+            <form className="gc-crud-form" onSubmit={(event) => { event.preventDefault(); form.submit(editingId ? 'put' : 'post', editingId ? `/api/courses/${editingId}` : '/api/courses', { onSuccess: () => { setFormOpen(false); setEditingId(null); form.reset(); onDone(); } }); }}>
+                <input required placeholder="Judul course" value={form.data.title} onChange={(event) => form.setData('title', event.target.value)} />
+                <input required placeholder="URL thumbnail" value={form.data.thumbnail} onChange={(event) => form.setData('thumbnail', event.target.value)} />
+                <textarea required placeholder="Deskripsi course" value={form.data.description} onChange={(event) => form.setData('description', event.target.value)} />
+                {role === 'admin' && <select required value={form.data.teacher_id ?? ''} onChange={(event) => form.setData('teacher_id', event.target.value ? Number(event.target.value) : null)}><option value="">Pilih pengajar</option>{teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.username}</option>)}</select>}
+                <div className="gc-crud-row"><label>Harga<input type="number" min="0" required value={form.data.price} onChange={(event) => form.setData('price', Number(event.target.value))} /></label><label>Rating<input type="number" min="1" max="5" step="0.1" required value={form.data.rating} onChange={(event) => form.setData('rating', Number(event.target.value))} /></label></div>
+                <fieldset className="gc-tag-picker"><legend>Tags / kategori course</legend><p>Pilih semua bahasa atau topik yang sesuai. Tag yang dipilih tampil di kartu course.</p><div>{courseTags.map((item) => <button type="button" key={item} aria-pressed={selectedTags.includes(item)} className={`gc-tag ${item} ${selectedTags.includes(item) ? 'selected' : ''}`} onClick={() => toggleTag(item)}><TechIcon name={item} />{item.toUpperCase()}</button>)}</div></fieldset>
+                <div className="gc-crud-actions"><button className="gc-primary" disabled={form.processing}>{form.processing ? 'Menyimpan…' : editingId ? 'Simpan Perubahan' : 'Tambah Course'}</button><button type="button" onClick={closeForm} disabled={form.processing}>Batal</button></div>
+                {Object.values(form.errors).map((error) => <small className="gc-auth-error" key={error}>{error}</small>)}
+            </form>
+        </section></div>}
+    </>;
 }
 
 function LessonManager({ courseId, lessons, schedule, onDone }: { courseId: number; lessons: Array<{ id: number; title: string; description: string; material: string; video_url?: string | null }>; schedule: { day?: string; time?: string; description?: string; what_you_learn?: string } | null; onDone: () => void }) {

@@ -66,7 +66,7 @@
     .gc-tags > .gc-tag { @apply gap-2 rounded-[15px] px-4 py-2 text-sm md:px-5 md:text-base; }
     .gc-tags > .gc-tag svg { @apply h-6 w-6 md:h-[27px] md:w-[27px]; }
     .gc-card-tags .gc-tag svg { @apply h-4 w-4; }
-    .gc-tag.html { @apply bg-[#e44d26]; }.gc-tag.css { @apply bg-[#1572b6]; }.gc-tag.php { @apply bg-[#777bb4]; }.gc-tag.git { @apply bg-[#f1502f]; }.gc-tag.react { @apply bg-[#61dafb] text-black; }.gc-tag.vue { @apply bg-[#41b883]; }.gc-tag.js { @apply bg-[#f7df1e] text-slate-900; }.gc-tag.design { @apply bg-violet-600; }.gc-tag.sql, .gc-tag.data { @apply bg-teal-600; }
+    .gc-tag.html { @apply bg-[#e44d26]; }.gc-tag.css { @apply bg-[#1572b6]; }.gc-tag.php { @apply bg-[#777bb4]; }.gc-tag.git { @apply bg-[#f1502f]; }.gc-tag.react { @apply bg-[#61dafb] text-black; }.gc-tag.vue { @apply bg-[#41b883]; }.gc-tag.js { @apply bg-[#f7df1e] text-slate-900; }.gc-tag.design, .gc-tag.figma { @apply bg-violet-600; }.gc-tag.sql, .gc-tag.data { @apply bg-teal-600; }
     .gc-tag.selected { @apply scale-105 outline outline-2 outline-white; }
     .gc-course-heading { @apply mb-6; }
     .gc-course-grid { @apply grid grid-cols-1 justify-center gap-5 sm:grid-cols-2 xl:grid-cols-4; }
@@ -112,18 +112,31 @@
     .gc-manage-wrap { @apply mx-auto max-w-[1200px] px-6 pb-12; }
     .gc-crud-panel { @apply mt-6 rounded-2xl bg-gray-900 p-5 md:p-8; }
     .gc-crud-panel > h2, .gc-crud-form h3 { @apply mt-0 font-display; }
+    .gc-crud-heading { @apply flex flex-wrap items-center justify-between gap-4; }
+    .gc-crud-heading h2 { @apply m-0 font-display; }
     .gc-crud-form { @apply grid gap-3; }
     .gc-crud-form input, .gc-crud-form textarea, .gc-crud-form select { @apply w-full rounded-xl border border-white/15 bg-[#253449] p-3 text-white outline-none focus:border-blue-400; }
     .gc-crud-form textarea { @apply min-h-24 resize-y; }
     .gc-crud-row { @apply grid gap-3 sm:grid-cols-2; }
     .gc-crud-row label { @apply text-xs text-white/70; }
     .gc-crud-row input { @apply mt-1; }
+    .gc-tag-picker { @apply m-0 min-w-0 border-0 p-0; }
+    .gc-tag-picker legend { @apply text-sm font-medium text-white; }
+    .gc-tag-picker p { @apply mb-3 mt-1 text-xs text-white/55; }
+    .gc-tag-picker > div { @apply flex flex-wrap gap-2; }
+    .gc-tag-picker button { @apply cursor-pointer transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white; }
+    .gc-tag-picker button:not(.selected) { @apply opacity-55 hover:opacity-90; }
     .gc-crud-actions { @apply flex flex-wrap gap-3; }
     .gc-crud-actions > button:not(.gc-primary), .gc-crud-list button { @apply rounded-lg border border-white/20 bg-transparent px-4 py-2 text-sm text-white hover:bg-white/10; }
     .gc-crud-list { @apply mt-5 divide-y divide-white/10; }
     .gc-crud-list > div { @apply flex flex-wrap items-center gap-2 py-3; }
     .gc-crud-list > div > span { @apply mr-auto; }
     .gc-crud-list button.danger { @apply border-rose-400/40 text-rose-300 hover:bg-rose-950/40; }
+    .gc-form-overlay { @apply fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm; }
+    .gc-course-dialog { @apply max-h-[90vh] w-full max-w-[760px] overflow-y-auto rounded-2xl bg-[#1f2937] p-5 text-white shadow-2xl md:p-8; }
+    .gc-course-dialog > header { @apply sticky top-[-1.25rem] z-10 -mx-5 -mt-5 mb-5 flex items-center justify-between border-b border-white/10 bg-[#1f2937] px-5 py-4 md:top-[-2rem] md:-mx-8 md:-mt-8 md:px-8; }
+    .gc-course-dialog > header h2 { @apply m-0 font-display text-2xl; }
+    .gc-course-dialog > header button { @apply border-0 bg-transparent px-2 text-3xl leading-none text-white/70 hover:text-white; }
     .gc-schedule-form { @apply mt-8 border-t border-white/10 pt-6; }
     .gc-admin-counts { @apply grid grid-cols-2 gap-4 md:grid-cols-4; }
     .gc-admin-counts article { @apply rounded-2xl bg-gray-900 p-6; }
