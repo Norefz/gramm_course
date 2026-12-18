@@ -8,6 +8,8 @@ type Lesson = { id: number; title: string; description: string; material: string
 type TeacherCourseSummary = { id: number; title: string; students?: number; schedule_day?: string | null; schedule_time?: string | null };
 type TeacherStudent = { student: string; course: string; purchase_date: string };
 type StudentCourseSummary = { id: number; title: string; thumbnail: string; schedule_day?: string | null; schedule_time?: string | null };
+type AdminSchedule = { course: string; teacher: string; day: string | null; time: string | null };
+type AdminEnrollment = { student: string; course: string; purchase_date: string };
 type UserSummary = { id: number; username: string; role: 'student' | 'teacher' | 'admin'; photo?: string | null };
 
 const courseTags = ['html', 'css', 'js', 'php', 'react', 'vue', 'design', 'sql', 'data', 'figma'];
@@ -20,6 +22,7 @@ const parseTags = (value: string | null | undefined): string[] => {
     }
 };
 const money = (price: number) => `Rp ${new Intl.NumberFormat('id-ID').format(price)}`;
+const dashboardCountLabels: Record<string, string> = { users: 'Pengguna', students: 'Student', teachers: 'Teacher', courses: 'Kursus', enrollments: 'Enrollment' };
 const formatDate = (value: string) => {
     const date = new Date(value.includes('T') ? value : value.replace(' ', 'T'));
     return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -87,6 +90,8 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     const studentCourses = user?.role === 'student' && dashboard && Array.isArray(dashboard.data) ? dashboard.data as StudentCourseSummary[] : [];
     const weekdays = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
     const studentSchedule = studentCourses.filter((course) => course.schedule_day && course.schedule_time).sort((a, b) => weekdays.indexOf(a.schedule_day ?? '') - weekdays.indexOf(b.schedule_day ?? ''));
+    const adminSchedules = user?.role === 'admin' && dashboard && Array.isArray(dashboard.schedules) ? dashboard.schedules as AdminSchedule[] : [];
+    const adminEnrollments = user?.role === 'admin' && dashboard && Array.isArray(dashboard.recent_enrollments) ? dashboard.recent_enrollments as AdminEnrollment[] : [];
 
     const nav = (target: string) => { setPage(target); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     const reloadDashboard = () => {
@@ -243,7 +248,15 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                         {teacherStudentsState === 'ready' && (teacherStudents.length ? <div className="gc-roster-table-wrap"><table className="gc-roster-table"><thead><tr><th>Student</th><th>Kursus</th><th>Tanggal daftar</th></tr></thead><tbody>{teacherStudents.map((item, index) => <tr key={`${item.student}-${item.course}-${item.purchase_date}-${index}`}><td>{item.student}</td><td>{item.course}</td><td>{formatDate(item.purchase_date)}</td></tr>)}</tbody></table></div> : <p className="gc-muted">Belum ada student yang mendaftar di kursusmu.</p>)}
                     </section>
                 </>}
-                {dashboard && 'counts' in dashboard && <div className="gc-admin-counts">{Object.entries(dashboard.counts as Record<string, number>).map(([label, count]) => <article key={label}><strong>{count}</strong><span>{label}</span></article>)}</div>}
+                {dashboard && 'counts' in dashboard && <div className="gc-admin-counts">{Object.entries(dashboard.counts as Record<string, number>).map(([label, count]) => <article key={label}><strong>{count}</strong><span>{dashboardCountLabels[label] ?? label}</span></article>)}</div>}
+                {user.role === 'admin' && dashboard && 'schedules' in dashboard && <section className="gc-admin-panel">
+                    <header><div><span className="gc-detail-kicker">JADWAL PENGAJAR</span><h2>Jadwal Semua Kursus</h2></div><span>{adminSchedules.length} jadwal</span></header>
+                    {adminSchedules.length ? <div className="gc-roster-table-wrap"><table className="gc-roster-table"><thead><tr><th>Hari</th><th>Waktu</th><th>Kursus</th><th>Teacher</th></tr></thead><tbody>{adminSchedules.map((item, index) => <tr key={`${item.course}-${item.teacher}-${item.day}-${item.time}-${index}`}><td>{item.day}</td><td>{item.time}</td><td>{item.course}</td><td>{item.teacher}</td></tr>)}</tbody></table></div> : <p className="gc-muted">Belum ada jadwal kursus yang diatur.</p>}
+                </section>}
+                {user.role === 'admin' && dashboard && 'recent_enrollments' in dashboard && <section className="gc-admin-panel">
+                    <header><div><span className="gc-detail-kicker">AKTIVITAS TERBARU</span><h2>Enrollment</h2></div><span>{adminEnrollments.length} terbaru</span></header>
+                    {adminEnrollments.length ? <div className="gc-roster-table-wrap"><table className="gc-roster-table"><thead><tr><th>Student</th><th>Kursus</th><th>Tanggal daftar</th></tr></thead><tbody>{adminEnrollments.map((item, index) => <tr key={`${item.student}-${item.course}-${item.purchase_date}-${index}`}><td>{item.student}</td><td>{item.course}</td><td>{formatDate(item.purchase_date)}</td></tr>)}</tbody></table></div> : <p className="gc-muted">Belum ada enrollment.</p>}
+                </section>}
                 {dashboard && 'courses' in dashboard && Array.isArray(dashboard.courses) ? <><CourseEditor role={user.role} courses={dashboard.courses as CourseRecord[]} onDone={() => { reloadDashboard(); setNotice('Perubahan course tersimpan.'); }} /><section className="gc-teacher-lessons"><header><div><span className="gc-detail-kicker">AREA PENGAJAR</span><h2>Materi Belajar</h2><p>Pilih kursus untuk menambah, mengedit, atau menghapus materi dan jadwal.</p></div></header><div className="gc-dashboard-grid">{dashboard.courses.length ? dashboard.courses.map((course: TeacherCourseSummary) => <article key={course.id}><span className="gc-detail-kicker">KURSUS</span><h3>{course.title}</h3><p>{course.students ?? 0} student · {course.schedule_day ?? 'Jadwal belum diatur'} {course.schedule_time ?? ''}</p><button className="gc-primary" onClick={() => openLessonManager(course.id)}>Kelola materi</button></article>) : <p>Belum ada kursus. Buat kursus terlebih dahulu untuk menambahkan materi.</p>}</div></section></> : dashboard && !('counts' in dashboard) ? <p>{'error' in dashboard ? String(dashboard.error) : 'Belum ada course.'}</p> : !dashboard && <p>Memuat dashboard...</p>}
             </main>}
 

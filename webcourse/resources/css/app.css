@@ -238,6 +238,10 @@
     .gc-admin-counts strong, .gc-admin-counts span { @apply block; }
     .gc-admin-counts strong { @apply font-display text-3xl text-blue-300; }
     .gc-admin-counts span { @apply mt-2 capitalize text-white/70; }
+    .gc-admin-panel { @apply mb-6 rounded-2xl border border-white/10 bg-[#172235] p-5 md:p-7; }
+    .gc-admin-panel > header { @apply mb-5 flex flex-wrap items-end justify-between gap-3; }
+    .gc-admin-panel h2 { @apply mb-0 mt-2 font-display text-2xl; }
+    .gc-admin-panel > header > span { @apply text-sm text-white/55; }
     .gc-notice { @apply fixed bottom-5 right-5 z-40 flex max-w-sm items-center gap-4 rounded-xl bg-white px-5 py-4 text-sm text-slate-900 shadow-xl; }
     .gc-notice button { @apply border-0 bg-transparent text-xl; }
     .gc-about { @apply mx-auto max-w-[1100px] px-6 py-10; }
