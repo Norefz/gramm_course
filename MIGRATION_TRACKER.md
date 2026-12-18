@@ -4,7 +4,7 @@ Tracker ini membandingkan fitur aktif aplikasi PHP dengan implementasi `webcours
 
 ## Fokus awal
 
-### 1. Belajar materi — Implementasi selesai; verifikasi browser tersisa
+### 1. Belajar materi — Implementasi selesai; verifikasi browser sebagian besar selesai
 
 Yang sudah ada:
 
@@ -20,11 +20,12 @@ Yang perlu dibuat:
 - [x] Tombol kembali ke detail kursus serta navigasi materi sebelumnya/berikutnya.
 - [x] Tampilkan keadaan kursus tanpa materi dan materi tanpa video.
 - [x] Pertahankan akses melalui API: guest dan student yang belum enrollment tidak dapat membaca isi/video; teacher hanya untuk kursus miliknya; admin boleh mengakses semua. UI kelola hanya muncul bagi admin/teacher pemilik.
-- [ ] Verifikasi alur sebagai guest, student belum terdaftar, student terdaftar, teacher pemilik, teacher lain, dan admin.
+- [x] Verifikasi browser: guest dan student belum terdaftar menerima penolakan API materi; student terdaftar, teacher pemilik, dan admin dapat membuka materi.
+- [ ] Verifikasi teacher non-pemilik. Database demo saat ini hanya menyediakan satu akun teacher, sehingga batas lintas-pemilik belum diuji melalui browser.
 
 > Catatan: progress bar pada `views/insideCardContent.php` sedang dikomentari. Fitur progress belajar belum aktif di PHP, jadi belum perlu dianggap sebagai fitur yang tertinggal pada migrasi awal.
 
-### 2. Pembelian — Implementasi selesai; verifikasi browser tersisa
+### 2. Pembelian — Implementasi selesai; verifikasi browser selesai
 
 Yang sudah ada:
 
@@ -40,7 +41,8 @@ Yang perlu dibuat agar alurnya menyamai simulasi PHP:
 - [x] Setelah konfirmasi, tampilkan struk: kursus, harga, status simulasi, waktu, nomor transaksi, dan tombol cetak.
 - [x] Tombol dari struk membuka pembaca kursus.
 - [x] Keadaan bila student sudah terdaftar: tampilkan tombol lanjut belajar dan cegah checkout/enrollment ganda dari UI/backend.
-- [ ] Verifikasi pembelian sebagai guest, student, teacher, dan admin.
+- [x] Verifikasi browser: guest diarahkan untuk login; student berhasil checkout simulasi; teacher/admin tidak mendapat tombol pembelian. Endpoint enrollment juga memeriksa role student.
+- [x] Perbaiki insert enrollment agar hanya memakai kolom tabel aktif (`user_id`, `course_id`, `purchase_date`); skema ini sesuai migration dan PHP lama.
 
 > Batas simulasi PHP: `payment_method` dikirim ke controller, tetapi controller hanya menyimpan enrollment. Tidak ada payment gateway atau pencatatan pembayaran/metode transaksi yang persisten. Nomor transaksi struk dibuat untuk tampilan. Migrasi awal cukup mempertahankan simulasi tersebut; integrasi pembayaran nyata memerlukan cakupan terpisah.
 
