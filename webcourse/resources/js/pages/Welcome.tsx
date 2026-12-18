@@ -1,8 +1,10 @@
-import { Head } from '@inertiajs/react';
-import { useMemo, useState } from 'react';
+import { Head, router, useForm } from '@inertiajs/react';
+import { useEffect, useMemo, useState } from 'react';
 
-interface Props { laravelVersion: string }
-type Course = { title: string; description: string; teacher: string; category: string; price: number; rating: string; image: string; tags: string[] };
+interface CourseRecord { id: number; title: string; description: string; thumbnail: string; rating: number; price: number; tags: string | null; teacher: string | null }
+interface Props { laravelVersion: string; courses?: CourseRecord[] }
+type Course = { id?: number; title: string; description: string; teacher: string; category: string; price: number; rating: string | number; image: string; tags: string[] };
+type UserSummary = { id: number; username: string; role: 'student' | 'teacher' | 'admin'; photo?: string | null };
 
 const courses: Course[] = [
     { title: 'UI/UX Design untuk Pemula', description: 'Pelajari dasar desain antarmuka dan pengalaman pengguna.', teacher: 'Sarah', category: 'ui/ux', price: 189000, rating: '4.9', image: 'photo-1586717791821-3f44a563fa4c', tags: ['figma', 'design'] },
@@ -23,22 +25,60 @@ function TechIcon({ name }: { name: string }) {
     return <svg {...common}><path d="m12 3 2.6 5.4L20 11l-5.4 2.6L12 19l-2.6-5.4L4 11l5.4-2.6L12 3Z" /><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" /></svg>;
 }
 
-export default function Welcome({ laravelVersion }: Props) {
+export default function Welcome({ laravelVersion, courses: courseRecords = [] }: Props) {
     const [page, setPage] = useState('home');
     const [tag, setTag] = useState('all');
     const [search, setSearch] = useState('');
     const [selected, setSelected] = useState<Course | null>(null);
+    const [user, setUser] = useState<UserSummary | null>(null);
+    const [detailLessons, setDetailLessons] = useState<Array<{ id: number; title: string; description: string; material: string; video_url?: string | null }>>([]);
+    const [schedule, setSchedule] = useState<{ day?: string; time?: string; description?: string } | null>(null);
+    const [dashboard, setDashboard] = useState<Record<string, unknown> | null>(null);
+    const [notice, setNotice] = useState('');
     const [loginOpen, setLoginOpen] = useState(false);
-    const filtered = useMemo(() => courses.filter((course) => (tag === 'all' || course.tags.includes(tag)) && `${course.title} ${course.description} ${course.tags.join(' ')}`.toLowerCase().includes(search.toLowerCase())), [tag, search]);
+    const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+    const auth = useForm({ username: '', password: '', role: 'student' });
+    const pageCourses = useMemo(() => {
+        if (!courseRecords.length) return courses;
+        return courseRecords.map((record) => {
+            let tags: string[] = [];
+            try { tags = record.tags ? JSON.parse(record.tags) as string[] : []; } catch { tags = []; }
+            return { ...record, image: record.thumbnail, teacher: record.teacher ?? 'GramCourse', category: tags[0] ?? 'course', tags };
+        });
+    }, [courseRecords]);
+    const filtered = useMemo(() => pageCourses.filter((course) => (tag === 'all' || course.tags.includes(tag)) && `${course.title} ${course.description} ${course.tags.join(' ')}`.toLowerCase().includes(search.toLowerCase())), [tag, search, pageCourses]);
 
     const nav = (target: string) => { setPage(target); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+    useEffect(() => {
+        fetch('/api/me').then((response) => response.json()).then((data) => setUser(data.user ?? null)).catch(() => setUser(null));
+    }, []);
+
+    useEffect(() => {
+        if (page === 'dashboard' && user) {
+            const path = user.role === 'student' ? '/api/dashboard/student' : user.role === 'teacher' ? '/api/dashboard/teacher' : '/api/dashboard/admin';
+            fetch(path).then((response) => response.json()).then(setDashboard).catch(() => setDashboard({ error: 'Dashboard gagal dimuat.' }));
+        }
+        if (page === 'mycourse' && user?.role === 'student') {
+            fetch('/api/my-courses').then((response) => response.json()).then(setDashboard).catch(() => setDashboard({ error: 'Kursus gagal dimuat.' }));
+        }
+    }, [page, user]);
+
+    useEffect(() => {
+        if (page !== 'detail' || !selected?.id) return;
+        fetch(`/api/courses/${selected.id}`).then((response) => response.json()).then((data) => {
+            setSelected((current) => current ? { ...current, ...data, image: data.thumbnail ?? current.image, teacher: data.teacher ?? current.teacher } : current);
+        }).catch(() => setNotice('Detail kursus gagal dimuat.'));
+        fetch(`/api/courses/${selected.id}/lessons`).then((response) => response.json()).then((data) => setDetailLessons(data.data ?? [])).catch(() => setDetailLessons([]));
+        fetch(`/api/courses/${selected.id}/schedule`).then((response) => response.json()).then((data) => setSchedule(data.data ?? null)).catch(() => setSchedule(null));
+    }, [page, selected?.id]);
 
     return <>
         <Head title={page === 'home' ? 'GramCourse | Home' : `${page} | GramCourse`} />
         <div className="gramcourse">
             <header className="gc-navbar"><div className="gc-navbar-inner">
                 <button className="gc-logo" onClick={() => nav('home')}>GRAMCOURSE</button>
-                <nav className="gc-nav"><button className={page === 'home' ? 'active' : ''} onClick={() => nav('home')}>home</button><button className={page === 'course' || page === 'detail' ? 'active' : ''} onClick={() => nav('course')}>course</button><button className={page === 'about' ? 'active' : ''} onClick={() => nav('about')}>about</button><button className="gc-login" onClick={() => setLoginOpen(true)}>login</button></nav>
+                <nav className="gc-nav"><button className={page === 'home' ? 'active' : ''} onClick={() => nav('home')}>home</button><button className={page === 'course' || page === 'detail' ? 'active' : ''} onClick={() => nav('course')}>course</button>{user?.role === 'student' && <button className={page === 'mycourse' ? 'active' : ''} onClick={() => nav('mycourse')}>my course</button>}{user && <button className={page === 'dashboard' ? 'active' : ''} onClick={() => nav('dashboard')}>{user.role === 'teacher' ? 'manage course' : user.role === 'admin' ? 'my admin' : 'dashboard'}</button>}<button className={page === 'about' ? 'active' : ''} onClick={() => nav('about')}>about</button>{user ? <><span className="gc-user-name">{user.username}</span><button className="gc-login" onClick={() => router.post('/logout', {}, { onSuccess: () => { setUser(null); nav('home'); } })}>logout</button></> : <button className="gc-login" onClick={() => { setAuthMode('login'); setLoginOpen(true); }}>login</button>}</nav>
             </div></header>
 
             {page === 'home' && <main className="gc-home">
@@ -50,13 +90,18 @@ export default function Welcome({ laravelVersion }: Props) {
 
             {page === 'course' && <main className="gc-catalog"><h1>Browser Course</h1><label className="gc-search"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="search the product" /></label><div className="gc-category-heading"><h2>Categories</h2><button onClick={() => setTag('all')}>all category</button></div><div className="gc-tags">{['html', 'css', 'js', 'php', 'react', 'vue', 'design', 'sql'].map((item) => <button key={item} className={`gc-tag ${item} ${tag === item ? 'selected' : ''}`} onClick={() => setTag(tag === item ? 'all' : item)}><TechIcon name={item} />{item.toUpperCase()}</button>)}</div><h2 className="gc-course-heading">Course</h2><div className="gc-course-grid">{filtered.map((course) => <button className="gc-course-card" key={course.title} onClick={() => { setSelected(course); setPage('detail'); }}><div className="gc-card-image"><img src={`https://images.unsplash.com/${course.image}?auto=format&fit=crop&w=700&q=80`} alt="" /></div><div className="gc-card-content"><div className="gc-card-title-row"><h3>{course.title}</h3><span>★ {course.rating}</span></div><p>{course.description}</p><div className="gc-card-tags">{course.tags.map((item) => <span className={`gc-tag ${item}`} key={item}><TechIcon name={item} />{item.toUpperCase()}</span>)}</div><div className="gc-card-price">{money(course.price)} <small>by {course.teacher}</small></div></div></button>)}</div>{filtered.length === 0 && <p className="gc-empty">Course tidak ditemukan.</p>}</main>}
 
-            {page === 'detail' && selected && <main className="gc-detail"><button className="gc-back" onClick={() => nav('course')}>← Kembali ke course</button><div className="gc-detail-panel"><img src={`https://images.unsplash.com/${selected.image}?auto=format&fit=crop&w=1000&q=85`} alt="" /><div><span className="gc-detail-kicker">GRAMCOURSE · COURSE</span><h1>{selected.title}</h1><p>{selected.description}</p><p>Instruktur: {selected.teacher}</p><strong>{money(selected.price)}</strong><button className="gc-primary" onClick={() => setLoginOpen(true)}>Beli Course</button></div></div></main>}
+            {page === 'detail' && selected && <main className="gc-detail"><button className="gc-back" onClick={() => nav('course')}>← Kembali ke course</button><div className="gc-detail-panel"><img src={selected.image.startsWith('http') ? selected.image : `https://images.unsplash.com/${selected.image}?auto=format&fit=crop&w=1000&q=85`} alt="" /><div><span className="gc-detail-kicker">GRAMCOURSE · COURSE</span><h1>{selected.title}</h1><p>{selected.description}</p><p>Instruktur: {selected.teacher}</p>{schedule && <p>Jadwal: {schedule.day} · {schedule.time}</p>}<strong>{money(selected.price)}</strong>{user?.role === 'student' && selected.id ? <button className="gc-primary" onClick={() => router.post('/api/enrollments', { course_id: selected.id }, { onSuccess: () => setNotice('Kursus berhasil ditambahkan ke My Course.'), onError: () => setNotice('Pembelian gagal diproses.') })}>Beli Course</button> : !user ? <button className="gc-primary" onClick={() => { setAuthMode('login'); setLoginOpen(true); }}>Login untuk membeli</button> : <p>Course ini hanya dapat dibeli oleh akun student.</p>}</div></div><section className="gc-detail-lessons"><h2>Materi Kursus</h2>{detailLessons.length ? detailLessons.map((lesson, index) => <article key={lesson.id}><span>{String(index + 1).padStart(2, '0')}</span><div><h3>{lesson.title}</h3><p>{lesson.description}</p></div></article>) : <p>Materi belum tersedia.</p>}</section></main>}
 
             {page === 'about' && <main className="gc-about"><section><h1>Tentang GramCourse</h1><p>Membantu kamu belajar skill digital dengan cara yang lebih mudah, modern, dan terstruktur.</p></section><article><h2>Visi Kami</h2><p>GramCourse hadir dengan misi untuk membuat belajar teknologi menjadi lebih accessible, terarah, dan menyenangkan. Kami percaya setiap orang bisa belajar skill digital, asalkan diberikan panduan yang tepat.</p></article><article><h2>Cerita Kami</h2><p>Berawal dari kesulitan banyak orang dalam menemukan course yang jelas, rapi, dan mudah dipahami, GramCourse dibuat untuk memberikan pengalaman belajar terbaik melalui materi terstruktur, contoh nyata, dan mentor profesional.</p></article><h2 className="gc-section-title">Tim Kami</h2><div className="gc-team">{[['Rizal', 'Founder & Lead Instructor', '12'], ['Sarah', 'UI/UX Mentor', '5'], ['Budi', 'Full-Stack Developer', '32']].map(([name, role, image]) => <article key={name}><img src={`https://i.pravatar.cc/150?img=${image}`} alt="" /><h3>{name}</h3><p>{role}</p></article>)}</div></main>}
 
+            {page === 'mycourse' && <main className="gc-dashboard"><h1>My Course</h1>{dashboard && 'courses' in dashboard && Array.isArray(dashboard.courses) ? dashboard.courses.map((course: { id: number; title: string; thumbnail: string; schedule_day?: string; schedule_time?: string }) => <button className="gc-dashboard-row" key={course.id} onClick={() => { const match = pageCourses.find((item) => item.id === course.id); if (match) { setSelected(match); nav('detail'); } }}><img src={course.thumbnail} alt="" /><span><strong>{course.title}</strong><small>{course.schedule_day ?? 'Jadwal belum diatur'} {course.schedule_time ?? ''}</small></span></button>) : <p>{dashboard && 'error' in dashboard ? String(dashboard.error) : 'Memuat kursus...'}</p>}</main>}
+
+            {page === 'dashboard' && <main className="gc-dashboard"><h1>{user?.role === 'admin' ? 'My Admin' : 'Manage Course'}</h1>{dashboard && 'courses' in dashboard && Array.isArray(dashboard.courses) ? <div className="gc-dashboard-grid">{dashboard.courses.map((course: { id: number; title: string; students?: number; schedule_day?: string; schedule_time?: string }) => <article key={course.id}><h2>{course.title}</h2><p>{course.students ?? 0} student · {course.schedule_day ?? 'Jadwal belum diatur'} {course.schedule_time ?? ''}</p><button onClick={() => { const match = pageCourses.find((item) => item.id === course.id); if (match) { setSelected(match); nav('detail'); } }}>Kelola materi</button></article>)}</div> : dashboard && 'counts' in dashboard ? <div className="gc-admin-counts">{Object.entries(dashboard.counts as Record<string, number>).map(([label, count]) => <article key={label}><strong>{count}</strong><span>{label}</span></article>)}</div> : <p>{dashboard && 'error' in dashboard ? String(dashboard.error) : 'Memuat dashboard...'}</p>}</main>}
+
             <footer className="gc-footer"><span>GRAMCOURSE</span><span>Belajar skill digital dengan cara lebih mudah dan terstruktur.</span></footer>
+            {notice && <div className="gc-notice" role="status"><span>{notice}</span><button onClick={() => setNotice('')}>×</button></div>}
             <span className="gc-dev-note" aria-hidden="true">UI preview · Laravel Rust {laravelVersion}</span>
         </div>
-        {loginOpen && <div className="gc-overlay" onClick={() => setLoginOpen(false)}><section className="gc-auth" role="dialog" aria-modal="true" aria-label="Login" onClick={(event) => event.stopPropagation()}><button className="gc-close" onClick={() => setLoginOpen(false)}>×</button><h2>Login</h2><input placeholder="Username" /><input type="password" placeholder="Password" /><button className="gc-primary" onClick={() => setLoginOpen(false)}>Login</button><p>Belum punya akun? <button onClick={(event) => { event.currentTarget.textContent = 'Form pendaftaran segera tersedia'; }}>Sign up</button></p><small>UI preview. Belum terhubung ke backend.</small></section></div>}
+        {loginOpen && <div className="gc-overlay" onClick={() => setLoginOpen(false)}><section className="gc-auth" role="dialog" aria-modal="true" aria-label={authMode === 'login' ? 'Login' : 'Pendaftaran'} onClick={(event) => event.stopPropagation()}><button className="gc-close" onClick={() => setLoginOpen(false)}>×</button><h2>{authMode === 'login' ? 'Login' : 'Buat Akun'}</h2><form onSubmit={(event) => { event.preventDefault(); auth.clearErrors(); auth.post(authMode === 'login' ? '/login' : '/register', { onSuccess: async () => { setLoginOpen(false); const response = await fetch('/api/me'); const data = await response.json(); setUser(data.user ?? null); } }); }}><input value={auth.data.username} onChange={(event) => auth.setData('username', event.target.value)} placeholder="Username" autoComplete="username" required />{auth.errors.username && <small className="gc-auth-error">{auth.errors.username}</small>}<input value={auth.data.password} onChange={(event) => auth.setData('password', event.target.value)} type="password" placeholder="Password" autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} required />{auth.errors.password && <small className="gc-auth-error">{auth.errors.password}</small>}{authMode === 'register' && <select value={auth.data.role} onChange={(event) => auth.setData('role', event.target.value)}><option value="student">Student</option><option value="teacher">Teacher</option></select>}{auth.errors.role && <small className="gc-auth-error">{auth.errors.role}</small>}<button className="gc-primary" type="submit" disabled={auth.processing}>{auth.processing ? 'Memproses…' : authMode === 'login' ? 'Login' : 'Daftar'}</button></form><p>{authMode === 'login' ? 'Belum punya akun?' : 'Sudah punya akun?'} <button onClick={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); auth.clearErrors(); }}>{authMode === 'login' ? 'Sign up' : 'Login'}</button></p>{auth.errors.error && <small className="gc-auth-error">{auth.errors.error}</small>}</section></div>}
     </>;
 }
