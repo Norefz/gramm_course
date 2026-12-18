@@ -5,6 +5,8 @@ interface CourseRecord { id: number; title: string; description: string; thumbna
 interface Props { laravelVersion: string; courses?: CourseRecord[] }
 type Course = { id?: number; title: string; description: string; teacher: string; category: string; price: number; rating: string | number; image: string; tags: string[]; can_manage?: boolean };
 type Lesson = { id: number; title: string; description: string; material: string; video_url?: string | null };
+type TeacherCourseSummary = { id: number; title: string; students?: number; schedule_day?: string | null; schedule_time?: string | null };
+type TeacherStudent = { student: string; course: string; purchase_date: string };
 type UserSummary = { id: number; username: string; role: 'student' | 'teacher' | 'admin'; photo?: string | null };
 
 const courseTags = ['html', 'css', 'js', 'php', 'react', 'vue', 'design', 'sql', 'data', 'figma'];
@@ -17,6 +19,10 @@ const parseTags = (value: string | null | undefined): string[] => {
     }
 };
 const money = (price: number) => `Rp ${new Intl.NumberFormat('id-ID').format(price)}`;
+const formatDate = (value: string) => {
+    const date = new Date(value.includes('T') ? value : value.replace(' ', 'T'));
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+};
 const imageUrl = (image: string, width = 700) => image.startsWith('http') ? image : `https://images.unsplash.com/${image}?auto=format&fit=crop&w=${width}&q=85`;
 
 function TechIcon({ name }: { name: string }) {
@@ -54,6 +60,8 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     const [managerSchedule, setManagerSchedule] = useState<{ day?: string; time?: string; description?: string; what_you_learn?: string } | null>(null);
     const [schedule, setSchedule] = useState<{ day?: string; time?: string; description?: string; what_you_learn?: string } | null>(null);
     const [dashboard, setDashboard] = useState<Record<string, unknown> | null>(null);
+    const [teacherStudents, setTeacherStudents] = useState<TeacherStudent[]>([]);
+    const [teacherStudentsState, setTeacherStudentsState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
     const [notice, setNotice] = useState('');
     const [editingCourseId, setEditingCourseId] = useState<number | null>(null);
     const [editingLessonId, setEditingLessonId] = useState<number | null>(null);
@@ -72,6 +80,9 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     }, [courseRecords]);
     const categories = useMemo(() => [...new Set(pageCourses.flatMap((course) => course.tags))].sort(), [pageCourses]);
     const filtered = useMemo(() => pageCourses.filter((course) => (tag === 'all' || course.tags.includes(tag)) && `${course.title} ${course.description} ${course.tags.join(' ')}`.toLowerCase().includes(search.toLowerCase())), [tag, search, pageCourses]);
+    const teacherCourses = user?.role === 'teacher' && dashboard && Array.isArray(dashboard.courses) ? dashboard.courses as TeacherCourseSummary[] : [];
+    const teacherStudentCount = teacherCourses.reduce((total, course) => total + (course.students ?? 0), 0);
+    const teacherScheduledCount = teacherCourses.filter((course) => course.schedule_day && course.schedule_time).length;
 
     const nav = (target: string) => { setPage(target); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     const reloadDashboard = () => {
@@ -146,6 +157,22 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     }, [page, user]);
 
     useEffect(() => {
+        if (page !== 'dashboard' || user?.role !== 'teacher') {
+            setTeacherStudents([]);
+            setTeacherStudentsState('idle');
+            return;
+        }
+        setTeacherStudentsState('loading');
+        fetch('/api/dashboard/teacher/students')
+            .then((response) => {
+                if (!response.ok) throw new Error('Student tidak dapat dimuat.');
+                return response.json();
+            })
+            .then((data) => { setTeacherStudents(data.students ?? []); setTeacherStudentsState('ready'); })
+            .catch(() => setTeacherStudentsState('error'));
+    }, [page, user]);
+
+    useEffect(() => {
         if (page !== 'detail' || !selected?.id) return;
         fetch(`/api/courses/${selected.id}`).then((response) => response.json()).then((data) => {
             setSelected((current) => current ? { ...current, ...data, image: data.thumbnail ?? current.image, teacher: data.teacher ?? current.teacher } : current);
@@ -180,7 +207,28 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
 
             {page === 'mycourse' && user?.role === 'student' && <main className="gc-dashboard"><h1>My Course</h1>{dashboard && Array.isArray(dashboard.data) ? dashboard.data.length ? dashboard.data.map((course: { id: number; title: string; thumbnail: string; schedule_day?: string; schedule_time?: string }) => <button className="gc-dashboard-row" key={course.id} onClick={() => { const match = pageCourses.find((item) => item.id === course.id); if (match) { setSelected(match); nav('detail'); } }}><img src={imageUrl(course.thumbnail)} alt="" /><span><strong>{course.title}</strong><small>{course.schedule_day ?? 'Jadwal belum diatur'} {course.schedule_time ?? ''}</small></span></button>) : <p>Kamu belum terdaftar di kursus apa pun.</p> : dashboard && 'error' in dashboard ? <p>{String(dashboard.error)}</p> : <p>Memuat kursus...</p>}</main>}
 
-            {page === 'dashboard' && user && (user.role === 'teacher' || user.role === 'admin') && <main className="gc-dashboard"><h1>{user.role === 'admin' ? 'My Admin' : 'Manage Course'}</h1>{dashboard && 'counts' in dashboard && <div className="gc-admin-counts">{Object.entries(dashboard.counts as Record<string, number>).map(([label, count]) => <article key={label}><strong>{count}</strong><span>{label}</span></article>)}</div>}{dashboard && 'courses' in dashboard && Array.isArray(dashboard.courses) ? <><CourseEditor role={user.role} courses={dashboard.courses as CourseRecord[]} onDone={() => { reloadDashboard(); setNotice('Perubahan course tersimpan.'); }} /><section className="gc-teacher-lessons"><header><div><span className="gc-detail-kicker">AREA PENGAJAR</span><h2>Materi Belajar</h2><p>Pilih kursus untuk menambah, mengedit, atau menghapus materi dan jadwal.</p></div></header><div className="gc-dashboard-grid">{dashboard.courses.length ? dashboard.courses.map((course: { id: number; title: string; students?: number; schedule_day?: string; schedule_time?: string }) => <article key={course.id}><span className="gc-detail-kicker">KURSUS</span><h3>{course.title}</h3><p>{course.students ?? 0} student · {course.schedule_day ?? 'Jadwal belum diatur'} {course.schedule_time ?? ''}</p><button className="gc-primary" onClick={() => openLessonManager(course.id)}>Kelola materi</button></article>) : <p>Belum ada kursus. Buat kursus terlebih dahulu untuk menambahkan materi.</p>}</div></section></> : dashboard && !('counts' in dashboard) ? <p>{'error' in dashboard ? String(dashboard.error) : 'Belum ada course.'}</p> : !dashboard && <p>Memuat dashboard...</p>}</main>}
+            {page === 'dashboard' && user && (user.role === 'teacher' || user.role === 'admin') && <main className="gc-dashboard">
+                <h1>{user.role === 'admin' ? 'My Admin' : 'Manage Course'}</h1>
+                {user.role === 'teacher' && dashboard && <>
+                    <section className="gc-teacher-summary" aria-label="Ringkasan pengajar">
+                        <article><span>Kursus yang dikelola</span><strong>{teacherCourses.length}</strong></article>
+                        <article><span>Pendaftaran student</span><strong>{teacherStudentCount}</strong></article>
+                        <article><span>Kursus dengan jadwal</span><strong>{teacherScheduledCount}</strong></article>
+                    </section>
+                    <section className="gc-teacher-schedule">
+                        <header><div><span className="gc-detail-kicker">JADWAL MENGAJAR</span><h2>Jadwal Kursus</h2></div></header>
+                        {teacherCourses.some((course) => course.schedule_day && course.schedule_time) ? <div className="gc-schedule-list">{teacherCourses.filter((course) => course.schedule_day && course.schedule_time).map((course) => <article key={course.id}><span>{course.schedule_day}</span><strong>{course.title}</strong><time>{course.schedule_time}</time></article>)}</div> : <p className="gc-muted">Belum ada jadwal. Atur jadwal dari tombol kelola materi pada kursus.</p>}
+                    </section>
+                    <section className="gc-teacher-roster">
+                        <header><div><span className="gc-detail-kicker">PESERTA KURSUS</span><h2>Student Terdaftar</h2></div><span className="gc-roster-count">{teacherStudents.length} pendaftaran</span></header>
+                        {teacherStudentsState === 'loading' && <p className="gc-muted">Memuat daftar student…</p>}
+                        {teacherStudentsState === 'error' && <div className="gc-inline-error"><p>Daftar student gagal dimuat.</p><button onClick={() => { setTeacherStudentsState('loading'); fetch('/api/dashboard/teacher/students').then((response) => { if (!response.ok) throw new Error(); return response.json(); }).then((data) => { setTeacherStudents(data.students ?? []); setTeacherStudentsState('ready'); }).catch(() => setTeacherStudentsState('error')); }}>Coba lagi</button></div>}
+                        {teacherStudentsState === 'ready' && (teacherStudents.length ? <div className="gc-roster-table-wrap"><table className="gc-roster-table"><thead><tr><th>Student</th><th>Kursus</th><th>Tanggal daftar</th></tr></thead><tbody>{teacherStudents.map((item, index) => <tr key={`${item.student}-${item.course}-${item.purchase_date}-${index}`}><td>{item.student}</td><td>{item.course}</td><td>{formatDate(item.purchase_date)}</td></tr>)}</tbody></table></div> : <p className="gc-muted">Belum ada student yang mendaftar di kursusmu.</p>)}
+                    </section>
+                </>}
+                {dashboard && 'counts' in dashboard && <div className="gc-admin-counts">{Object.entries(dashboard.counts as Record<string, number>).map(([label, count]) => <article key={label}><strong>{count}</strong><span>{label}</span></article>)}</div>}
+                {dashboard && 'courses' in dashboard && Array.isArray(dashboard.courses) ? <><CourseEditor role={user.role} courses={dashboard.courses as CourseRecord[]} onDone={() => { reloadDashboard(); setNotice('Perubahan course tersimpan.'); }} /><section className="gc-teacher-lessons"><header><div><span className="gc-detail-kicker">AREA PENGAJAR</span><h2>Materi Belajar</h2><p>Pilih kursus untuk menambah, mengedit, atau menghapus materi dan jadwal.</p></div></header><div className="gc-dashboard-grid">{dashboard.courses.length ? dashboard.courses.map((course: TeacherCourseSummary) => <article key={course.id}><span className="gc-detail-kicker">KURSUS</span><h3>{course.title}</h3><p>{course.students ?? 0} student · {course.schedule_day ?? 'Jadwal belum diatur'} {course.schedule_time ?? ''}</p><button className="gc-primary" onClick={() => openLessonManager(course.id)}>Kelola materi</button></article>) : <p>Belum ada kursus. Buat kursus terlebih dahulu untuk menambahkan materi.</p>}</div></section></> : dashboard && !('counts' in dashboard) ? <p>{'error' in dashboard ? String(dashboard.error) : 'Belum ada course.'}</p> : !dashboard && <p>Memuat dashboard...</p>}
+            </main>}
 
             {managingCourseId !== null && user && (user.role === 'teacher' || user.role === 'admin') && <div className="gc-form-overlay gc-lesson-manager-overlay" onClick={() => setManagingCourseId(null)}><section className="gc-course-dialog gc-lesson-manager-dialog" role="dialog" aria-modal="true" aria-label="Kelola materi kursus" onClick={(event) => event.stopPropagation()}><header><h2>Kelola Materi Kursus</h2><button type="button" aria-label="Tutup pengelolaan materi" onClick={() => setManagingCourseId(null)}>×</button></header>{managerLoading ? <p className="gc-muted">Memuat daftar materi…</p> : managerError ? <div className="gc-reader-empty"><p>{managerError}</p><button className="gc-primary" onClick={() => void loadManagerCourse(managingCourseId)}>Coba lagi</button></div> : <LessonManager key={managingCourseId} courseId={managingCourseId} lessons={managerLessons} schedule={managerSchedule} onDone={() => { void loadManagerCourse(managingCourseId); reloadDashboard(); setNotice('Materi dan jadwal tersimpan.'); }} />}</section></div>}
 
