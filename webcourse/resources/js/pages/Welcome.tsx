@@ -20,11 +20,14 @@ const money = (price: number) => `Rp ${new Intl.NumberFormat('id-ID').format(pri
 function TechIcon({ name }: { name: string }) {
     const common = { width: 19, height: 19, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const };
     if (name === 'html' || name === 'css') return <svg {...common}><path d="m5 3 1.3 16L12 21l5.7-2L19 3H5Z" /><path d="M8 7h8l-.4 3H9l.3 3h6l-.4 3-2.9 1-2.8-1-.2-1.5" /></svg>;
-    if (name === 'js') return <svg {...common} fill="currentColor" stroke="none"><rect x="3" y="3" width="18" height="18" rx="2" /><text x="6" y="17" fill="#1e293b" stroke="none" fontSize="9" fontWeight="800">JS</text></svg>;
-    if (name === 'php') return <svg {...common}><ellipse cx="12" cy="12" rx="10" ry="6" /><text x="5" y="14" fill="currentColor" stroke="none" fontSize="6" fontWeight="800">PHP</text></svg>;
+    if (name === 'js') return <svg {...common} stroke="none"><rect x="3" y="3" width="18" height="18" rx="2" fill="#1e293b" /><text x="5" y="16.5" fill="#f7df1e" fontSize="9" fontWeight="900">JS</text></svg>;
+    if (name === 'php') return <svg {...common}><ellipse cx="12" cy="12" rx="10" ry="6" /><text x="4.5" y="14" fill="currentColor" stroke="none" fontSize="6.5" fontWeight="900">PHP</text></svg>;
     if (name === 'react') return <svg {...common}><ellipse cx="12" cy="12" rx="10" ry="4" /><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)" /><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)" /><circle cx="12" cy="12" r="1.5" fill="currentColor" /></svg>;
     if (name === 'vue') return <svg {...common}><path d="m3 5 9 15 9-15h-5l-4 7-4-7H3Z" /><path d="m8 5 4 7 4-7" /></svg>;
-    if (name === 'sql' || name === 'data') return <svg {...common}><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7" /></svg>;
+    if (name === 'sql') return <svg {...common}><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7" /></svg>;
+    if (name === 'data') return <svg {...common}><path d="M4 20h16" /><rect x="5" y="11" width="3" height="7" rx=".5" fill="currentColor" stroke="none" /><rect x="10.5" y="7" width="3" height="11" rx=".5" fill="currentColor" stroke="none" /><rect x="16" y="4" width="3" height="14" rx=".5" fill="currentColor" stroke="none" /></svg>;
+    if (name === 'figma') return <svg {...common} fill="currentColor" stroke="none"><path d="M8 2h4v6H8a3 3 0 1 1 0-6Zm4 0h4a3 3 0 1 1 0 6h-4V2Zm-4 6h4v6H8a3 3 0 1 1 0-6Zm4 0h4a3 3 0 1 1 0 6h-4V8Zm-4 6h4v4a3 3 0 1 1-4-2.83V14Z" /></svg>;
+    if (name === 'design') return <svg {...common}><path d="m14 4 6 6-9.5 9.5L4 21l1.5-6.5L14 4Z" /><path d="m12 6 6 6M5.5 14.5l4 4" /></svg>;
     return <svg {...common}><path d="m12 3 2.6 5.4L20 11l-5.4 2.6L12 19l-2.6-5.4L4 11l5.4-2.6L12 3Z" /><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" /></svg>;
 }
 
