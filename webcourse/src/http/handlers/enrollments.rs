@@ -50,7 +50,11 @@ pub async fn store(Authenticated(user): Authenticated<User>, Valid(form): Valid<
         .select_one()
         .await?;
     if already.is_none() {
-        db::query!("INSERT INTO enrolled_courses (user_id, course_id, purchase_date) VALUES ({user.id}, {course_id}, NOW())").insert().await?;
+        db::query!(
+            "INSERT INTO enrolled_courses (user_id, course_id, purchase_date) VALUES ({user.id}, {course_id}, NOW())"
+        )
+        .insert()
+        .await?;
     }
     Ok(Redirect::to("/"))
 }

@@ -49,8 +49,8 @@ Yang perlu dibuat agar alurnya menyamai simulasi PHP:
 ## Fitur lain untuk pemerataan berikutnya
 
 - [x] **Dashboard student:** ringkasan kursus diikuti dan jadwal mingguan sudah ditampilkan dari data enrollment. Progress/completed di PHP masih bernilai statis `0`, bukan progress belajar yang tersimpan.
-- [x] **Dashboard teacher:** ringkasan jumlah kursus dan pendaftaran student, jadwal mengajar, dan daftar student per kursus sudah tampil. Nilai pendapatan belum ditampilkan karena checkout masih simulasi dan tidak menyimpan pembayaran.
-- [x] **Dashboard admin:** jumlah student terpisah, jadwal kursus semua teacher, dan tabel enrollment terbaru sudah tersedia. Tabel aktivitas mengikuti batas 10 enrollment terbaru pada API.
+- [x] **Dashboard teacher:** ringkasan jumlah kursus, pendaftaran student, jadwal mengajar, daftar student per kursus, dan estimasi pendapatan (harga kursus × enrollment) sudah tampil. Nilai ini hanya estimasi karena checkout masih simulasi.
+- [x] **Dashboard admin:** jumlah student terpisah, jadwal semua teacher, tabel semua enrollment beserta teacher, dan lima aktivitas terbaru gabungan enrollment/kursus baru sudah tersedia.
 - [x] **Filter katalog:** pencarian menggunakan parameter `search`, pilihan kategori jamak menggunakan `tags`, dan keduanya dipulihkan dari URL serta sinkron dengan Back/Forward browser.
 
 ## Di luar cakupan aktif
