@@ -39,6 +39,8 @@
     .gc-section-title { @apply mb-5 mt-10 text-center font-display text-[32px] font-bold; }
     .gc-benefits { @apply flex flex-wrap justify-center gap-6 px-6 py-5 md:px-20; }
     .gc-benefits article { @apply w-full max-w-[260px] rounded-[14px] bg-gray-900 p-[22px] text-center transition hover:-translate-y-1.5 hover:bg-[#243453]; }
+    .gc-benefit-icon { @apply mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600/20 text-blue-300; }
+    .gc-benefit-icon svg { @apply h-6 w-6; }
     .gc-benefits h3 { @apply m-0 font-display text-lg font-bold; }
     .gc-benefits p { @apply mb-0 mt-2 font-sans text-sm leading-6 text-white/80; }
     .gc-testimonials { @apply mt-16 px-6 py-5; }
@@ -60,7 +62,10 @@
     .gc-category-heading h2, .gc-course-heading { @apply m-0 font-display text-3xl font-bold; }
     .gc-category-heading button { @apply mr-0 rounded-lg border-0 bg-sky-500 px-5 py-3 text-sm font-semibold text-white hover:bg-sky-600 md:mr-24; }
     .gc-tags { @apply mb-12 flex min-h-[50px] flex-wrap gap-3; }
-    .gc-tag { @apply rounded-[10px] border-0 px-3 py-1 text-[10px] font-bold text-white; }
+    .gc-tag { @apply inline-flex items-center gap-2 rounded-[10px] border-0 px-3 py-1 text-[10px] font-bold text-white; }
+    .gc-tags > .gc-tag { @apply gap-2 rounded-[15px] px-4 py-2 text-sm md:px-5 md:text-base; }
+    .gc-tags > .gc-tag svg { @apply h-6 w-6 md:h-[27px] md:w-[27px]; }
+    .gc-card-tags .gc-tag svg { @apply h-4 w-4; }
     .gc-tag.html { @apply bg-[#e44d26]; }.gc-tag.css { @apply bg-[#1572b6]; }.gc-tag.php { @apply bg-[#777bb4]; }.gc-tag.git { @apply bg-[#f1502f]; }.gc-tag.react { @apply bg-[#61dafb] text-black; }.gc-tag.vue { @apply bg-[#41b883]; }.gc-tag.js { @apply bg-[#f7df1e] text-slate-900; }.gc-tag.design { @apply bg-violet-600; }.gc-tag.sql, .gc-tag.data { @apply bg-teal-600; }
     .gc-tag.selected { @apply scale-105 outline outline-2 outline-white; }
     .gc-course-heading { @apply mb-6; }
