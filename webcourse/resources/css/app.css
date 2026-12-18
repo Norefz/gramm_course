@@ -160,6 +160,14 @@
     .gc-dashboard-grid h2 { @apply mt-0 font-display; }
     .gc-dashboard-grid p { @apply text-white/70; }
     .gc-dashboard-grid button { @apply rounded-lg border-0 bg-blue-600 px-4 py-2 text-white hover:bg-blue-700; }
+    .gc-teacher-lessons { @apply mt-8 rounded-2xl border border-white/10 bg-[#172235] p-5 md:p-8; }
+    .gc-teacher-lessons > header { @apply mb-5; }
+    .gc-teacher-lessons h2 { @apply mb-1 mt-2 font-display text-2xl; }
+    .gc-teacher-lessons header p { @apply mt-1 text-sm text-white/60; }
+    .gc-teacher-lessons .gc-dashboard-grid h3 { @apply mt-2 font-display text-xl; }
+    .gc-lesson-manager-dialog { @apply max-w-[900px]; }
+    .gc-lesson-manager-dialog > .gc-crud-panel { @apply mt-0 bg-transparent p-0; }
+    .gc-lesson-manager-overlay { @apply items-start overflow-y-auto; }
     .gc-manage-wrap { @apply mx-auto max-w-[1200px] px-6 pb-12; }
     .gc-crud-panel { @apply mt-6 rounded-2xl bg-gray-900 p-5 md:p-8; }
     .gc-crud-panel > h2, .gc-crud-form h3 { @apply mt-0 font-display; }
