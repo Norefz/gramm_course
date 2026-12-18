@@ -1,50 +1,33 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# GramCourse — Laravel Rust
 
-## Akun Demo Lokal
+Ini adalah aplikasi hasil migrasi GramCourse ke Laravel for Rust, React, Inertia, Tailwind CSS 4, dan MySQL.
 
-Di lingkungan `APP_ENV=local`, jalankan `cargo run -- db:seed` untuk membuat akun berikut. Seeder tidak mengubah password akun yang sudah ada.
+Panduan instalasi, konfigurasi `db_course`, menjalankan server, akun demo, dan pembagian akses role ada di [README utama](../README.md).
 
-| Role | Username | Password |
-| --- | --- | --- |
-| Student | `demo_student` | `CourseDemo123!` |
-| Teacher | `demo_teacher` | `CourseDemo123!` |
-| Admin | `demo_admin` | `CourseDemo123!` |
+## Perintah pengembangan
 
-Admin demo hanya dibuat oleh seeder; pendaftaran publik tetap hanya menerima student dan teacher.
+```sh
+cargo run -- migrate
+cargo run -- db:seed
+npm install
+npm run dev
+```
 
-## About Laravel
+`npm run dev` menjalankan server backend, queue worker, dan Vite. Aplikasi tersedia di `http://localhost:8000`.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+## Perintah pemeriksaan
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+```sh
+cargo check
+npm run types:check
+npm run build
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Struktur aplikasi
 
-## Learning Laravel
-
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
-
-## Contributing
-
-We welcome bug reports and feature ideas as [issues](https://github.com/laravel/rust/issues). This repository doesn't accept pull requests from outside contributors. Instead, once the Laravel team approves an issue, an agent makes the change and opens the pull request. To learn what makes a good issue and what happens after you open one, check out the [contribution guide](CONTRIBUTING.md).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
-
-## License
-
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- `src/http/handlers/` — autentikasi, katalog, dashboard, enrollment, dan materi.
+- `src/routes/web.rs` — route web dan API.
+- `database/migrations/` — skema database MySQL.
+- `database/seeders/` — akun serta kursus demo lokal.
+- `resources/js/pages/Welcome.tsx` — halaman React/Inertia.
+- `resources/css/app.css` — Tailwind CSS dan style aplikasi.
