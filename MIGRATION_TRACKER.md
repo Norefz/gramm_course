@@ -46,7 +46,7 @@ Yang perlu dibuat agar alurnya menyamai simulasi PHP:
 
 ## Fitur lain untuk pemerataan berikutnya
 
-- [ ] **Dashboard student:** ringkasan jumlah course dan jadwal mingguan. Progress/completed di PHP masih bernilai statis `0`, bukan progress belajar yang tersimpan.
+- [x] **Dashboard student:** ringkasan kursus diikuti dan jadwal mingguan sudah ditampilkan dari data enrollment. Progress/completed di PHP masih bernilai statis `0`, bukan progress belajar yang tersimpan.
 - [x] **Dashboard teacher:** ringkasan jumlah kursus dan pendaftaran student, jadwal mengajar, dan daftar student per kursus sudah tampil. Nilai pendapatan belum ditampilkan karena checkout masih simulasi dan tidak menyimpan pembayaran.
 - [ ] **Dashboard admin:** tabel enrollment, jadwal mengajar semua teacher, jumlah student terpisah, dan aktivitas terkini. Sebagian data aktivitas sudah disediakan API, namun UI belum merendernya.
 - [ ] **Filter katalog:** PHP menyimpan filter tag di query URL; versi React saat ini memakai state lokal, jadi filter tidak bertahan saat URL dibagikan atau halaman dimuat ulang.

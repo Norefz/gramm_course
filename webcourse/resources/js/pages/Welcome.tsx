@@ -7,6 +7,7 @@ type Course = { id?: number; title: string; description: string; teacher: string
 type Lesson = { id: number; title: string; description: string; material: string; video_url?: string | null };
 type TeacherCourseSummary = { id: number; title: string; students?: number; schedule_day?: string | null; schedule_time?: string | null };
 type TeacherStudent = { student: string; course: string; purchase_date: string };
+type StudentCourseSummary = { id: number; title: string; thumbnail: string; schedule_day?: string | null; schedule_time?: string | null };
 type UserSummary = { id: number; username: string; role: 'student' | 'teacher' | 'admin'; photo?: string | null };
 
 const courseTags = ['html', 'css', 'js', 'php', 'react', 'vue', 'design', 'sql', 'data', 'figma'];
@@ -83,6 +84,9 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     const teacherCourses = user?.role === 'teacher' && dashboard && Array.isArray(dashboard.courses) ? dashboard.courses as TeacherCourseSummary[] : [];
     const teacherStudentCount = teacherCourses.reduce((total, course) => total + (course.students ?? 0), 0);
     const teacherScheduledCount = teacherCourses.filter((course) => course.schedule_day && course.schedule_time).length;
+    const studentCourses = user?.role === 'student' && dashboard && Array.isArray(dashboard.data) ? dashboard.data as StudentCourseSummary[] : [];
+    const weekdays = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+    const studentSchedule = studentCourses.filter((course) => course.schedule_day && course.schedule_time).sort((a, b) => weekdays.indexOf(a.schedule_day ?? '') - weekdays.indexOf(b.schedule_day ?? ''));
 
     const nav = (target: string) => { setPage(target); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     const reloadDashboard = () => {
@@ -205,7 +209,20 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
 
             {page === 'about' && <main className="gc-about"><section><h1>Tentang GramCourse</h1><p>Membantu kamu belajar skill digital dengan cara yang lebih mudah, modern, dan terstruktur.</p></section><article><h2>Visi Kami</h2><p>GramCourse hadir dengan misi untuk membuat belajar teknologi menjadi lebih accessible, terarah, dan menyenangkan. Kami percaya setiap orang bisa belajar skill digital, asalkan diberikan panduan yang tepat.</p></article><article><h2>Cerita Kami</h2><p>Berawal dari kesulitan banyak orang dalam menemukan course yang jelas, rapi, dan mudah dipahami, GramCourse dibuat untuk memberikan pengalaman belajar terbaik melalui materi terstruktur, contoh nyata, dan mentor profesional.</p></article><h2 className="gc-section-title">Tim Kami</h2><div className="gc-team">{[['Rizal', 'Founder & Lead Instructor', '12'], ['Sarah', 'UI/UX Mentor', '5'], ['Budi', 'Full-Stack Developer', '32']].map(([name, role, image]) => <article key={name}><img src={`https://i.pravatar.cc/150?img=${image}`} alt="" /><h3>{name}</h3><p>{role}</p></article>)}</div></main>}
 
-            {page === 'mycourse' && user?.role === 'student' && <main className="gc-dashboard"><h1>My Course</h1>{dashboard && Array.isArray(dashboard.data) ? dashboard.data.length ? dashboard.data.map((course: { id: number; title: string; thumbnail: string; schedule_day?: string; schedule_time?: string }) => <button className="gc-dashboard-row" key={course.id} onClick={() => { const match = pageCourses.find((item) => item.id === course.id); if (match) { setSelected(match); nav('detail'); } }}><img src={imageUrl(course.thumbnail)} alt="" /><span><strong>{course.title}</strong><small>{course.schedule_day ?? 'Jadwal belum diatur'} {course.schedule_time ?? ''}</small></span></button>) : <p>Kamu belum terdaftar di kursus apa pun.</p> : dashboard && 'error' in dashboard ? <p>{String(dashboard.error)}</p> : <p>Memuat kursus...</p>}</main>}
+            {page === 'mycourse' && user?.role === 'student' && <main className="gc-dashboard gc-student-dashboard">
+                <header className="gc-student-heading"><div><span className="gc-detail-kicker">RUANG BELAJAR</span><h1>My Course</h1><p>Kursus yang kamu ikuti dan waktu kelas yang sudah dijadwalkan.</p></div></header>
+                {dashboard && Array.isArray(dashboard.data) && <section className="gc-student-summary" aria-label="Ringkasan kursus student">
+                    <article><span>Kursus diikuti</span><strong>{studentCourses.length}</strong></article>
+                    <article><span>Jadwal tersedia</span><strong>{studentSchedule.length}</strong></article>
+                </section>}
+                {dashboard && Array.isArray(dashboard.data) && <section className="gc-student-schedule">
+                    <header><div><span className="gc-detail-kicker">JADWAL MINGGUAN</span><h2>Jadwal Belajar</h2></div></header>
+                    {studentSchedule.length ? <div className="gc-schedule-list">{studentSchedule.map((course) => <article key={course.id}><span>{course.schedule_day}</span><strong>{course.title}</strong><time>{course.schedule_time}</time></article>)}</div> : <p className="gc-muted">Belum ada jadwal kelas. Jadwal akan muncul setelah pengajar mengaturnya.</p>}
+                </section>}
+                <section className="gc-student-courses"><h2>Kursus Saya</h2>
+                    {dashboard && Array.isArray(dashboard.data) ? studentCourses.length ? studentCourses.map((course) => <button className="gc-dashboard-row" key={course.id} onClick={() => { const match = pageCourses.find((item) => item.id === course.id); if (match) { setSelected(match); nav('detail'); } }}><img src={imageUrl(course.thumbnail)} alt="" /><span><strong>{course.title}</strong><small>{course.schedule_day ? `${course.schedule_day} · ${course.schedule_time ?? 'Waktu belum diatur'}` : 'Jadwal belum diatur'}</small></span><b>Buka materi</b></button>) : <div className="gc-student-empty"><p>Kamu belum terdaftar di kursus apa pun.</p><button className="gc-primary" onClick={() => nav('course')}>Cari kursus</button></div> : dashboard && 'error' in dashboard ? <p className="gc-muted">{String(dashboard.error)}</p> : <p className="gc-muted">Memuat kursus…</p>}
+                </section>
+            </main>}
 
             {page === 'dashboard' && user && (user.role === 'teacher' || user.role === 'admin') && <main className="gc-dashboard">
                 <h1>{user.role === 'admin' ? 'My Admin' : 'Manage Course'}</h1>
