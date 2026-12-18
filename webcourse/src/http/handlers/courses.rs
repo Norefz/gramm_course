@@ -6,40 +6,53 @@ use serde_json::{Value, json};
 pub async fn index() -> laravel::Result<Page> {
     let rows = db::query!("SELECT c.id, c.title, c.description, c.thumbnail, CAST(c.rating AS DOUBLE) AS rating, CAST(c.price AS DOUBLE) AS price, c.tags, u.username AS teacher FROM courses c LEFT JOIN teachers t ON t.id = c.teacher_id LEFT JOIN users u ON u.id = t.user_id ORDER BY c.created_at DESC")
         .select().await?;
-    let courses = rows.into_iter().map(|row| json!({
-        "id": row.try_get::<i64>("id").unwrap_or_default(),
-        "title": row.try_get::<String>("title").unwrap_or_default(),
-        "description": row.try_get::<String>("description").unwrap_or_default(),
-        "thumbnail": row.try_get::<String>("thumbnail").unwrap_or_default(),
-        "rating": row.try_get::<f64>("rating").unwrap_or_default(),
-        "price": row.try_get::<f64>("price").unwrap_or_default(),
-        "tags": row.try_get::<Option<String>>("tags").unwrap_or_default(),
-        "teacher": row.try_get::<Option<String>>("teacher").unwrap_or_default(),
-    })).collect::<Vec<Value>>();
-    Ok(inertia::render("Welcome", props! { laravelVersion => laravel::VERSION, courses }))
+    let courses = rows
+        .into_iter()
+        .map(|row| {
+            json!({
+                "id": row.try_get::<i64>("id").unwrap_or_default(),
+                "title": row.try_get::<String>("title").unwrap_or_default(),
+                "description": row.try_get::<String>("description").unwrap_or_default(),
+                "thumbnail": row.try_get::<String>("thumbnail").unwrap_or_default(),
+                "rating": row.try_get::<f64>("rating").unwrap_or_default(),
+                "price": row.try_get::<f64>("price").unwrap_or_default(),
+                "tags": row.try_get::<Option<String>>("tags").unwrap_or_default(),
+                "teacher": row.try_get::<Option<String>>("teacher").unwrap_or_default(),
+            })
+        })
+        .collect::<Vec<Value>>();
+    Ok(inertia::render(
+        "Welcome",
+        props! { laravelVersion => laravel::VERSION, courses },
+    ))
 }
 
 pub async fn api_index() -> laravel::Result<Json<Value>> {
     let rows = db::query!("SELECT c.id, c.title, c.description, c.thumbnail, CAST(c.rating AS DOUBLE) AS rating, CAST(c.price AS DOUBLE) AS price, c.tags, u.username AS teacher FROM courses c LEFT JOIN teachers t ON t.id = c.teacher_id LEFT JOIN users u ON u.id = t.user_id ORDER BY c.created_at DESC")
         .select().await?;
-    let courses = rows.into_iter().map(|row| json!({
-        "id": row.try_get::<i64>("id").unwrap_or_default(),
-        "title": row.try_get::<String>("title").unwrap_or_default(),
-        "description": row.try_get::<String>("description").unwrap_or_default(),
-        "thumbnail": row.try_get::<String>("thumbnail").unwrap_or_default(),
-        "rating": row.try_get::<f64>("rating").unwrap_or_default(),
-        "price": row.try_get::<f64>("price").unwrap_or_default(),
-        "tags": row.try_get::<Option<String>>("tags").unwrap_or_default(),
-        "teacher": row.try_get::<Option<String>>("teacher").unwrap_or_default(),
-    })).collect::<Vec<Value>>();
+    let courses = rows
+        .into_iter()
+        .map(|row| {
+            json!({
+                "id": row.try_get::<i64>("id").unwrap_or_default(),
+                "title": row.try_get::<String>("title").unwrap_or_default(),
+                "description": row.try_get::<String>("description").unwrap_or_default(),
+                "thumbnail": row.try_get::<String>("thumbnail").unwrap_or_default(),
+                "rating": row.try_get::<f64>("rating").unwrap_or_default(),
+                "price": row.try_get::<f64>("price").unwrap_or_default(),
+                "tags": row.try_get::<Option<String>>("tags").unwrap_or_default(),
+                "teacher": row.try_get::<Option<String>>("teacher").unwrap_or_default(),
+            })
+        })
+        .collect::<Vec<Value>>();
     Ok(Json(json!({ "data": courses })))
 }
 
 pub async fn show(Params(id): Params<i64>) -> laravel::Result<Json<Value>> {
-    let row = db::query!("SELECT c.id, c.title, c.description, c.thumbnail, CAST(c.rating AS DOUBLE) AS rating, CAST(c.price AS DOUBLE) AS price, c.tags, u.username AS teacher, l.long_description, l.what_you_learn, l.schedule_day, l.schedule_time FROM courses c LEFT JOIN teachers t ON t.id = c.teacher_id LEFT JOIN users u ON u.id = t.user_id LEFT JOIN course_lessons l ON l.course_id = c.id WHERE c.id = {id}")
+    let row = db::query!("SELECT c.id, c.teacher_id, c.title, c.description, c.thumbnail, CAST(c.rating AS DOUBLE) AS rating, CAST(c.price AS DOUBLE) AS price, c.tags, u.username AS teacher, l.long_description, l.what_you_learn, l.schedule_day, l.schedule_time FROM courses c LEFT JOIN teachers t ON t.id = c.teacher_id LEFT JOIN users u ON u.id = t.user_id LEFT JOIN course_lessons l ON l.course_id = c.id WHERE c.id = {id}")
         .select_one().await?.or_abort(404)?;
     Ok(Json(json!({
-        "id": row.try_get::<i64>("id")?, "title": row.try_get::<String>("title")?,
+        "id": row.try_get::<i64>("id")?, "teacher_id": row.try_get::<Option<i64>>("teacher_id")?, "title": row.try_get::<String>("title")?,
         "description": row.try_get::<String>("description")?, "thumbnail": row.try_get::<String>("thumbnail")?,
         "rating": row.try_get::<f64>("rating")?, "price": row.try_get::<f64>("price")?,
         "tags": row.try_get::<Option<String>>("tags")?, "teacher": row.try_get::<Option<String>>("teacher")?,
@@ -49,47 +62,90 @@ pub async fn show(Params(id): Params<i64>) -> laravel::Result<Json<Value>> {
     })))
 }
 
+pub async fn teachers(Authenticated(user): Authenticated<crate::models::User>) -> laravel::Result<Json<Value>> {
+    if user.role != "admin" {
+        return Err(laravel::abort(403));
+    }
+    let rows =
+        db::query!("SELECT t.id, u.username FROM teachers t JOIN users u ON u.id = t.user_id ORDER BY u.username")
+            .select()
+            .await?;
+    let teachers = rows.into_iter().map(|row| json!({ "id": row.try_get::<i64>("id").unwrap_or_default(), "username": row.try_get::<String>("username").unwrap_or_default() })).collect::<Vec<Value>>();
+    Ok(Json(json!({ "data": teachers })))
+}
+
 #[laravel::input]
 #[validate(authenticated)]
 pub struct CourseInput {
-    #[validate(required, max_length(200))] title: String,
-    #[validate(required)] thumbnail: String,
-    #[validate(required)] description: String,
-    #[validate(required, min_value(0))] price: i64,
-    #[validate(required, min_value(1), max_value(5))] rating: f64,
+    #[validate(required, max_length(200))]
+    title: String,
+    #[validate(required)]
+    thumbnail: String,
+    #[validate(required)]
+    description: String,
+    #[validate(required, min_value(0))]
+    price: i64,
+    #[validate(required, min_value(1), max_value(5))]
+    rating: f64,
     tags: Option<String>,
     teacher_id: Option<i64>,
 }
 
-pub async fn store(Authenticated(user): Authenticated<crate::models::User>, Valid(form): Valid<CourseInput>) -> laravel::Result<Json<Value>> {
+pub async fn store(
+    Authenticated(user): Authenticated<crate::models::User>,
+    Valid(form): Valid<CourseInput>,
+) -> laravel::Result<Redirect> {
     let teacher_id = if user.role == "admin" {
         form.teacher_id
     } else if user.role == "teacher" {
-        Some(db::query!("SELECT id FROM teachers WHERE user_id = {user.id}").select_one().await?.or_abort(403)?.try_get::<i64>("id")?)
-    } else { return Err(laravel::abort(403)); };
+        Some(
+            db::query!("SELECT id FROM teachers WHERE user_id = {user.id}")
+                .select_one()
+                .await?
+                .or_abort(403)?
+                .try_get::<i64>("id")?,
+        )
+    } else {
+        return Err(laravel::abort(403));
+    };
     db::query!("INSERT INTO courses (teacher_id, title, thumbnail, description, price, rating, tags, created_at, updated_at) VALUES ({teacher_id}, {form.title}, {form.thumbnail}, {form.description}, {form.price}, {form.rating}, {form.tags}, NOW(), NOW())").insert().await?;
-    Ok(Json(json!({ "success": true })))
+    Ok(Redirect::to("/"))
 }
 
-pub async fn update(Authenticated(user): Authenticated<crate::models::User>, Params(id): Params<i64>, Valid(form): Valid<CourseInput>) -> laravel::Result<Json<Value>> {
-    if !can_manage(user.id, &user.role, id).await? { return Err(laravel::abort(403)); }
+pub async fn update(
+    Authenticated(user): Authenticated<crate::models::User>,
+    Params(id): Params<i64>,
+    Valid(form): Valid<CourseInput>,
+) -> laravel::Result<Redirect> {
+    if !can_manage(user.id, &user.role, id).await? {
+        return Err(laravel::abort(403));
+    }
     let teacher_id = if user.role == "admin" { form.teacher_id } else { None };
     if user.role == "admin" {
         db::query!("UPDATE courses SET teacher_id = {teacher_id}, title = {form.title}, thumbnail = {form.thumbnail}, description = {form.description}, price = {form.price}, rating = {form.rating}, tags = {form.tags}, updated_at = NOW() WHERE id = {id}").update().await?;
     } else {
         db::query!("UPDATE courses SET title = {form.title}, thumbnail = {form.thumbnail}, description = {form.description}, price = {form.price}, rating = {form.rating}, tags = {form.tags}, updated_at = NOW() WHERE id = {id}").update().await?;
     }
-    Ok(Json(json!({ "success": true })))
+    Ok(Redirect::to("/"))
 }
 
-pub async fn destroy(Authenticated(user): Authenticated<crate::models::User>, Params(id): Params<i64>) -> laravel::Result<Json<Value>> {
-    if !can_manage(user.id, &user.role, id).await? { return Err(laravel::abort(403)); }
+pub async fn destroy(
+    Authenticated(user): Authenticated<crate::models::User>,
+    Params(id): Params<i64>,
+) -> laravel::Result<Redirect> {
+    if !can_manage(user.id, &user.role, id).await? {
+        return Err(laravel::abort(403));
+    }
     db::query!("DELETE FROM courses WHERE id = {id}").delete().await?;
-    Ok(Json(json!({ "success": true })))
+    Ok(Redirect::to("/"))
 }
 
 async fn can_manage(user_id: u64, role: &str, course_id: i64) -> laravel::Result<bool> {
-    if role == "admin" { return Ok(true); }
-    if role != "teacher" { return Ok(false); }
+    if role == "admin" {
+        return Ok(true);
+    }
+    if role != "teacher" {
+        return Ok(false);
+    }
     Ok(db::query!("SELECT c.id FROM courses c JOIN teachers t ON t.id = c.teacher_id WHERE t.user_id = {user_id} AND c.id = {course_id}").select_one().await?.is_some())
 }

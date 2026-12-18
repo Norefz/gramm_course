@@ -10,6 +10,7 @@ pub fn routes(route: &mut Router) {
     route.get("/api/me", auth::current_user);
     route.get("/api/courses", courses::api_index);
     route.get("/api/courses/{id}", courses::show);
+    route.get("/api/teachers", courses::teachers);
     route.post("/api/courses", courses::store);
     route.put("/api/courses/{id}", courses::update);
     route.delete("/api/courses/{id}", courses::destroy);

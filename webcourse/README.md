@@ -1,5 +1,17 @@
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
+## Akun Demo Lokal
+
+Di lingkungan `APP_ENV=local`, jalankan `cargo run -- db:seed` untuk membuat akun berikut. Seeder tidak mengubah password akun yang sudah ada.
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Student | `demo_student` | `CourseDemo123!` |
+| Teacher | `demo_teacher` | `CourseDemo123!` |
+| Admin | `demo_admin` | `CourseDemo123!` |
+
+Admin demo hanya dibuat oleh seeder; pendaftaran publik tetap hanya menerima student dan teacher.
+
 ## About Laravel
 
 Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:

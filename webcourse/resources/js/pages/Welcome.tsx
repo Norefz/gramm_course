@@ -1,7 +1,7 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 
-interface CourseRecord { id: number; title: string; description: string; thumbnail: string; rating: number; price: number; tags: string | null; teacher: string | null }
+interface CourseRecord { id: number; title: string; description: string; thumbnail: string; rating: number; price: number; tags: string | null; teacher: string | null; teacher_id?: number | null }
 interface Props { laravelVersion: string; courses?: CourseRecord[] }
 type Course = { id?: number; title: string; description: string; teacher: string; category: string; price: number; rating: string | number; image: string; tags: string[] };
 type UserSummary = { id: number; username: string; role: 'student' | 'teacher' | 'admin'; photo?: string | null };
@@ -32,12 +32,17 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     const [selected, setSelected] = useState<Course | null>(null);
     const [user, setUser] = useState<UserSummary | null>(null);
     const [detailLessons, setDetailLessons] = useState<Array<{ id: number; title: string; description: string; material: string; video_url?: string | null }>>([]);
-    const [schedule, setSchedule] = useState<{ day?: string; time?: string; description?: string } | null>(null);
+    const [schedule, setSchedule] = useState<{ day?: string; time?: string; description?: string; what_you_learn?: string } | null>(null);
     const [dashboard, setDashboard] = useState<Record<string, unknown> | null>(null);
     const [notice, setNotice] = useState('');
+    const [editingCourseId, setEditingCourseId] = useState<number | null>(null);
+    const [editingLessonId, setEditingLessonId] = useState<number | null>(null);
     const [loginOpen, setLoginOpen] = useState(false);
     const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
     const auth = useForm({ username: '', password: '', role: 'student' });
+    const courseForm = useForm({ title: '', thumbnail: '', description: '', price: 0, rating: 5, tags: '', teacher_id: null as number | null });
+    const lessonForm = useForm({ course_id: 0, title: '', description: '', material: '', video_url: '', order: 1 });
+    const scheduleForm = useForm({ course_id: 0, day: 'Senin', time: '', description: '', what_you_learn: '' });
     const pageCourses = useMemo(() => {
         if (!courseRecords.length) return courses;
         return courseRecords.map((record) => {
@@ -49,6 +54,20 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     const filtered = useMemo(() => pageCourses.filter((course) => (tag === 'all' || course.tags.includes(tag)) && `${course.title} ${course.description} ${course.tags.join(' ')}`.toLowerCase().includes(search.toLowerCase())), [tag, search, pageCourses]);
 
     const nav = (target: string) => { setPage(target); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    const reloadDashboard = () => {
+        if (!user) return;
+        const path = user.role === 'student' ? '/api/dashboard/student' : user.role === 'teacher' ? '/api/dashboard/teacher' : '/api/dashboard/admin';
+        fetch(path).then((response) => response.json()).then(setDashboard).catch(() => setDashboard({ error: 'Dashboard gagal dimuat.' }));
+    };
+    const reloadLessons = () => {
+        if (!selected?.id) return;
+        fetch(`/api/courses/${selected.id}/lessons`).then((response) => response.json()).then((data) => setDetailLessons(data.data ?? [])).catch(() => setDetailLessons([]));
+        fetch(`/api/courses/${selected.id}/schedule`).then((response) => response.json()).then((data) => {
+            const value = data.data ?? null;
+            setSchedule(value);
+            if (value) scheduleForm.setData({ course_id: selected.id!, day: value.day ?? 'Senin', time: value.time ?? '', description: value.description ?? '', what_you_learn: value.what_you_learn ?? '' });
+        }).catch(() => setSchedule(null));
+    };
 
     useEffect(() => {
         fetch('/api/me').then((response) => response.json()).then((data) => setUser(data.user ?? null)).catch(() => setUser(null));
@@ -69,8 +88,9 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
         fetch(`/api/courses/${selected.id}`).then((response) => response.json()).then((data) => {
             setSelected((current) => current ? { ...current, ...data, image: data.thumbnail ?? current.image, teacher: data.teacher ?? current.teacher } : current);
         }).catch(() => setNotice('Detail kursus gagal dimuat.'));
-        fetch(`/api/courses/${selected.id}/lessons`).then((response) => response.json()).then((data) => setDetailLessons(data.data ?? [])).catch(() => setDetailLessons([]));
-        fetch(`/api/courses/${selected.id}/schedule`).then((response) => response.json()).then((data) => setSchedule(data.data ?? null)).catch(() => setSchedule(null));
+        lessonForm.setData('course_id', selected.id);
+        scheduleForm.setData('course_id', selected.id);
+        reloadLessons();
     }, [page, selected?.id]);
 
     return <>
@@ -96,12 +116,52 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
 
             {page === 'mycourse' && <main className="gc-dashboard"><h1>My Course</h1>{dashboard && 'courses' in dashboard && Array.isArray(dashboard.courses) ? dashboard.courses.map((course: { id: number; title: string; thumbnail: string; schedule_day?: string; schedule_time?: string }) => <button className="gc-dashboard-row" key={course.id} onClick={() => { const match = pageCourses.find((item) => item.id === course.id); if (match) { setSelected(match); nav('detail'); } }}><img src={course.thumbnail} alt="" /><span><strong>{course.title}</strong><small>{course.schedule_day ?? 'Jadwal belum diatur'} {course.schedule_time ?? ''}</small></span></button>) : <p>{dashboard && 'error' in dashboard ? String(dashboard.error) : 'Memuat kursus...'}</p>}</main>}
 
-            {page === 'dashboard' && <main className="gc-dashboard"><h1>{user?.role === 'admin' ? 'My Admin' : 'Manage Course'}</h1>{dashboard && 'courses' in dashboard && Array.isArray(dashboard.courses) ? <div className="gc-dashboard-grid">{dashboard.courses.map((course: { id: number; title: string; students?: number; schedule_day?: string; schedule_time?: string }) => <article key={course.id}><h2>{course.title}</h2><p>{course.students ?? 0} student · {course.schedule_day ?? 'Jadwal belum diatur'} {course.schedule_time ?? ''}</p><button onClick={() => { const match = pageCourses.find((item) => item.id === course.id); if (match) { setSelected(match); nav('detail'); } }}>Kelola materi</button></article>)}</div> : dashboard && 'counts' in dashboard ? <div className="gc-admin-counts">{Object.entries(dashboard.counts as Record<string, number>).map(([label, count]) => <article key={label}><strong>{count}</strong><span>{label}</span></article>)}</div> : <p>{dashboard && 'error' in dashboard ? String(dashboard.error) : 'Memuat dashboard...'}</p>}</main>}
+            {page === 'dashboard' && <main className="gc-dashboard"><h1>{user?.role === 'admin' ? 'My Admin' : 'Manage Course'}</h1>{dashboard && 'counts' in dashboard && <div className="gc-admin-counts">{Object.entries(dashboard.counts as Record<string, number>).map(([label, count]) => <article key={label}><strong>{count}</strong><span>{label}</span></article>)}</div>}{dashboard && 'courses' in dashboard && Array.isArray(dashboard.courses) ? <><CourseEditor role={user?.role ?? 'student'} courses={dashboard.courses as CourseRecord[]} onDone={() => { reloadDashboard(); setNotice('Perubahan course tersimpan.'); }} /><div className="gc-dashboard-grid">{dashboard.courses.map((course: { id: number; title: string; students?: number; schedule_day?: string; schedule_time?: string }) => <article key={course.id}><h2>{course.title}</h2><p>{course.students ?? 0} student · {course.schedule_day ?? 'Jadwal belum diatur'} {course.schedule_time ?? ''}</p><button onClick={() => { const match = pageCourses.find((item) => item.id === course.id); if (match) { setSelected(match); nav('detail'); } }}>Kelola materi</button></article>)}</div></> : dashboard && !('counts' in dashboard) ? <p>{'error' in dashboard ? String(dashboard.error) : 'Belum ada course.'}</p> : !dashboard && <p>Memuat dashboard...</p>}</main>}
+
+            {page === 'detail' && selected?.id && user && (user.role === 'admin' || user.role === 'teacher') && <main className="gc-manage-wrap"><LessonManager courseId={selected.id} lessons={detailLessons} schedule={schedule} onDone={() => { reloadLessons(); setNotice('Materi dan jadwal tersimpan.'); }} /></main>}
 
             <footer className="gc-footer"><span>GRAMCOURSE</span><span>Belajar skill digital dengan cara lebih mudah dan terstruktur.</span></footer>
             {notice && <div className="gc-notice" role="status"><span>{notice}</span><button onClick={() => setNotice('')}>×</button></div>}
             <span className="gc-dev-note" aria-hidden="true">UI preview · Laravel Rust {laravelVersion}</span>
         </div>
-        {loginOpen && <div className="gc-overlay" onClick={() => setLoginOpen(false)}><section className="gc-auth" role="dialog" aria-modal="true" aria-label={authMode === 'login' ? 'Login' : 'Pendaftaran'} onClick={(event) => event.stopPropagation()}><button className="gc-close" onClick={() => setLoginOpen(false)}>×</button><h2>{authMode === 'login' ? 'Login' : 'Buat Akun'}</h2><form onSubmit={(event) => { event.preventDefault(); auth.clearErrors(); auth.post(authMode === 'login' ? '/login' : '/register', { onSuccess: async () => { setLoginOpen(false); const response = await fetch('/api/me'); const data = await response.json(); setUser(data.user ?? null); } }); }}><input value={auth.data.username} onChange={(event) => auth.setData('username', event.target.value)} placeholder="Username" autoComplete="username" required />{auth.errors.username && <small className="gc-auth-error">{auth.errors.username}</small>}<input value={auth.data.password} onChange={(event) => auth.setData('password', event.target.value)} type="password" placeholder="Password" autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} required />{auth.errors.password && <small className="gc-auth-error">{auth.errors.password}</small>}{authMode === 'register' && <select value={auth.data.role} onChange={(event) => auth.setData('role', event.target.value)}><option value="student">Student</option><option value="teacher">Teacher</option></select>}{auth.errors.role && <small className="gc-auth-error">{auth.errors.role}</small>}<button className="gc-primary" type="submit" disabled={auth.processing}>{auth.processing ? 'Memproses…' : authMode === 'login' ? 'Login' : 'Daftar'}</button></form><p>{authMode === 'login' ? 'Belum punya akun?' : 'Sudah punya akun?'} <button onClick={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); auth.clearErrors(); }}>{authMode === 'login' ? 'Sign up' : 'Login'}</button></p>{auth.errors.error && <small className="gc-auth-error">{auth.errors.error}</small>}</section></div>}
+        {loginOpen && <div className="gc-overlay" onClick={() => setLoginOpen(false)}><section className="gc-auth" role="dialog" aria-modal="true" aria-label={authMode === 'login' ? 'Login' : 'Pendaftaran'} onClick={(event) => event.stopPropagation()}><button className="gc-close" onClick={() => setLoginOpen(false)}>×</button><h2>{authMode === 'login' ? 'Login' : 'Buat Akun'}</h2><form onSubmit={(event) => { event.preventDefault(); auth.clearErrors(); auth.post(authMode === 'login' ? '/login' : '/register', { onSuccess: async () => { setLoginOpen(false); const response = await fetch('/api/me'); const data = await response.json(); setUser(data.user ?? null); }, onError: (errors) => setNotice(Object.values(errors).join(' ')) }); }}><input value={auth.data.username} onChange={(event) => auth.setData('username', event.target.value)} placeholder="Username" autoComplete="username" required />{auth.errors.username && <small className="gc-auth-error">{auth.errors.username}</small>}<input value={auth.data.password} onChange={(event) => auth.setData('password', event.target.value)} type="password" placeholder="Password" autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} required />{auth.errors.password && <small className="gc-auth-error">{auth.errors.password}</small>}{authMode === 'register' && <select value={auth.data.role} onChange={(event) => auth.setData('role', event.target.value)}><option value="student">Student</option><option value="teacher">Teacher</option></select>}{auth.errors.role && <small className="gc-auth-error">{auth.errors.role}</small>}<button className="gc-primary" type="submit" disabled={auth.processing}>{auth.processing ? 'Memproses…' : authMode === 'login' ? 'Login' : 'Daftar'}</button></form><p>{authMode === 'login' ? 'Belum punya akun?' : 'Sudah punya akun?'} <button onClick={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); auth.clearErrors(); }}>{authMode === 'login' ? 'Sign up' : 'Login'}</button></p></section></div>}
     </>;
+}
+
+function CourseEditor({ role, courses, onDone }: { role: UserSummary['role']; courses: CourseRecord[]; onDone: () => void }) {
+    const [editingId, setEditingId] = useState<number | null>(null);
+    const [teachers, setTeachers] = useState<Array<{ id: number; username: string }>>([]);
+    const form = useForm({ title: '', thumbnail: '', description: '', price: 0, rating: 5, tags: '', teacher_id: null as number | null });
+    useEffect(() => {
+        if (role !== 'admin') return;
+        fetch('/api/teachers').then((response) => response.json()).then((data) => setTeachers(data.data ?? [])).catch(() => setTeachers([]));
+    }, [role]);
+    const edit = async (id: number) => {
+        const response = await fetch(`/api/courses/${id}`);
+        if (!response.ok) return;
+        const course = await response.json();
+        setEditingId(id);
+        form.setData({ title: course.title, thumbnail: course.thumbnail, description: course.description, price: course.price, rating: course.rating, tags: course.tags ?? '', teacher_id: course.teacher_id ?? null });
+    };
+    return <section className="gc-crud-panel"><h2>{editingId ? 'Edit Course' : 'Buat Course'}</h2><form className="gc-crud-form" onSubmit={(event) => { event.preventDefault(); form.submit(editingId ? 'put' : 'post', editingId ? `/api/courses/${editingId}` : '/api/courses', { onSuccess: () => { setEditingId(null); form.reset(); onDone(); } }); }}>
+        <input required placeholder="Judul course" value={form.data.title} onChange={(event) => form.setData('title', event.target.value)} />
+        <input required placeholder="URL thumbnail" value={form.data.thumbnail} onChange={(event) => form.setData('thumbnail', event.target.value)} />
+        <textarea required placeholder="Deskripsi course" value={form.data.description} onChange={(event) => form.setData('description', event.target.value)} />
+        {role === 'admin' && <select required value={form.data.teacher_id ?? ''} onChange={(event) => form.setData('teacher_id', event.target.value ? Number(event.target.value) : null)}><option value="">Pilih pengajar</option>{teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.username}</option>)}</select>}
+        <div className="gc-crud-row"><label>Harga<input type="number" min="0" required value={form.data.price} onChange={(event) => form.setData('price', Number(event.target.value))} /></label><label>Rating<input type="number" min="1" max="5" step="0.1" required value={form.data.rating} onChange={(event) => form.setData('rating', Number(event.target.value))} /></label></div>
+        <input placeholder='Tags JSON, contoh: ["html","css"]' value={form.data.tags} onChange={(event) => form.setData('tags', event.target.value)} />
+        <div className="gc-crud-actions"><button className="gc-primary" disabled={form.processing}>{editingId ? 'Simpan Perubahan' : 'Tambah Course'}</button>{editingId && <button type="button" onClick={() => { setEditingId(null); form.reset(); }}>Batal</button>}</div>
+        {Object.values(form.errors).map((error) => <small className="gc-auth-error" key={error}>{error}</small>)}
+    </form><div className="gc-crud-list">{courses.map((course) => <div key={course.id}><span>{course.title}</span><button onClick={() => void edit(course.id)}>Edit</button><button className="danger" onClick={() => { if (window.confirm(`Hapus course “${course.title}”?`)) router.delete(`/api/courses/${course.id}`, { onSuccess: onDone }); }}>Hapus</button></div>)}</div></section>;
+}
+
+function LessonManager({ courseId, lessons, schedule, onDone }: { courseId: number; lessons: Array<{ id: number; title: string; description: string; material: string; video_url?: string | null }>; schedule: { day?: string; time?: string; description?: string; what_you_learn?: string } | null; onDone: () => void }) {
+    const [editingId, setEditingId] = useState<number | null>(null);
+    const lesson = useForm({ course_id: courseId, title: '', description: '', material: '', video_url: '', order: lessons.length + 1 });
+    const scheduleForm = useForm({ course_id: courseId, day: schedule?.day ?? 'Senin', time: schedule?.time ?? '', description: schedule?.description ?? '', what_you_learn: schedule?.what_you_learn ?? '' });
+    return <section className="gc-crud-panel"><h2>Kelola Materi dan Jadwal</h2><form className="gc-crud-form" onSubmit={(event) => { event.preventDefault(); lesson.setData('course_id', courseId); lesson.submit(editingId ? 'put' : 'post', editingId ? `/api/lessons/${editingId}` : '/api/lessons', { onSuccess: () => { setEditingId(null); lesson.reset('title', 'description', 'material', 'video_url'); lesson.setData('order', lessons.length + 2); onDone(); } }); }}>
+        <h3>{editingId ? 'Edit Materi' : 'Tambah Materi'}</h3><input required placeholder="Judul materi" value={lesson.data.title} onChange={(event) => lesson.setData('title', event.target.value)} /><textarea required placeholder="Deskripsi singkat" value={lesson.data.description} onChange={(event) => lesson.setData('description', event.target.value)} /><textarea required placeholder="Isi materi" value={lesson.data.material} onChange={(event) => lesson.setData('material', event.target.value)} /><input placeholder="URL video (opsional)" value={lesson.data.video_url} onChange={(event) => lesson.setData('video_url', event.target.value)} /><div className="gc-crud-actions"><button className="gc-primary" disabled={lesson.processing}>{editingId ? 'Simpan Materi' : 'Tambah Materi'}</button>{editingId && <button type="button" onClick={() => { setEditingId(null); lesson.reset(); }}>Batal</button>}</div>
+    </form><div className="gc-crud-list">{lessons.map((item, index) => <div key={item.id}><span>{index + 1}. {item.title}</span><button onClick={() => { setEditingId(item.id); lesson.setData({ course_id: courseId, title: item.title, description: item.description, material: item.material, video_url: item.video_url ?? '', order: index + 1 }); }}>Edit</button><button className="danger" onClick={() => { if (window.confirm(`Hapus materi “${item.title}”?`)) router.delete(`/api/lessons/${item.id}`, { onSuccess: onDone }); }}>Hapus</button></div>)}</div>
+        <form className="gc-crud-form gc-schedule-form" onSubmit={(event) => { event.preventDefault(); scheduleForm.setData('course_id', courseId); scheduleForm.put(`/api/courses/${courseId}/schedule`, { onSuccess: onDone }); }}><h3>Jadwal Kelas</h3><select value={scheduleForm.data.day} onChange={(event) => scheduleForm.setData('day', event.target.value)}>{['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'].map((day) => <option key={day}>{day}</option>)}</select><input required placeholder="Waktu, contoh 14:00–16:00" value={scheduleForm.data.time} onChange={(event) => scheduleForm.setData('time', event.target.value)} /><textarea placeholder="Deskripsi kelas" value={scheduleForm.data.description} onChange={(event) => scheduleForm.setData('description', event.target.value)} /><textarea placeholder="Yang akan dipelajari" value={scheduleForm.data.what_you_learn} onChange={(event) => scheduleForm.setData('what_you_learn', event.target.value)} /><button className="gc-primary" disabled={scheduleForm.processing}>Simpan Jadwal</button></form>
+    </section>;
 }

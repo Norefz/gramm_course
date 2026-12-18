@@ -31,11 +31,15 @@ pub async fn register(auth: Auth<User>, Valid(form): Valid<Register>) -> laravel
     if form.role != "student" && form.role != "teacher" {
         return Err(laravel::abort(422));
     }
+    let email = format!("{}@gramcourse.local", form.username);
     let user = create!(User {
+        name: &form.username,
         username: &form.username,
+        email: &email,
         role: &form.role,
         password: &form.password,
-    }).await?;
+    })
+    .await?;
     if form.role == "teacher" {
         db::query!("INSERT INTO teachers (user_id, bio, photo, expertise, created_at, updated_at) VALUES ({user.id}, '', NULL, '', NOW(), NOW())").insert().await?;
     }
@@ -55,5 +59,7 @@ pub async fn logout(auth: Auth<User>) -> laravel::Result<Redirect> {
 
 pub async fn current_user(auth: Auth<User>) -> laravel::Result<Json<Value>> {
     let user = auth.user().await?;
-    Ok(Json(json!({ "user": user.map(|user| json!({ "id": user.id, "username": user.username, "role": user.role, "photo": user.photo })) })))
+    Ok(Json(
+        json!({ "user": user.map(|user| json!({ "id": user.id, "username": user.username, "role": user.role, "photo": user.photo })) }),
+    ))
 }
