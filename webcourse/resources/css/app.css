@@ -93,12 +93,19 @@
     .gc-detail-panel h1 { @apply font-display text-4xl font-bold; }
     .gc-detail-panel p { @apply leading-7 text-white/80; }
     .gc-detail-panel strong { @apply mb-6 block text-xl; }
+    .gc-detail-instructor { @apply mb-5 flex items-center gap-3; }
+    .gc-detail-instructor img { @apply h-11 w-11 rounded-full border border-white/25 object-cover; }
+    .gc-detail-instructor small, .gc-detail-instructor strong { @apply block; }
+    .gc-detail-instructor small { @apply text-xs text-white/65; }
+    .gc-detail-instructor strong { @apply mb-0 mt-0 text-base font-semibold; }
     .gc-detail-lessons { @apply mt-8 rounded-2xl bg-gray-900 p-6 md:p-8; }
     .gc-detail-lessons h2 { @apply mt-0 font-display text-2xl; }
     .gc-detail-lessons article { @apply flex gap-4 border-t border-white/10 py-4; }
     .gc-detail-lessons article > span { @apply font-display text-xl font-bold text-blue-300; }
     .gc-detail-lessons h3 { @apply m-0 font-display; }
     .gc-detail-lessons p { @apply mb-0 mt-1 text-sm text-white/70; }
+    .gc-learning-outcomes ol { @apply mb-0 grid gap-3 pl-6 text-white/80; }
+    .gc-learning-outcomes li { @apply pl-1 leading-6; }
     .gc-lesson-list { @apply divide-y divide-white/10; }
     .gc-lesson-list > button { @apply flex w-full items-center gap-4 border-0 bg-transparent py-4 text-left text-white hover:bg-white/5; }
     .gc-lesson-list > button > span:first-child { @apply font-display text-xl font-bold text-blue-300; }
@@ -150,13 +157,14 @@
     .gc-receipt-actions { @apply mt-5 flex flex-wrap gap-3; }
     .gc-receipt-actions > button:first-child, .gc-receipt-close { @apply rounded-lg border border-white/20 bg-transparent px-4 py-2 text-white hover:bg-white/10; }
     .gc-receipt-close { @apply mt-3 border-0 px-0 text-sm text-white/55; }
+    .gc-user-avatar { @apply h-9 w-9 shrink-0 rounded-full border-2 border-white/80 object-cover; }
     .gc-user-name { @apply hidden max-w-28 truncate text-sm text-white/90 md:block; }
     .gc-dashboard { @apply mx-auto min-h-[calc(100vh-75px)] max-w-[1200px] px-6 py-12; }
     .gc-dashboard > h1 { @apply mb-8 font-display text-4xl font-bold; }
     .gc-student-heading { @apply mb-6; }
     .gc-student-heading h1 { @apply mb-2 mt-2 font-display text-4xl font-bold; }
     .gc-student-heading p { @apply m-0 text-white/60; }
-    .gc-student-summary { @apply mb-6 grid gap-4 sm:grid-cols-2; }
+    .gc-student-summary { @apply mb-6 grid gap-4 sm:grid-cols-3; }
     .gc-student-summary article { @apply flex min-h-28 flex-col justify-between rounded-2xl border border-white/10 bg-[#172235] p-5; }
     .gc-student-summary article span { @apply text-sm text-white/65; }
     .gc-student-summary article strong { @apply font-display text-3xl font-bold text-blue-200; }

@@ -58,13 +58,14 @@ pub async fn show(auth: Auth<crate::models::User>, Params(id): Params<i64>) -> l
         }
         _ => false,
     };
-    let row = db::query!("SELECT c.id, c.teacher_id, c.title, c.description, c.thumbnail, CAST(c.rating AS DOUBLE) AS rating, CAST(c.price AS DOUBLE) AS price, c.tags, u.username AS teacher, l.long_description, l.what_you_learn, l.schedule_day, l.schedule_time FROM courses c LEFT JOIN teachers t ON t.id = c.teacher_id LEFT JOIN users u ON u.id = t.user_id LEFT JOIN course_lessons l ON l.course_id = c.id WHERE c.id = {id}")
+    let row = db::query!("SELECT c.id, c.teacher_id, c.title, c.description, c.thumbnail, CAST(c.rating AS DOUBLE) AS rating, CAST(c.price AS DOUBLE) AS price, c.tags, u.username AS teacher, t.photo AS teacher_photo, l.long_description, l.what_you_learn, l.schedule_day, l.schedule_time FROM courses c LEFT JOIN teachers t ON t.id = c.teacher_id LEFT JOIN users u ON u.id = t.user_id LEFT JOIN course_lessons l ON l.course_id = c.id WHERE c.id = {id}")
         .select_one().await?.or_abort(404)?;
     Ok(Json(json!({
         "id": row.try_get::<i64>("id")?, "teacher_id": row.try_get::<Option<i64>>("teacher_id")?, "title": row.try_get::<String>("title")?, "can_manage": can_manage,
         "description": row.try_get::<String>("description")?, "thumbnail": row.try_get::<String>("thumbnail")?,
         "rating": row.try_get::<f64>("rating")?, "price": row.try_get::<f64>("price")?,
         "tags": row.try_get::<Option<String>>("tags")?, "teacher": row.try_get::<Option<String>>("teacher")?,
+        "teacher_photo": row.try_get::<Option<String>>("teacher_photo")?,
         "long_description": row.try_get::<Option<String>>("long_description")?,
         "what_you_learn": row.try_get::<Option<String>>("what_you_learn")?,
         "schedule_day": row.try_get::<Option<String>>("schedule_day")?, "schedule_time": row.try_get::<Option<String>>("schedule_time")?

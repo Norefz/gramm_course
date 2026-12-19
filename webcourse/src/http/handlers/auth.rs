@@ -27,6 +27,17 @@ pub struct Login {
     password: Password,
 }
 
+#[laravel::input]
+#[validate(anyone)]
+pub struct ApiRegister {
+    #[validate(required)]
+    username: String,
+    #[validate(required)]
+    password: Password,
+    #[validate(required)]
+    role: String,
+}
+
 pub async fn register(auth: Auth<User>, Valid(form): Valid<Register>) -> laravel::Result<Redirect> {
     if form.role != "student" && form.role != "teacher" {
         return Err(laravel::abort(422));
@@ -50,6 +61,82 @@ pub async fn register(auth: Auth<User>, Valid(form): Valid<Register>) -> laravel
 pub async fn login(auth: Auth<User>, Valid(form): Valid<Login>) -> laravel::Result<Redirect> {
     auth.attempt(&form.username, &form.password).await?;
     Ok(Redirect::to("/"))
+}
+
+pub async fn api_login(auth: Auth<User>, Valid(form): Valid<Login>) -> laravel::Result<Json<Value>> {
+    if let Err(error) = auth.attempt(&form.username, &form.password).await {
+        if error.status().as_u16() == 422 {
+            return Ok(Json(
+                json!({ "success": false, "message": "Invalid username or password." }),
+            ));
+        }
+        return Err(error);
+    }
+
+    let user = auth.user().await?.ok_or_else(|| laravel::abort(500))?;
+    let teacher_id = if user.role == "teacher" {
+        let profile = db::query!("SELECT id FROM teachers WHERE user_id = {user.id}")
+            .select_one()
+            .await?;
+        if let Some(profile) = profile {
+            Some(profile.try_get::<i64>("id")?)
+        } else {
+            db::query!("INSERT INTO teachers (user_id, bio, photo, expertise, created_at, updated_at) VALUES ({user.id}, '', NULL, '', NOW(), NOW())").insert().await?;
+            let profile = db::query!("SELECT id FROM teachers WHERE user_id = {user.id}")
+                .select_one()
+                .await?
+                .or_abort(500)?;
+            Some(profile.try_get::<i64>("id")?)
+        }
+    } else {
+        None
+    };
+    let photo = user.photo.clone().unwrap_or_else(|| "/default-pfp.jpg".to_string());
+
+    Ok(Json(json!({
+        "success": true,
+        "user": {
+            "id": user.id,
+            "username": user.username,
+            "role": user.role,
+            "teacher_id": teacher_id,
+            "photo": photo,
+        }
+    })))
+}
+
+pub async fn api_register(Valid(form): Valid<ApiRegister>) -> laravel::Result<Json<Value>> {
+    if form.role != "student" && form.role != "teacher" {
+        return Ok(Json(json!({ "success": false, "message": "Registration failed!" })));
+    }
+    if form.username.trim().is_empty() {
+        return Ok(Json(json!({ "success": false, "message": "All fields are required." })));
+    }
+
+    let username = form.username.trim().to_string();
+    let exists = db::query!("SELECT id FROM users WHERE username = {username}")
+        .select_one()
+        .await?;
+    if exists.is_some() {
+        return Ok(Json(json!({ "success": false, "message": "Username already taken!" })));
+    }
+
+    let email = format!("{username}@gramcourse.local");
+    let user = create!(User {
+        name: &username,
+        username: &username,
+        email: &email,
+        role: &form.role,
+        password: &form.password,
+    })
+    .await?;
+    if form.role == "teacher" {
+        db::query!("INSERT INTO teachers (user_id, bio, photo, expertise, created_at, updated_at) VALUES ({user.id}, '', NULL, '', NOW(), NOW())").insert().await?;
+    }
+
+    Ok(Json(
+        json!({ "success": true, "message": "Registration successful. Please login." }),
+    ))
 }
 
 pub async fn logout(auth: Auth<User>) -> laravel::Result<Redirect> {

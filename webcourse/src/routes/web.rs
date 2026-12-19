@@ -1,3 +1,4 @@
+use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::{auth, courses, dashboards, enrollments, lessons};
@@ -6,6 +7,12 @@ pub fn routes(route: &mut Router) {
     route.get("/", courses::index);
     route.post("/login", auth::login);
     route.post("/register", auth::register);
+    route
+        .post("/Api/login.php", auth::api_login)
+        .without_middleware::<PreventRequestForgery>();
+    route
+        .post("/Api/register.php", auth::api_register)
+        .without_middleware::<PreventRequestForgery>();
     route.post("/logout", auth::logout);
     route.get("/api/me", auth::current_user);
     route.get("/api/courses", courses::api_index);

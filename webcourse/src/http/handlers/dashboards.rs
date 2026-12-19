@@ -63,10 +63,11 @@ pub async fn admin(Authenticated(user): Authenticated<User>) -> laravel::Result<
         "name": row.try_get::<Option<String>>("name").unwrap_or_default(), "course": row.try_get::<String>("course").unwrap_or_default(),
         "activity_time": row.try_get::<String>("activity_time").unwrap_or_default(), "activity_type": row.try_get::<String>("activity_type").unwrap_or_default(),
     })).collect::<Vec<Value>>();
-    let schedule_rows = db::query!("SELECT c.title AS course, u.username AS teacher, l.schedule_day AS day, l.schedule_time AS time FROM courses c JOIN teachers t ON t.id = c.teacher_id JOIN users u ON u.id = t.user_id JOIN course_lessons l ON l.course_id = c.id WHERE l.schedule_day IS NOT NULL AND l.schedule_time IS NOT NULL ORDER BY CASE l.schedule_day WHEN 'Senin' THEN 1 WHEN 'Selasa' THEN 2 WHEN 'Rabu' THEN 3 WHEN 'Kamis' THEN 4 WHEN 'Jumat' THEN 5 WHEN 'Sabtu' THEN 6 WHEN 'Minggu' THEN 7 ELSE 8 END, l.schedule_time, c.title").select().await?;
+    let schedule_rows = db::query!("SELECT c.title AS course, u.username AS teacher, l.schedule_day AS day, l.schedule_time AS time, (SELECT COUNT(*) FROM enrolled_courses e WHERE e.course_id = c.id) AS students FROM courses c JOIN teachers t ON t.id = c.teacher_id JOIN users u ON u.id = t.user_id JOIN course_lessons l ON l.course_id = c.id WHERE l.schedule_day IS NOT NULL AND l.schedule_time IS NOT NULL ORDER BY CASE l.schedule_day WHEN 'Senin' THEN 1 WHEN 'Selasa' THEN 2 WHEN 'Rabu' THEN 3 WHEN 'Kamis' THEN 4 WHEN 'Jumat' THEN 5 WHEN 'Sabtu' THEN 6 WHEN 'Minggu' THEN 7 ELSE 8 END, l.schedule_time, c.title").select().await?;
     let schedules = schedule_rows.into_iter().map(|row| json!({
         "course": row.try_get::<String>("course").unwrap_or_default(), "teacher": row.try_get::<String>("teacher").unwrap_or_default(),
         "day": row.try_get::<Option<String>>("day").unwrap_or_default(), "time": row.try_get::<Option<String>>("time").unwrap_or_default(),
+        "students": row.try_get::<i64>("students").unwrap_or_default(),
     })).collect::<Vec<Value>>();
     let course_rows = db::query!("SELECT id, title, thumbnail, description, CAST(price AS DOUBLE) AS price, CAST(rating AS DOUBLE) AS rating, tags FROM courses ORDER BY created_at DESC").select().await?;
     let courses = course_rows.into_iter().map(|row| json!({
