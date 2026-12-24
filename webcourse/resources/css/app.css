@@ -216,6 +216,10 @@
     .gc-course-heading > span { @apply text-sm text-white/60; }
     .gc-course-grid { @apply grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3; }
     .gc-course-card { @apply flex w-full flex-col overflow-hidden rounded-[24px] border border-white/10 bg-[#1f4fa3] p-0 text-left text-white transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:border-white/30 hover:shadow-[0_18px_36px_rgba(4,14,35,.28)]; }
+    .gc-course-card.gc-reveal { transition: opacity 460ms cubic-bezier(.2, 0, 0, 1) var(--gc-reveal-delay, 0ms), transform 460ms cubic-bezier(.2, 0, 0, 1) var(--gc-reveal-delay, 0ms); }
+    .gc-course-card.gc-reveal.is-visible { transition: transform 200ms ease-out, border-color 200ms ease-out, box-shadow 200ms ease-out; }
+    .gc-course-grid > .gc-course-card:nth-child(3n + 2) { --gc-reveal-delay: 55ms; }
+    .gc-course-grid > .gc-course-card:nth-child(3n) { --gc-reveal-delay: 110ms; }
     .gc-course-card:focus-visible { @apply outline outline-3 outline-offset-4 outline-[#f5d64c]; }
     .gc-card-image { @apply relative h-[190px] overflow-hidden bg-[#172235]; }
     .gc-card-image .gc-course-art-fallback { @apply h-full min-h-0 px-5; }

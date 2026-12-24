@@ -179,8 +179,14 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     }, []);
 
     useEffect(() => {
-        if (page !== 'home') return;
-        const sections = document.querySelectorAll<HTMLElement>('.gc-home-catalog, .gc-home-curriculum, .gc-home-faq, .gc-home-close');
+        const selectors: Record<string, string> = {
+            home: '.gc-home-catalog, .gc-home-curriculum, .gc-home-faq, .gc-home-close',
+            course: '.gc-catalog-header, .gc-catalog-filters, .gc-course-heading, .gc-course-card, .gc-empty',
+            about: '.gc-about-hero, .gc-about-categories',
+        };
+        const selector = selectors[page];
+        if (!selector) return;
+        const sections = document.querySelectorAll<HTMLElement>(selector);
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
 
         const observer = new IntersectionObserver((entries) => {
