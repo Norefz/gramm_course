@@ -5,7 +5,7 @@ use laravel::prelude::*;
 use serde_json::{Value, json};
 
 pub async fn index() -> laravel::Result<Page> {
-    let rows = db::query!("SELECT c.id, c.title, c.description, c.thumbnail, CAST(c.rating AS DOUBLE) AS rating, CAST(c.price AS DOUBLE) AS price, c.tags, u.username AS teacher FROM courses c LEFT JOIN teachers t ON t.id = c.teacher_id LEFT JOIN users u ON u.id = t.user_id ORDER BY c.created_at DESC")
+    let rows = db::query!("SELECT c.id, c.title, c.description, c.thumbnail, CAST(c.rating AS DOUBLE) AS rating, CAST(c.price AS DOUBLE) AS price, c.tags, u.username AS teacher, l.what_you_learn, l.schedule_day, l.schedule_time, (SELECT GROUP_CONCAT(cc.lesson_title ORDER BY cc.order_no SEPARATOR '||') FROM course_contents cc WHERE cc.course_id = c.id) AS lesson_titles FROM courses c LEFT JOIN teachers t ON t.id = c.teacher_id LEFT JOIN users u ON u.id = t.user_id LEFT JOIN course_lessons l ON l.course_id = c.id ORDER BY c.created_at DESC")
         .select().await?;
     let courses = rows
         .into_iter()
@@ -19,6 +19,10 @@ pub async fn index() -> laravel::Result<Page> {
                 "price": row.try_get::<f64>("price").unwrap_or_default(),
                 "tags": row.try_get::<Option<String>>("tags").unwrap_or_default(),
                 "teacher": row.try_get::<Option<String>>("teacher").unwrap_or_default(),
+                "what_you_learn": row.try_get::<Option<String>>("what_you_learn").unwrap_or_default(),
+                "schedule_day": row.try_get::<Option<String>>("schedule_day").unwrap_or_default(),
+                "schedule_time": row.try_get::<Option<String>>("schedule_time").unwrap_or_default(),
+                "lesson_titles": row.try_get::<Option<String>>("lesson_titles").unwrap_or_default(),
             })
         })
         .collect::<Vec<Value>>();
@@ -29,7 +33,7 @@ pub async fn index() -> laravel::Result<Page> {
 }
 
 pub async fn api_index() -> laravel::Result<Json<Value>> {
-    let rows = db::query!("SELECT c.id, c.title, c.description, c.thumbnail, CAST(c.rating AS DOUBLE) AS rating, CAST(c.price AS DOUBLE) AS price, c.tags, u.username AS teacher FROM courses c LEFT JOIN teachers t ON t.id = c.teacher_id LEFT JOIN users u ON u.id = t.user_id ORDER BY c.created_at DESC")
+    let rows = db::query!("SELECT c.id, c.title, c.description, c.thumbnail, CAST(c.rating AS DOUBLE) AS rating, CAST(c.price AS DOUBLE) AS price, c.tags, u.username AS teacher, l.what_you_learn, l.schedule_day, l.schedule_time, (SELECT GROUP_CONCAT(cc.lesson_title ORDER BY cc.order_no SEPARATOR '||') FROM course_contents cc WHERE cc.course_id = c.id) AS lesson_titles FROM courses c LEFT JOIN teachers t ON t.id = c.teacher_id LEFT JOIN users u ON u.id = t.user_id LEFT JOIN course_lessons l ON l.course_id = c.id ORDER BY c.created_at DESC")
         .select().await?;
     let courses = rows
         .into_iter()
@@ -43,6 +47,10 @@ pub async fn api_index() -> laravel::Result<Json<Value>> {
                 "price": row.try_get::<f64>("price").unwrap_or_default(),
                 "tags": row.try_get::<Option<String>>("tags").unwrap_or_default(),
                 "teacher": row.try_get::<Option<String>>("teacher").unwrap_or_default(),
+                "what_you_learn": row.try_get::<Option<String>>("what_you_learn").unwrap_or_default(),
+                "schedule_day": row.try_get::<Option<String>>("schedule_day").unwrap_or_default(),
+                "schedule_time": row.try_get::<Option<String>>("schedule_time").unwrap_or_default(),
+                "lesson_titles": row.try_get::<Option<String>>("lesson_titles").unwrap_or_default(),
             })
         })
         .collect::<Vec<Value>>();

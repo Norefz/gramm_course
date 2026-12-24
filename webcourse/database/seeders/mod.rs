@@ -43,6 +43,7 @@ async fn seed_demo_accounts() -> laravel::Result<()> {
     for (username, role) in [
         ("demo_student", "student"),
         ("demo_teacher", "teacher"),
+        ("demo_teacher_other", "teacher"),
         ("demo_admin", "admin"),
     ] {
         let username = username.to_string();
@@ -96,6 +97,45 @@ async fn seed_demo_accounts() -> laravel::Result<()> {
 
     seed_demo_courses(student_id, teacher_id).await?;
 
+    let other_teacher = db::query!("SELECT id FROM users WHERE username = 'demo_teacher_other'")
+        .select_one()
+        .await?
+        .expect("second demo teacher was seeded");
+    let other_teacher_user_id = other_teacher.try_get::<u64>("id")?;
+    let other_teacher_profile = db::query!("SELECT id FROM teachers WHERE user_id = {other_teacher_user_id}")
+        .select_one()
+        .await?
+        .expect("second demo teacher profile was seeded");
+    let other_teacher_id = other_teacher_profile.try_get::<u64>("id")?;
+    seed_teacher_boundary_course(other_teacher_id).await?;
+
+    Ok(())
+}
+
+async fn seed_teacher_boundary_course(teacher_id: u64) -> laravel::Result<()> {
+    let title = "Materi Privat Teacher Kedua";
+    let existing = db::query!("SELECT id FROM courses WHERE teacher_id = {teacher_id} AND title = {title}")
+        .select_one()
+        .await?;
+    if existing.is_some() {
+        return Ok(());
+    }
+
+    db::query!("INSERT INTO courses (teacher_id, title, thumbnail, description, price, rating, tags, created_at, updated_at) VALUES ({teacher_id}, {title}, 'photo-1515879218367-8466d910aaa4', 'Kursus demo privat untuk memeriksa batas akses antar teacher.', 99000, 4.8, '[\"python\"]', NOW(), NOW())")
+        .insert()
+        .await?;
+    let course = db::query!("SELECT id FROM courses WHERE teacher_id = {teacher_id} AND title = {title}")
+        .select_one()
+        .await?
+        .expect("boundary course was inserted");
+    let course_id = course.try_get::<u64>("id")?;
+    db::query!("INSERT INTO course_lessons (course_id, long_description, what_you_learn, schedule_day, schedule_time, created_at, updated_at) VALUES ({course_id}, 'Kursus terpisah untuk uji pembatasan akses.', 'Dasar Python dan struktur program.', 'Jumat', '10:00–11:00', NOW(), NOW())")
+        .insert()
+        .await?;
+    db::query!("INSERT INTO course_contents (course_id, lesson_title, lesson_description, lesson_material, video_url, order_no, created_at, updated_at) VALUES ({course_id}, 'Materi privat', 'Hanya dapat dibaca pemilik course dan admin.', 'Konten uji akses teacher lintas pemilik.', NULL, 1, NOW(), NOW())")
+        .insert()
+        .await?;
+
     Ok(())
 }
 
@@ -123,13 +163,13 @@ async fn seed_demo_courses(student_id: u64, teacher_id: u64) -> laravel::Result<
         (
             "Web Development dengan React",
             "photo-1633356122544-f134324a6cee",
-            "Pelajari komponen, state, dan pola dasar untuk membangun UI React.",
+            "Bangun UI React dengan komponen, props, dan state.",
             249_000_i64,
             4.8_f64,
             r#"["react","js"]"#,
             "Minggu",
             "13:00–15:00",
-            "Latihan membangun antarmuka React yang terstruktur dan interaktif.",
+            "Buat antarmuka kecil dengan komponen, props, dan state React.",
             "Komponen React, props, state, dan pengambilan data.",
             "Komponen dan Props",
             "Memecah tampilan menjadi komponen yang mudah digunakan ulang.",
@@ -148,7 +188,7 @@ async fn seed_demo_courses(student_id: u64, teacher_id: u64) -> laravel::Result<
             r#"["sql","data"]"#,
             "Rabu",
             "19:00–20:30",
-            "Sesi analisis data menggunakan query yang sering dipakai di pekerjaan.",
+            "Latihan memfilter, merangkum, dan menggabungkan data dengan SQL.",
             "Filter data, agregasi, join tabel, dan membaca hasil analisis.",
             "Filter dan Agregasi",
             "Memilih data yang relevan dan merangkum nilainya.",
@@ -167,7 +207,7 @@ async fn seed_demo_courses(student_id: u64, teacher_id: u64) -> laravel::Result<
             r#"["figma","design"]"#,
             "Kamis",
             "16:00–17:30",
-            "Praktik merancang pengalaman pengguna untuk aplikasi sederhana.",
+            "Rancang alur aplikasi, wireframe, dan prototype interaktif di Figma.",
             "User flow, wireframe, komponen visual, dan prototype interaktif.",
             "User Flow dan Wireframe",
             "Menyusun alur pengguna dan kerangka tampilan sebelum masuk ke visual.",

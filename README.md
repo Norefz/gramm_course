@@ -40,7 +40,7 @@ Prasyarat: Rust toolchain yang mendukung versi pada `webcourse/Cargo.toml`, Node
    cargo run -- db:seed
    ```
 
-   Seeder demo hanya berjalan saat `APP_ENV=local`. Ia membuat akun demo, empat kursus milik teacher, materi dan jadwal, serta enrollment untuk student demo. Seeder aman dijalankan ulang dan tidak mengganti password akun yang sudah ada.
+   Seeder demo hanya berjalan saat `APP_ENV=local`, aman dijalankan ulang, dan tidak mengganti password akun yang sudah ada. Ia membuat akun student, admin, serta dua teacher; teacher kedua memiliki kursus privat untuk mengecek pembatasan akses antar teacher.
 
 4. Pasang dependency frontend dan jalankan aplikasi:
 
@@ -65,6 +65,7 @@ Ketiga akun menggunakan password `CourseDemo123!`:
 | --- | --- | --- |
 | Student | `demo_student` | Terdaftar pada tiga kursus |
 | Teacher | `demo_teacher` | Memiliki empat kursus, materi, dan jadwal |
+| Teacher kedua | `demo_teacher_other` | Memiliki kursus privat untuk verifikasi batas akses |
 | Admin | `demo_admin` | Bisa mengelola semua kursus dan materi |
 
 Pendaftaran publik hanya menerima role student dan teacher. Admin dibuat melalui seeder; kredensial admin tambahan dapat diatur lewat `ADMIN_USERNAME` dan `ADMIN_PASSWORD` pada `.env` lokal.

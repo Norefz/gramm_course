@@ -55,12 +55,13 @@ Yang perlu dibuat agar alurnya menyamai simulasi PHP:
 
 ## Selisih parity yang masih perlu ditutup
 
+- [x] **Data awal:** database baru diisi melalui seeder demo karena data PHP lama tidak perlu dipertahankan.
+- [x] **Batas akses lintas teacher:** fixture demo `demo_teacher_other` memiliki kursus dan materi sendiri; tes HTTP memastikan teacher lain ditolak saat membaca materi, mengubah/menghapus kursus, membuat/mengubah/menghapus materi, dan menyimpan jadwal.
 - [x] **Detail course:** tampilkan `long_description`, daftar `what_you_learn`, dan foto teacher seperti halaman PHP.
 - [x] **My Course:** pulihkan kartu `Completed` dan `Avg Progress` yang di PHP bernilai statis `0`.
 - [x] **Jadwal admin:** tampilkan jumlah student pada setiap jadwal kursus.
 - [x] **Navbar:** tampilkan foto profil atau avatar default di samping username.
 - [x] **API auth lama:** endpoint JSON `/Api/login.php` dan `/Api/register.php` kompatibel dengan bentuk respons PHP. Pendaftaran admin tetap privat sesuai keputusan migrasi.
-- [ ] **Verifikasi akses lintas teacher:** aturan kepemilikan sudah ada di handler, tetapi belum diuji browser karena database demo hanya menyediakan satu akun teacher.
 
 ## Di luar cakupan aktif
 

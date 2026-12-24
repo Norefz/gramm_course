@@ -24,6 +24,14 @@
     .gramcourse { @apply min-h-screen bg-course text-white; }
     .gc-navbar { @apply sticky top-0 z-40 h-16 w-full bg-navbar shadow-[0_4px_12px_rgba(0,0,0,.2)]; }
     .gc-navbar-inner { @apply mx-auto flex h-full w-full max-w-[1410px] items-center justify-between px-5 md:px-8; }
+    .gc-dashboard-navbar { @apply h-14 bg-[#172235] shadow-none; }
+    .gc-dashboard-navbar-inner { @apply mx-auto flex h-full w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-7 lg:px-9; }
+    .gc-dashboard-account { @apply flex shrink-0 items-center gap-2 sm:gap-3; }
+    .gc-dashboard-navbar .gc-user-name { @apply block max-w-24 truncate text-xs sm:max-w-40 sm:text-sm; }
+    .gc-dashboard-navbar .gc-user-avatar { @apply h-8 w-8 sm:h-9 sm:w-9; }
+    .gc-dashboard-navbar .gc-login { @apply ml-1 px-3 py-1.5 text-xs sm:px-4 sm:text-sm; }
+    .gc-dashboard-back { @apply inline-flex items-center gap-2 border-0 bg-transparent px-0 py-2 text-sm font-semibold text-white/75 transition-colors hover:text-white; }
+    .gc-dashboard-back span { @apply text-xl leading-none text-blue-200; }
     .gc-logo { @apply border-0 bg-transparent p-0 font-display text-[26px] font-bold text-white md:text-[30px]; }
     .gc-nav { @apply flex items-center gap-5 font-sans text-sm md:gap-8; }
     .gc-nav button { @apply border-0 bg-transparent text-white transition-colors hover:text-white/80; }
@@ -167,6 +175,22 @@
     .gc-home-route .gc-footer { @apply text-white/85; }
     .gc-home-route .gc-footer span:first-child { color: #f5d64c; }
     @media (max-width: 767px) {
+        .gc-teacher-workspace { @apply block px-4 py-6; }
+        .gc-teacher-page-heading { @apply mb-5 min-h-0 items-start; }
+        .gc-teacher-page-heading h1 { font-size: clamp(2rem, 9vw, 3rem); }
+        .gc-teacher-page-heading > span { @apply hidden; }
+        .gc-teacher-side-nav { @apply top-16 mb-5 min-h-0 flex-row gap-1 overflow-x-auto rounded-2xl p-1.5; scrollbar-width: none; }
+        .gc-teacher-side-brand { @apply hidden; }
+        .gc-teacher-side-nav button { @apply w-auto min-w-max flex-1 justify-center px-3 py-3 text-center; }
+        .gc-teacher-nav-label { @apply gap-2; }
+        .gc-teacher-nav-label > svg { @apply h-4 w-4; }
+        .gc-teacher-nav-mark { @apply hidden; }
+        .gc-teacher-page-content { @apply min-w-0; }
+        .gc-dashboard-navbar-inner { @apply px-4; }
+        .gc-dashboard-back { @apply gap-1.5 text-xs; }
+        .gc-dashboard-account { @apply gap-1.5; }
+        .gc-dashboard-navbar .gc-user-name { @apply max-w-16 text-[11px]; }
+        .gc-dashboard-navbar .gc-login { @apply ml-0 px-2.5 py-1.5 text-xs; }
         .gc-mobile-menu { @apply inline-block; }
         .gc-navbar-inner { @apply relative; }
         .gc-nav { @apply absolute left-0 right-0 top-16 hidden flex-col items-stretch gap-0 px-5 py-2 text-base shadow-xl; background: #3653c7; }
@@ -320,30 +344,117 @@
     .gc-user-name { @apply hidden max-w-28 truncate text-sm text-white/90 md:block; }
     .gc-dashboard { @apply mx-auto min-h-[calc(100vh-64px)] max-w-[1200px] px-6 py-12; }
     .gc-dashboard > h1 { @apply mb-8 font-display text-4xl font-bold; }
-    .gc-teacher-dashboard { @apply max-w-[1440px] gap-5 px-4 py-8 sm:px-7 sm:py-10 lg:px-9; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-content: start; }
-    .gc-teacher-page-heading { @apply mb-2 flex flex-wrap items-end justify-between gap-4; grid-column: 1 / -1; }
+    .gc-teacher-workspace { @apply mx-auto grid min-h-0 max-w-[1440px] grid-cols-[224px_minmax(0,1fr)] items-start gap-x-7 gap-y-6 px-4 py-7 sm:px-7 sm:py-9 lg:grid-cols-[248px_minmax(0,1fr)] lg:px-9; }
+    .gc-teacher-main { @apply col-start-2 min-w-0; }
+    .gc-teacher-page-heading { @apply mb-6 flex flex-wrap items-end justify-between gap-4; }
     .gc-teacher-page-heading h1 { @apply mb-0 mt-0 font-display text-[clamp(2.5rem,5vw,3.8rem)] font-extrabold leading-none tracking-[-.035em]; }
     .gc-teacher-page-heading p { @apply mb-0 mt-3 text-base text-white/70; }
     .gc-teacher-page-heading > span { @apply rounded-full border border-white/15 bg-[#172235] px-4 py-2 text-sm text-white/75; }
-    .gc-teacher-dashboard > .gc-teacher-summary { grid-column: 1 / -1; order: 1; }
-    .gc-teacher-dashboard > .gc-crud-panel { @apply mt-0 border border-white/10 bg-[#172235] p-5 sm:p-7; grid-column: 1 / -1; order: 2; }
-    .gc-teacher-dashboard > .gc-teacher-lessons { @apply mt-0; grid-column: 1 / -1; order: 3; }
-    .gc-teacher-dashboard > .gc-teacher-schedule { grid-column: span 5; order: 4; }
-    .gc-teacher-dashboard > .gc-teacher-roster { grid-column: span 7; order: 5; }
-    .gc-teacher-dashboard > .gc-teacher-summary article { @apply rounded-[20px] bg-[#172235]; }
-    .gc-teacher-dashboard > .gc-teacher-summary article:first-child { background: #26354b; }
-    .gc-teacher-dashboard > .gc-teacher-summary article strong { color: #f5d64c; }
-    .gc-teacher-dashboard > .gc-teacher-summary article:last-child strong { @apply text-2xl sm:text-3xl; }
-    .gc-teacher-dashboard .gc-crud-heading h2 { @apply font-display text-2xl font-bold; }
-    .gc-teacher-dashboard .gc-crud-heading > button { @apply rounded-full; }
-    .gc-teacher-dashboard .gc-crud-list > div { @apply gap-3; }
-    .gc-teacher-dashboard .gc-crud-list > div > span { @apply font-semibold; }
-    .gc-teacher-dashboard .gc-teacher-schedule, .gc-teacher-dashboard .gc-teacher-roster { @apply mb-0 rounded-[22px] bg-[#172235] p-5 md:p-6; }
-    .gc-teacher-dashboard .gc-teacher-schedule h2, .gc-teacher-dashboard .gc-teacher-roster h2 { @apply font-display text-xl font-bold sm:text-2xl; }
-    .gc-teacher-dashboard .gc-schedule-list article { @apply gap-2 border-t border-white/10 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start; }
-    .gc-teacher-dashboard .gc-schedule-list article > span { @apply col-span-2 text-xs font-bold uppercase tracking-wide text-[#f5d64c]; }
-    .gc-teacher-dashboard .gc-schedule-list article > strong { @apply leading-snug; }
-    .gc-teacher-dashboard .gc-schedule-list time { @apply text-right; }
+    .gc-teacher-side-nav { @apply sticky top-20 z-30 col-start-1 row-start-1 flex min-h-[calc(100vh-112px)] flex-col gap-1 self-start rounded-[22px] border border-white/10 bg-[#172235] p-3; }
+    .gc-teacher-side-nav::-webkit-scrollbar { display: none; }
+    .gc-teacher-side-brand { @apply mb-3 flex flex-col gap-1 border-b border-white/10 px-3 pb-5 pt-2; }
+    .gc-teacher-side-brand span { @apply font-display text-xs font-bold tracking-[.14em] text-blue-200; }
+    .gc-teacher-side-brand strong { @apply font-display text-lg font-bold text-white; }
+    .gc-teacher-side-nav button { @apply flex w-full items-center justify-between gap-3 rounded-[14px] border-0 bg-transparent px-4 py-3 text-left text-sm font-semibold text-white/70 transition-colors hover:bg-white/5 hover:text-white; }
+    .gc-teacher-nav-label { @apply flex min-w-0 items-center gap-3; }
+    .gc-teacher-nav-label > svg { @apply h-[18px] w-[18px] shrink-0 text-white/45; }
+    .gc-teacher-side-nav button.active .gc-teacher-nav-label > svg { @apply text-white; }
+    .gc-teacher-side-nav button.active { @apply bg-[#3653c7] text-white; }
+    .gc-teacher-nav-mark { @apply h-1.5 w-1.5 rounded-full bg-transparent; }
+    .gc-teacher-side-nav button.active .gc-teacher-nav-mark { background: #f5d64c; }
+    .gc-teacher-page-content { @apply min-w-0; }
+    .gc-teacher-page-content > .gc-teacher-summary { @apply mb-5; }
+    .gc-teacher-page-content > .gc-teacher-summary article { @apply min-h-[150px] rounded-[20px] bg-[#172235]; }
+    .gc-teacher-page-content > .gc-teacher-summary article:first-child { background: #26354b; }
+    .gc-teacher-page-content > .gc-teacher-summary article strong { color: #f5d64c; }
+    .gc-teacher-page-content > .gc-teacher-summary article:last-child strong { @apply text-2xl sm:text-3xl; }
+    .gc-teacher-page-content > .gc-teacher-summary article small { @apply text-xs leading-5 text-white/55; }
+    .gc-teacher-dashboard-grid { @apply grid gap-5 xl:grid-cols-2; }
+    .gc-teacher-dashboard-panel { @apply min-w-0 rounded-[22px] border border-white/10 bg-[#172235] p-5 sm:p-6; }
+    .gc-teacher-dashboard-panel > header { @apply mb-5 flex flex-wrap items-start justify-between gap-3; }
+    .gc-teacher-dashboard-panel > header h2 { @apply mb-0 mt-0 font-display text-lg font-bold sm:text-xl; }
+    .gc-teacher-dashboard-panel > header p { @apply mb-0 mt-1.5 text-sm leading-5 text-white/60; }
+    .gc-teacher-dashboard-panel > header button { @apply shrink-0 rounded-full border border-white/15 bg-transparent px-3 py-2 text-xs font-semibold text-blue-200 transition-colors hover:border-blue-200/50 hover:bg-blue-200/10; }
+    .gc-teacher-bars { @apply flex flex-col gap-5; }
+    .gc-teacher-bar-row { @apply grid grid-cols-[minmax(90px,1fr)_minmax(60px,1.7fr)_32px] items-center gap-3 text-xs sm:text-sm; }
+    .gc-teacher-bar-row > span { @apply truncate text-white/75; }
+    .gc-teacher-bar-row > div { @apply h-2 overflow-hidden rounded-full bg-white/10; }
+    .gc-teacher-bar-row i { @apply block h-full min-w-1 rounded-full bg-[#5c7cf0]; }
+    .gc-teacher-bar-row strong { @apply text-right font-semibold text-white; }
+    .gc-teacher-upcoming-list, .gc-teacher-course-list, .gc-teacher-recent-list { @apply flex flex-col; }
+    .gc-teacher-upcoming-list article { @apply flex items-center gap-4 border-t border-white/10 py-3 first:border-0 first:pt-0; }
+    .gc-teacher-upcoming-list article > span { @apply w-[74px] shrink-0 rounded-xl bg-[#26354b] px-2.5 py-2 text-center text-xs font-bold text-blue-200; }
+    .gc-teacher-upcoming-list article div, .gc-teacher-course-list article div, .gc-teacher-recent-list article div { @apply flex min-w-0 flex-1 flex-col gap-1; }
+    .gc-teacher-upcoming-list strong, .gc-teacher-course-list strong, .gc-teacher-recent-list strong { @apply truncate text-sm font-semibold; }
+    .gc-teacher-upcoming-list small, .gc-teacher-course-list small, .gc-teacher-recent-list small { @apply truncate text-xs text-white/55; }
+    .gc-teacher-course-list article { @apply flex items-center justify-between gap-4 border-t border-white/10 py-3 first:border-0 first:pt-0; }
+    .gc-teacher-course-list article > span { @apply shrink-0 text-xs text-white/65; }
+    .gc-teacher-recent-list article { @apply flex items-center gap-3 border-t border-white/10 py-3 first:border-0 first:pt-0; }
+    .gc-teacher-recent-list article > span { @apply grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#3653c7] text-sm font-bold text-white; }
+    .gc-teacher-recent-list time { @apply shrink-0 text-xs text-white/50; }
+    .gc-teacher-dashboard-panel .gc-teacher-empty { @apply border-0 bg-[#1e293b] p-4; }
+    .gc-teacher-dashboard-panel .gc-teacher-empty h2 { @apply text-base; }
+    .gc-teacher-dashboard-panel .gc-teacher-empty p { @apply leading-5; }
+    .gc-teacher-overview-actions { @apply rounded-[24px] border border-white/10 bg-[#172235] p-5 sm:p-7; }
+    .gc-teacher-overview-actions h2 { @apply mb-4 mt-0 font-display text-xl font-bold sm:text-2xl; }
+    .gc-teacher-overview-actions > div { @apply grid gap-3 sm:grid-cols-2; }
+    .gc-teacher-overview-actions button { @apply flex min-h-32 flex-col items-start justify-between gap-4 rounded-[18px] border border-white/10 bg-[#26354b] p-5 text-left text-white transition-colors hover:border-white/25 hover:bg-[#2b3b53]; }
+    .gc-teacher-overview-actions button strong { @apply font-display text-lg font-bold; }
+    .gc-teacher-overview-actions button span { @apply text-sm leading-6 text-white/70; }
+    .gc-teacher-page-content > .gc-crud-panel { @apply mt-0 rounded-[24px] border border-white/10 bg-[#172235] p-5 sm:p-7; }
+    .gc-teacher-page-content .gc-crud-heading h2 { @apply font-display text-2xl font-bold; }
+    .gc-teacher-page-content .gc-crud-heading p { @apply mb-0 mt-2 text-sm text-white/60; }
+    .gc-teacher-page-content .gc-crud-heading > button { @apply rounded-full; }
+    .gc-teacher-page-content .gc-crud-list > div { @apply gap-3; }
+    .gc-teacher-page-content .gc-crud-list > div > span { @apply font-semibold; }
+    .gc-teacher-page-panel { @apply min-w-0 rounded-[24px] border border-white/10 bg-[#172235] p-5 sm:p-7; }
+    .gc-teacher-section-heading { @apply mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-5; }
+    .gc-teacher-section-heading h2 { @apply mb-0 mt-0 font-display text-2xl font-bold; }
+    .gc-teacher-section-heading p { @apply mb-0 mt-2 text-sm leading-6 text-white/60; }
+    .gc-teacher-section-heading > span { @apply rounded-full bg-[#26354b] px-3 py-1.5 text-xs font-semibold text-blue-200; }
+    .gc-teacher-course-management { @apply min-h-0; }
+    .gc-teacher-managed-courses { @apply mt-5 flex flex-col; }
+    .gc-teacher-managed-courses > article { @apply grid items-center gap-4 border-t border-white/10 py-5 lg:grid-cols-[minmax(0,1fr)_150px_auto]; }
+    .gc-teacher-managed-course-main { @apply flex min-w-0 items-start gap-4; }
+    .gc-teacher-course-monogram { @apply grid h-12 w-12 shrink-0 place-items-center rounded-[15px] bg-[#3653c7] font-display text-xl font-bold text-white; }
+    .gc-teacher-managed-course-main h3 { @apply mb-0 mt-0 font-display text-lg font-bold; }
+    .gc-teacher-managed-course-main p { @apply mb-2 mt-1 line-clamp-2 max-w-2xl text-sm leading-5 text-white/60; }
+    .gc-teacher-course-tags { @apply flex flex-wrap gap-1.5; }
+    .gc-teacher-course-tags .gc-tag { @apply inline-flex min-h-7 items-center gap-1.5 rounded-full px-2.5 text-[10px] font-bold; }
+    .gc-teacher-course-tags .gc-tag svg { width: 14px; height: 14px; }
+    .gc-teacher-managed-course-meta { @apply flex items-baseline gap-2 lg:flex-col lg:items-start lg:gap-1; }
+    .gc-teacher-managed-course-meta span { @apply font-display text-lg font-bold text-[#f5d64c]; }
+    .gc-teacher-managed-course-meta small { @apply text-xs text-white/55; }
+    .gc-teacher-managed-course-actions { @apply flex gap-2; }
+    .gc-teacher-managed-course-actions button { @apply rounded-xl border border-white/15 bg-transparent px-4 py-2 text-sm font-semibold text-white/80 transition-colors hover:bg-white/5; }
+    .gc-teacher-managed-course-actions button.danger { @apply border-rose-400/30 text-rose-200 hover:bg-rose-950/30; }
+    .gc-teacher-material-grid { @apply grid gap-4 md:grid-cols-2; }
+    .gc-teacher-material-grid article { @apply overflow-hidden rounded-[20px] border border-white/10 bg-[#1d2a3e]; }
+    .gc-teacher-material-art { @apply flex min-h-32 items-end justify-between bg-[#26354b] p-5; }
+    .gc-teacher-material-art > span { @apply font-display text-6xl font-extrabold leading-none text-white/15; }
+    .gc-teacher-material-art small { @apply rounded-full border border-white/15 bg-[#172235]/80 px-3 py-1.5 text-xs font-semibold text-white/80; }
+    .gc-teacher-material-copy { @apply p-5; }
+    .gc-teacher-material-copy h3 { @apply mb-1 mt-0 font-display text-lg font-bold; }
+    .gc-teacher-material-copy p { @apply mb-4 mt-0 text-sm text-white/60; }
+    .gc-teacher-material-copy button { @apply rounded-full px-4 py-2.5 text-sm; }
+    .gc-teacher-schedule-list { @apply flex flex-col; }
+    .gc-teacher-schedule-list article { @apply grid items-center gap-4 border-t border-white/10 py-5 sm:grid-cols-[160px_minmax(0,1fr)_auto]; }
+    .gc-teacher-schedule-day { @apply flex items-center gap-3; }
+    .gc-teacher-schedule-day span { @apply min-w-20 rounded-xl bg-[#26354b] px-3 py-2 text-center text-sm font-semibold text-blue-200; }
+    .gc-teacher-schedule-day strong { @apply text-sm font-semibold; }
+    .gc-teacher-schedule-course { @apply flex min-w-0 flex-col gap-1; }
+    .gc-teacher-schedule-course strong { @apply truncate text-sm font-semibold; }
+    .gc-teacher-schedule-course span { @apply text-xs text-white/55; }
+    .gc-teacher-schedule-list article > button { @apply justify-self-start rounded-xl border border-white/15 bg-transparent px-3 py-2 text-xs font-semibold text-white/75 hover:bg-white/5 sm:justify-self-end; }
+    .gc-teacher-roster .gc-roster-table { @apply min-w-[520px]; }
+    .gc-teacher-roster .gc-roster-table th { @apply text-xs font-semibold uppercase tracking-wide text-white/45; }
+    .gc-teacher-roster .gc-roster-table td { @apply py-4; }
+    .gc-roster-student { @apply inline-flex items-center gap-3 font-semibold text-white; }
+    .gc-roster-student i { @apply grid h-9 w-9 place-items-center rounded-full bg-[#3653c7] not-italic text-sm font-bold; }
+    .gc-teacher-loading { @apply rounded-2xl bg-[#1e293b] px-5 py-8 text-center text-sm text-white/65; }
+    .gc-teacher-empty { @apply rounded-[20px] border border-dashed border-white/15 bg-[#1e293b] p-6; }
+    .gc-teacher-empty h2 { @apply mb-2 mt-0 font-display text-xl font-bold; }
+    .gc-teacher-empty p { @apply mb-4 mt-0 text-sm leading-6 text-white/65; }
     .gc-teacher-lessons { @apply rounded-[22px] border border-white/10 bg-[#172235] p-5 md:p-7; }
     .gc-teacher-lessons > header { @apply mb-5; }
     .gc-teacher-lessons h2 { @apply mb-1 mt-0 font-display text-2xl font-bold; }
@@ -354,9 +465,6 @@
     .gc-teacher-lessons .gc-dashboard-grid p { @apply mb-0 mt-0 text-sm text-white/65; }
     .gc-teacher-lessons .gc-dashboard-grid button { @apply inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold; }
     .gc-teacher-lessons .gc-dashboard-grid button span { @apply text-base; }
-    @media (max-width: 900px) {
-        .gc-teacher-dashboard > .gc-teacher-schedule, .gc-teacher-dashboard > .gc-teacher-roster { grid-column: 1 / -1; }
-    }
     .gc-student-heading { @apply mb-6; }
     .gc-student-heading h1 { @apply mb-2 mt-2 font-display text-4xl font-bold; }
     .gc-student-heading p { @apply m-0 text-white/60; }
