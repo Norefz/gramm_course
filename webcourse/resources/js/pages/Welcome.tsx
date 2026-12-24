@@ -72,6 +72,7 @@ function CourseCover({ course, width = 700 }: { course: Pick<Course, 'image' | '
 export default function Welcome({ laravelVersion, courses: courseRecords = [] }: Props) {
     const [page, setPage] = useState('home');
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
+    const [openFaq, setOpenFaq] = useState<number | null>(null);
     const [activeTags, setActiveTags] = useState<string[]>([]);
     const [search, setSearch] = useState('');
     const [filtersReady, setFiltersReady] = useState(false);
@@ -176,6 +177,27 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     useEffect(() => {
         fetch('/api/me').then((response) => response.json()).then((data) => setUser(data.user ?? null)).catch(() => setUser(null));
     }, []);
+
+    useEffect(() => {
+        if (page !== 'home') return;
+        const sections = document.querySelectorAll<HTMLElement>('.gc-home-catalog, .gc-home-curriculum, .gc-home-faq, .gc-home-close');
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
+
+        sections.forEach((section) => {
+            section.classList.add('gc-reveal');
+            observer.observe(section);
+        });
+
+        return () => observer.disconnect();
+    }, [page]);
 
     useEffect(() => {
         const readFilters = () => {
@@ -317,21 +339,76 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
 
                 <section className="gc-home-faq" aria-labelledby="gc-home-faq-title">
                     <h2 id="gc-home-faq-title">Sebelum memilih kelas</h2>
-                    <details><summary>Apa saja yang bisa saya lihat sebelum mendaftar?</summary><p>Detail kursus memuat fokus belajar, pengajar, jadwal, dan harga. {homeCurriculumCourse?.lesson_titles?.length ? 'Halaman ini juga menampilkan cuplikan judul materi.' : 'Hasil belajar kursus ditampilkan sebelum kamu mendaftar.'}</p></details>
-                    <details><summary>Kapan materi lengkap bisa diakses?</summary><p>Materi lengkap tersedia setelah pendaftaran kursus tercatat di akunmu.</p></details>
-                    <details><summary>Bagaimana kalau saya masih membandingkan beberapa kelas?</summary><p>Buka detail tiap kursus untuk melihat hasil belajar, jadwal, dan harga sebelum menentukan pilihan.</p></details>
+                    {[
+                        ['Apa saja yang bisa saya lihat sebelum mendaftar?', <>Detail kursus memuat fokus belajar, pengajar, jadwal, dan harga. {homeCurriculumCourse?.lesson_titles?.length ? 'Halaman ini juga menampilkan cuplikan judul materi.' : 'Hasil belajar kursus ditampilkan sebelum kamu mendaftar.'}</>],
+                        ['Kapan materi lengkap bisa diakses?', <>Materi lengkap tersedia setelah pendaftaran kursus tercatat di akunmu.</>],
+                        ['Bagaimana kalau saya masih membandingkan beberapa kelas?', <>Buka detail tiap kursus untuk melihat hasil belajar, jadwal, dan harga sebelum menentukan pilihan.</>],
+                    ].map(([question, answer], index) => {
+                        const isOpen = openFaq === index;
+                        const panelId = `gc-home-faq-answer-${index}`;
+                        return <div className={`gc-home-faq-item ${isOpen ? 'open' : ''}`} key={question as string}>
+                            <button className="gc-home-faq-question" type="button" aria-expanded={isOpen} aria-controls={panelId} onClick={() => setOpenFaq(isOpen ? null : index)}>
+                                {question as string}<span aria-hidden="true">+</span>
+                            </button>
+                            <div className="gc-home-faq-answer" id={panelId} aria-hidden={!isOpen} inert={!isOpen}>
+                                <div><p>{answer}</p></div>
+                            </div>
+                        </div>;
+                    })}
                 </section>
 
                 <section className="gc-home-close"><div><h2>Sudah tahu skill yang ingin dipelajari?</h2><p>Pilih kelas untuk melihat hasil belajar, jadwal, dan detail lengkap sebelum mendaftar.</p></div><button onClick={() => nav('course')}>Pilih kursus <span aria-hidden="true">↗</span></button></section>
             </main>}
 
-            {page === 'course' && <main className="gc-catalog"><h1>Jelajahi kursus</h1><label className="gc-search"><span aria-hidden="true">⌕</span><input aria-label="Cari kursus" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari kursus atau topik" /></label><div className="gc-category-heading"><h2>Kategori</h2><button onClick={() => setActiveTags([])}>Semua kategori</button></div><div className="gc-tags">{categories.map((item) => <button key={item} aria-pressed={activeTags.includes(item)} className={`gc-tag ${item} ${activeTags.includes(item) ? 'selected' : ''}`} onClick={() => setActiveTags((current) => current.includes(item) ? current.filter((tagName) => tagName !== item) : [...current, item])}><TechIcon name={item} />{item.toUpperCase()}</button>)}</div>{activeTags.length > 0 && <p className="gc-filter-summary">Filter: {activeTags.map((item) => item.toUpperCase()).join(' + ')} <button onClick={() => setActiveTags([])}>Hapus filter</button></p>}<h2 className="gc-course-heading">Kursus</h2><div className="gc-course-grid">{filtered.map((course) => <button className="gc-course-card" key={course.id ?? course.title} onClick={() => { setSelected(course); setPage('detail'); }}><div className="gc-card-image"><img src={course.image.startsWith('http') ? course.image : `https://images.unsplash.com/${course.image}?auto=format&fit=crop&w=700&q=80`} alt="" /></div><div className="gc-card-content"><div className="gc-card-title-row"><h3>{course.title}</h3><span>★ {course.rating}</span></div><p>{course.description}</p><div className="gc-card-tags">{course.tags.map((item) => <span className={`gc-tag ${item}`} key={item}><TechIcon name={item} />{item.toUpperCase()}</span>)}</div><div className="gc-card-price">{money(course.price)} <small>oleh {course.teacher}</small></div></div></button>)}</div>{filtered.length === 0 && <p className="gc-empty">Kursus tidak ditemukan.</p>}</main>}
+            {page === 'course' && <main className="gc-catalog">
+                <header className="gc-catalog-header">
+                    <div><h1>Temukan kelas untuk skill berikutnya.</h1><p>Bandingkan topik, materi, jadwal, dan harga sebelum memilih.</p></div>
+                    <label className="gc-search"><span aria-hidden="true">⌕</span><input aria-label="Cari kursus" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari kursus atau topik" /></label>
+                </header>
+                <section className="gc-catalog-filters" aria-labelledby="gc-category-title">
+                    <div className="gc-category-heading"><h2 id="gc-category-title">Cari berdasarkan topik</h2><button className={activeTags.length === 0 ? 'active' : ''} onClick={() => setActiveTags([])} aria-pressed={activeTags.length === 0}>Semua topik</button></div>
+                    <div className="gc-tags">{categories.map((item) => <button key={item} aria-pressed={activeTags.includes(item)} className={`gc-tag ${item} ${activeTags.includes(item) ? 'selected' : ''}`} onClick={() => setActiveTags((current) => current.includes(item) ? current.filter((tagName) => tagName !== item) : [...current, item])}><TechIcon name={item} />{item}</button>)}</div>
+                    {activeTags.length > 0 && <p className="gc-filter-summary">Topik dipilih: {activeTags.join(', ')} <button onClick={() => setActiveTags([])}>Hapus pilihan</button></p>}
+                </section>
+                <div className="gc-course-heading"><h2>Kursus</h2><span>{filtered.length} {filtered.length === 1 ? 'kelas' : 'kelas'} tersedia</span></div>
+                {filtered.length ? <div className="gc-course-grid">{filtered.map((course) => <button className="gc-course-card" key={course.id ?? course.title} onClick={() => { setSelected(course); setPage('detail'); }}>
+                    <div className="gc-card-image"><CourseCover course={course} /></div>
+                    <div className="gc-card-content">
+                        <div className="gc-card-tags">{course.tags.map((item) => <span className={`gc-tag ${item}`} key={item}><TechIcon name={item} />{item}</span>)}</div>
+                        <div className="gc-card-title-row"><h3>{course.title}</h3><span aria-label={`Rating ${course.rating}`}>★ {course.rating}</span></div>
+                        <p>{course.what_you_learn || course.description}</p>
+                        <div className="gc-card-schedule">{course.schedule_day && course.schedule_time ? `${course.schedule_day} · ${course.schedule_time}` : 'Jadwal tersedia di detail kelas'}<span>{teacherDisplayName(course.teacher)}</span></div>
+                        <div className="gc-card-price"><strong>{money(course.price)}</strong><span>Detail kelas <b aria-hidden="true">↗</b></span></div>
+                    </div>
+                </button>)}</div> : <div className="gc-empty"><h3>Kursus belum ditemukan</h3><p>Coba kata kunci lain atau hapus filter topik.</p><button onClick={() => { setSearch(''); setActiveTags([]); }}>Hapus pencarian dan filter</button></div>}
+            </main>}
 
             {page === 'detail' && selected && <main className="gc-detail"><button className="gc-back" onClick={() => nav('course')}>← Kembali ke course</button><div className="gc-detail-panel"><img src={imageUrl(selected.image, 1000)} alt="" /><div><span className="gc-detail-kicker">GRAMCOURSE · COURSE</span><h1>{selected.title}</h1><p>{selected.long_description || selected.description}</p><div className="gc-detail-instructor"><img src={profileImageUrl(selected.teacher_photo)} alt={`Foto profil ${selected.teacher}`} onError={(event) => { event.currentTarget.src = defaultProfileImage; }} /><span><small>Instruktur</small><strong>{selected.teacher}</strong></span></div>{schedule && <p>Jadwal: {schedule.day} · {schedule.time}</p>}<strong>{money(selected.price)}</strong>{user?.role === 'student' && selected.id && (enrolledIds.includes(selected.id) ? <button className="gc-primary" onClick={() => nav('reader')}>Lanjut belajar</button> : <button className="gc-primary" onClick={() => { setPaymentMethod(''); setTermsAccepted(false); setCheckoutOpen(true); }}>Beli Course</button>)}{!user && <button className="gc-primary" onClick={() => { setAuthMode('login'); setLoginOpen(true); }}>Login untuk membeli</button>}{user && user.role !== 'student' && <p>Course ini hanya dapat dibeli oleh akun student.</p>}</div></div>{learningPoints(selected.what_you_learn).length > 0 && <section className="gc-detail-lessons gc-learning-outcomes"><h2>Yang Akan Dipelajari</h2><ol>{learningPoints(selected.what_you_learn).map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ol></section>}<section className="gc-detail-lessons"><h2>Materi Kursus</h2>{lessonState === 'loading' && <p>Memuat materi…</p>}{lessonState === 'locked' && <div className="gc-locked"><p>Materi lengkap tersedia untuk student yang sudah terdaftar di kursus ini.</p>{user?.role === 'student' && selected.id && <button className="gc-primary" onClick={() => { setPaymentMethod(''); setTermsAccepted(false); setCheckoutOpen(true); }}>Daftar dan mulai belajar</button>}</div>}{lessonState === 'error' && <p>Materi gagal dimuat. Coba buka ulang halaman detail kursus.</p>}{lessonState === 'ready' && (detailLessons.length ? <><div className="gc-lesson-list">{detailLessons.map((lesson, index) => <button key={lesson.id} onClick={() => { setActiveLessonId(lesson.id); nav('reader'); }}><span>{String(index + 1).padStart(2, '0')}</span><span><strong>{lesson.title}</strong><small>{lesson.description}</small></span><b>Belajar →</b></button>)}</div>{!enrolledIds.includes(selected.id ?? -1) && user?.role !== 'teacher' && user?.role !== 'admin' && <p className="gc-muted">Daftar kursus untuk membuka isi materi dan video.</p>}</> : <p>Belum ada materi untuk kursus ini.</p>)}</section></main>}
 
             {page === 'reader' && selected && <main className="gc-reader-wrap"><button className="gc-back" onClick={() => nav('detail')}>← Kembali ke detail kursus</button><header className="gc-reader-heading"><span>SEDANG BELAJAR</span><h1>{selected.title}</h1></header>{lessonState === 'locked' ? <section className="gc-reader-empty"><h2>Materi terkunci</h2><p>Akses materi ini hanya tersedia untuk student terdaftar, teacher pemilik kursus, dan admin.</p></section> : detailLessons.length === 0 ? <section className="gc-reader-empty"><h2>{lessonState === 'loading' ? 'Memuat materi…' : 'Materi belum tersedia'}</h2><p>{lessonState === 'error' ? 'Materi gagal dimuat. Kembali ke detail dan coba lagi.' : 'Pengajar belum menambahkan materi untuk kursus ini.'}</p></section> : <div className="gc-reader"><aside className="gc-reader-sidebar"><h2>Daftar Materi <small>{detailLessons.length} bagian</small></h2>{detailLessons.map((lesson, index) => <button key={lesson.id} className={activeLessonId === lesson.id ? 'selected' : ''} onClick={() => setActiveLessonId(lesson.id)}><span>{String(index + 1).padStart(2, '0')}</span>{lesson.title}</button>)}</aside>{(() => { const lesson = detailLessons.find((item) => item.id === activeLessonId) ?? detailLessons[0]; const video = lesson.video_url?.trim(); const youtubeId = video?.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/)?.[1]; const safeVideo = video?.startsWith('https://') ? video : ''; return <article className="gc-reader-content">{youtubeId && <div className="gc-video"><iframe src={`https://www.youtube-nocookie.com/embed/${youtubeId}`} title={`Video: ${lesson.title}`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>}{safeVideo && !youtubeId && <video className="gc-video-file" controls src={safeVideo}>Browser tidak mendukung pemutaran video.</video>}<span className="gc-detail-kicker">MATERI {String(detailLessons.indexOf(lesson) + 1).padStart(2, '0')}</span><h2>{lesson.title}</h2>{lesson.description && <p className="gc-reader-description">{lesson.description}</p>}<div className="gc-material">{lesson.material || 'Belum ada isi materi.'}</div><footer><button disabled={detailLessons.indexOf(lesson) === 0} onClick={() => setActiveLessonId(detailLessons[detailLessons.indexOf(lesson) - 1]?.id)}>← Materi sebelumnya</button><button disabled={detailLessons.indexOf(lesson) === detailLessons.length - 1} onClick={() => setActiveLessonId(detailLessons[detailLessons.indexOf(lesson) + 1]?.id)}>Materi berikutnya →</button></footer></article>; })()}</div>}</main>}
 
-            {page === 'about' && <main className="gc-about"><section><h1>Tentang GramCourse</h1><p>Membantu kamu belajar skill digital dengan cara yang lebih mudah, modern, dan terstruktur.</p></section><article><h2>Visi Kami</h2><p>GramCourse hadir dengan misi untuk membuat belajar teknologi menjadi lebih accessible, terarah, dan menyenangkan. Kami percaya setiap orang bisa belajar skill digital, asalkan diberikan panduan yang tepat.</p></article><article><h2>Cerita Kami</h2><p>Berawal dari kesulitan banyak orang dalam menemukan course yang jelas, rapi, dan mudah dipahami, GramCourse dibuat untuk memberikan pengalaman belajar terbaik melalui materi terstruktur, contoh nyata, dan mentor profesional.</p></article><h2 className="gc-section-title">Tim Kami</h2><div className="gc-team">{[['Rizal', 'Founder & Lead Instructor', '12'], ['Sarah', 'UI/UX Mentor', '5'], ['Budi', 'Full-Stack Developer', '32']].map(([name, role, image]) => <article key={name}><img src={`https://i.pravatar.cc/150?img=${image}`} alt="" /><h3>{name}</h3><p>{role}</p></article>)}</div></main>}
+            {page === 'about' && <main className="gc-about">
+                <section className="gc-about-hero">
+                    <div className="gc-about-copy">
+                        <h1>Belajar skill digital dengan arah yang jelas.</h1>
+                        <p>GramCourse membantumu memahami isi kelas sebelum mendaftar: topik, materi, pengajar, jadwal, dan harga.</p>
+                        <button type="button" onClick={() => nav('course')}>Jelajahi kursus <span aria-hidden="true">↗</span></button>
+                    </div>
+                    <div className="gc-about-process">
+                        <h2>Dari ingin belajar sampai mulai kelas</h2>
+                        <ol>
+                            <li><span>01</span><div><h3>Pilih topik</h3><p>Temukan kelas dari bidang yang ingin kamu pelajari.</p></div></li>
+                            <li><span>02</span><div><h3>Cek isi kelas</h3><p>Lihat hasil belajar, materi, pengajar, jadwal, dan biaya.</p></div></li>
+                            <li><span>03</span><div><h3>Daftar dan belajar</h3><p>Setelah terdaftar, buka materi kelas dari akunmu.</p></div></li>
+                        </ol>
+                    </div>
+                </section>
+                <section className="gc-about-categories" aria-labelledby="gc-about-categories-title">
+                    <div><h2 id="gc-about-categories-title">Mulai dari bidang yang kamu cari.</h2><p>Kategori yang tersedia di katalog saat ini.</p></div>
+                    <div className="gc-about-category-list">{categories.length ? categories.map((category) => <span className={`gc-about-category ${category}`} key={category}><TechIcon name={category} />{category}</span>) : <p>Kategori kursus akan tampil di sini setelah tersedia.</p>}</div>
+                    <button type="button" onClick={() => nav('course')}>Lihat semua kursus</button>
+                </section>
+            </main>}
 
             {page === 'mycourse' && user?.role === 'student' && <main className="gc-dashboard gc-student-dashboard">
                 <header className="gc-student-heading"><div><span className="gc-detail-kicker">RUANG BELAJAR</span><h1>My Course</h1><p>Kursus yang kamu ikuti dan waktu kelas yang sudah dijadwalkan.</p></div></header>
