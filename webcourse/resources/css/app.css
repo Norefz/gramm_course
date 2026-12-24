@@ -15,14 +15,14 @@
 @layer base {
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body { margin: 0; min-height: 100vh; overflow-x: hidden; background: #1e293b; color: #fff; font-family: Outfit, sans-serif; }
+    body { margin: 0; min-height: 100vh; overflow-x: clip; background: #1e293b; color: #fff; font-family: Outfit, sans-serif; }
     button, input { font: inherit; }
     button { cursor: pointer; }
 }
 
 @layer components {
-    .gramcourse { @apply min-h-screen bg-course pt-[75px] text-white; }
-    .gc-navbar { @apply fixed left-0 top-0 z-40 h-[75px] w-full bg-navbar shadow-[0_4px_12px_rgba(0,0,0,.2)]; }
+    .gramcourse { @apply min-h-screen bg-course text-white; }
+    .gc-navbar { @apply sticky top-0 z-40 h-16 w-full bg-navbar shadow-[0_4px_12px_rgba(0,0,0,.2)]; }
     .gc-navbar-inner { @apply mx-auto flex h-full w-full max-w-[1410px] items-center justify-between px-5 md:px-8; }
     .gc-logo { @apply border-0 bg-transparent p-0 font-display text-[26px] font-bold text-white md:text-[30px]; }
     .gc-nav { @apply flex items-center gap-3 font-sans text-xs md:gap-10 md:text-lg; }
@@ -67,7 +67,6 @@
     .gc-handbill { @apply mx-4 mt-5 overflow-hidden md:mx-7 md:mt-8; background: #172235; color: #fff; border: 1px solid rgb(255 255 255 / 8%); border-radius: 30px; }
     .gc-handbill-grid { @apply grid items-center gap-9 px-5 py-7 sm:px-8 sm:py-9 md:grid-cols-[.9fr_1.1fr] md:gap-10 md:px-12 md:py-12 xl:gap-14 xl:px-16; }
     .gc-handbill-copy { @apply min-w-0; }
-    .gc-home-eyebrow { @apply mb-4 mt-0 text-sm font-semibold; color: #9cafff; }
     .gc-handbill-copy h1 { @apply mb-0 mt-0 max-w-[610px] font-display text-[clamp(3rem,5.3vw,5.1rem)] font-extrabold leading-[.96] tracking-[-.045em]; }
     .gc-handbill-intro { @apply mb-0 mt-6 max-w-[490px] text-base leading-7 text-white/85 sm:text-lg; }
     .gc-handbill-actions { @apply mt-7 flex flex-wrap items-center gap-3; }
@@ -80,17 +79,19 @@
     .gc-hero-featured > .gc-course-cover-image, .gc-hero-secondary-course > .gc-course-cover-image { @apply h-full w-full object-cover; }
     .gc-hero-featured::after { content: ''; @apply pointer-events-none absolute inset-0; background: linear-gradient(180deg, transparent 42%, rgb(9 18 36 / 88%) 100%); }
     .gc-hero-image-caption { @apply absolute bottom-0 left-0 z-10 flex w-full flex-col gap-2 p-4 sm:p-5; }
-    .gc-hero-image-caption > span { @apply text-xs font-semibold text-white/80; }
+    .gc-hero-image-caption > span { @apply line-clamp-2 text-xs leading-5 text-white/85 sm:text-sm; }
     .gc-hero-image-caption strong { @apply font-display text-xl font-bold leading-tight sm:text-2xl; }
+    .gc-hero-image-caption b { @apply mt-1 text-sm font-bold; color: #f5d64c; }
     .gc-hero-side { @apply grid min-h-0 grid-rows-[1.02fr_.88fr] gap-3 sm:gap-4; }
     .gc-hero-secondary-course { @apply relative min-h-[185px] overflow-hidden rounded-[22px] border-0 p-0 text-left; background: #1f4fa3; color: #fff; }
     .gc-hero-secondary-course::after { content: ''; @apply pointer-events-none absolute inset-0; background: linear-gradient(180deg, transparent 25%, rgb(9 18 36 / 85%) 100%); }
     .gc-hero-secondary-course > span { @apply absolute bottom-0 left-0 z-10 p-4 text-sm font-bold leading-snug sm:text-base; }
-    .gc-hero-course-note { @apply min-h-[160px] overflow-hidden rounded-[22px]; background: #3653c7; color: #fff; }
+    .gc-hero-course-note { @apply min-h-[180px] overflow-hidden rounded-[22px]; background: #3653c7; color: #fff; }
     .gc-hero-course-note > button { @apply flex h-full w-full flex-col items-start justify-between gap-3 border-0 bg-transparent p-4 text-left sm:p-5; color: inherit; }
-    .gc-hero-note-rating { @apply text-sm font-bold; color: #f5d64c; }
     .gc-hero-course-note strong { @apply line-clamp-2 font-display text-lg font-bold leading-tight sm:text-xl; }
-    .gc-hero-course-note > button > span:last-child { @apply text-sm font-semibold text-white/90; }
+    .gc-hero-course-note > button > span { @apply line-clamp-2 text-xs leading-5 text-white/85 sm:text-sm; }
+    .gc-hero-course-note > button > .gc-hero-schedule { @apply text-white; }
+    .gc-hero-course-note > button > b { @apply text-sm font-bold; color: #f5d64c; }
     .gc-hero-detail-card { @apply flex h-full min-h-[160px] flex-col justify-between gap-4 rounded-[22px] bg-[#3653c7] p-4 sm:p-5; color: #fff; }
     .gc-hero-detail-card > span { @apply text-sm font-semibold; color: #f5d64c; }
     .gc-hero-detail-card strong { @apply max-w-xs font-display text-lg font-bold leading-snug; }
@@ -117,29 +118,52 @@
     .gc-home-course:hover { transform: translateY(-3px); }
     .gc-home-course-image { @apply relative overflow-hidden; height: 190px; background: #1e293b; }
     .gc-home-course-image img { @apply h-full w-full object-cover; }
-    .gc-home-course-image > span { @apply absolute left-3 top-3 flex h-9 w-9 items-center justify-center text-xs font-bold; background: #f5d64c; color: #172235; }
     .gc-home-course-copy { @apply flex min-h-[235px] flex-col p-4 sm:p-5; }
     .gc-home-course-tags { @apply flex flex-wrap gap-2; }
-    .gc-home-course-tags span { @apply rounded-md bg-[#172235] px-2 py-1 text-[10px] font-bold uppercase text-white; }
+    .gc-home-course-tags span { @apply inline-flex items-center gap-2 rounded-md bg-[#172235] px-2.5 py-1.5 text-[10px] font-bold uppercase text-white; }
+    .gc-home-course-tags svg { @apply h-[18px] w-[18px] shrink-0; }
+    .gc-home-course-tags .html svg { color: #ff795d; }
+    .gc-home-course-tags .css svg { color: #6cb8ff; }
+    .gc-home-course-tags .react svg { color: #9be7ff; }
+    .gc-home-course-tags .php svg { color: #bdc4ff; }
+    .gc-home-course-tags .vue svg { color: #78e0a5; }
+    .gc-home-course-tags .sql svg { color: #70ddd0; }
+    .gc-home-course-tags .data svg { color: #91e8ff; }
+    .gc-home-course-tags .design svg, .gc-home-course-tags .figma svg { color: #ff9c83; }
     .gc-home-course h3 { @apply mb-0 mt-3 font-display text-xl font-bold leading-tight; }
     .gc-home-course-copy > p { @apply mb-5 mt-2 line-clamp-3 text-sm leading-5; }
     .gc-home-course-meta { @apply mt-auto flex flex-wrap items-end justify-between gap-2 border-t border-white/20 pt-3; }
     .gc-home-course-meta strong { @apply text-base; color: #f5d64c; }
     .gc-home-course-meta span { @apply text-xs text-white/75; }
-    .gc-home-benefits { @apply mx-4 mt-5 px-5 py-8 sm:px-8 md:mx-7 md:mt-7 md:px-12 md:py-11; color: #f3ead8; }
-    .gc-home-benefits .gc-home-eyebrow, .gc-home-close .gc-home-eyebrow { color: #f5d64c; }
     .gc-home-catalog-note { @apply mt-0 max-w-2xl text-base leading-7 text-white/80; }
-    .gc-home-benefits .gc-home-section-head h2 { @apply max-w-[720px]; }
-    .gc-home-benefit-list { @apply grid gap-x-8 md:grid-cols-3; }
-    .gc-home-benefit-list article { @apply flex gap-4 border-t border-white/30 py-5; }
-    .gc-home-benefit-list article > span { @apply shrink-0 font-display text-lg font-bold; color: #f5d64c; }
-    .gc-home-benefit-list h3 { @apply mb-1 mt-0 font-display text-lg font-bold; }
-    .gc-home-benefit-list p { @apply mb-0 mt-1 max-w-[330px] text-sm leading-6 text-white/80; }
+    .gc-home-course-schedule { @apply mb-3 line-clamp-2 text-xs font-medium text-white/80; }
     .gc-home-close { @apply mx-4 mt-5 flex flex-col items-start justify-between gap-6 rounded-[26px] px-5 py-8 sm:px-8 md:mx-7 md:mt-7 md:flex-row md:items-center md:px-12 md:py-10; background: #3653c7; color: #fff; }
     .gc-home-close h2 { @apply mb-0 mt-0 max-w-2xl font-display text-3xl font-extrabold leading-tight sm:text-4xl; }
-    .gc-home-close p:not(.gc-home-eyebrow) { @apply mb-0 mt-3 text-sm leading-6 text-white; }
+    .gc-home-close p { @apply mb-0 mt-3 text-sm leading-6 text-white; }
     .gc-home-close > button { @apply inline-flex shrink-0 items-center gap-3 rounded-xl border-2 border-white/60 px-4 py-3 text-sm font-bold; background: #fff; color: #1e293b; }
     .gc-home-close > button span { @apply text-lg; }
+    .gc-home-curriculum { @apply mx-4 mt-8 grid gap-7 rounded-[28px] border border-white/10 bg-[#26354b] p-5 text-white sm:p-7 md:mx-7 md:mt-12 md:grid-cols-[.9fr_1.1fr] md:items-center md:gap-10 md:p-9 lg:p-11; }
+    .gc-home-curriculum-copy h2, .gc-home-faq h2 { @apply mb-0 mt-0 max-w-2xl font-display text-3xl font-extrabold leading-tight sm:text-4xl; }
+    .gc-home-curriculum-copy h3 { @apply mb-0 mt-5 font-display text-xl font-bold sm:text-2xl; }
+    .gc-home-curriculum-copy > p { @apply mb-0 mt-3 max-w-xl text-base leading-7 text-white/85; }
+    .gc-home-curriculum-meta { @apply mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/80; }
+    .gc-home-curriculum-meta strong { @apply font-bold; color: #f5d64c; }
+    .gc-home-curriculum-copy > button { @apply mt-6 rounded-full border-0 bg-[#2563eb] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-blue-700; }
+    .gc-home-lesson-panel { @apply rounded-[22px] bg-[#1e293b] px-5 py-4 sm:px-6 sm:py-5; }
+    .gc-home-lesson-panel h3 { @apply mb-2 mt-0 font-display text-base font-bold text-white/75; }
+    .gc-home-lesson-preview { @apply m-0 flex list-none flex-col p-0; }
+    .gc-home-lesson-preview li { @apply relative border-b border-white/10 py-3 pl-5 font-display text-base font-semibold leading-snug sm:text-lg; }
+    .gc-home-lesson-preview li::before { content: ''; @apply absolute left-0 top-[1.35rem] h-2 w-2 rounded-full bg-[#f5d64c]; }
+    .gc-home-lesson-preview li:last-child { @apply border-b-0 pb-1; }
+    .gc-home-faq { @apply mx-4 mt-8 px-2 py-8 text-white sm:px-4 md:mx-7 md:mt-12 md:px-5 md:py-10; }
+    .gc-home-faq h2 { @apply mb-6; }
+    .gc-home-faq details { @apply border-t border-white/20 py-4; }
+    .gc-home-faq details:last-child { @apply border-b; }
+    .gc-home-faq summary { @apply cursor-pointer list-none pr-8 font-semibold sm:text-lg; }
+    .gc-home-faq summary::-webkit-details-marker { display: none; }
+    .gc-home-faq summary::after { content: '+'; @apply float-right -mr-8 text-xl font-normal; color: #f5d64c; }
+    .gc-home-faq details[open] summary::after { content: '−'; }
+    .gc-home-faq details p { @apply mb-0 mt-3 max-w-3xl text-sm leading-6 text-white/80; }
     .gc-home-no-courses { @apply rounded-2xl border-2 border-dashed border-white/30 p-6 text-white; }
     .gc-home-route .gc-footer { @apply text-white/85; }
     .gc-home-route .gc-footer span:first-child { color: #f5d64c; }
@@ -158,8 +182,9 @@
         .gc-hero-collage { @apply grid-cols-1; }
         .gc-hero-featured { @apply min-h-[320px]; }
         .gc-hero-side { @apply grid-cols-2 grid-rows-none; }
-        .gc-hero-secondary-course, .gc-hero-course-note { @apply min-h-[150px]; }
-        .gc-home-catalog, .gc-home-benefits, .gc-home-close { @apply mx-3 mt-4; }
+        .gc-hero-secondary-course { @apply min-h-[150px]; }
+        .gc-hero-course-note { @apply min-h-[180px]; }
+        .gc-home-catalog, .gc-home-close, .gc-home-curriculum, .gc-home-faq { @apply mx-3 mt-4; }
         .gc-home-course-image { height: 175px; }
         .gc-home-course-copy { min-height: 0; }
     }
@@ -167,7 +192,7 @@
         .gc-hero-side { @apply grid-cols-1; }
         .gc-hero-secondary-course, .gc-hero-course-note { @apply min-h-[170px]; }
     }
-    .gc-catalog { @apply mx-auto min-h-[calc(100vh-75px)] max-w-[1400px] px-6 py-12 text-white md:px-10 lg:pl-[200px]; }
+    .gc-catalog { @apply mx-auto min-h-[calc(100vh-64px)] max-w-[1400px] px-6 py-12 text-white md:px-10 lg:pl-[200px]; }
     .gc-catalog > h1 { @apply mb-6 font-display text-4xl font-bold; }
     .gc-search { @apply mb-12 flex max-w-[400px] items-center gap-3 rounded-lg border border-slate-600 bg-gray-700 px-4 py-3 text-white/85; }
     .gc-search input { @apply w-full border-0 bg-transparent text-base text-white outline-none placeholder:text-white/70; }
@@ -197,7 +222,7 @@
     .gc-card-price { @apply flex items-center justify-between border-t border-white/15 pt-3 text-sm font-semibold; }
     .gc-card-price small { @apply text-xs font-normal text-white/70; }
     .gc-empty { @apply py-10 text-center text-white/70; }
-    .gc-detail { @apply mx-auto min-h-[calc(100vh-75px)] max-w-[1200px] px-6 py-12; }
+    .gc-detail { @apply mx-auto min-h-[calc(100vh-64px)] max-w-[1200px] px-6 py-12; }
     .gc-back { @apply mb-6 border-0 bg-transparent text-white hover:text-blue-300; }
     .gc-detail-panel { @apply grid overflow-hidden rounded-[25px] bg-[#1f4fa3] md:grid-cols-2; }
     .gc-detail-panel > img { @apply h-full min-h-64 w-full object-cover; }
@@ -228,7 +253,7 @@
     .gc-lesson-list b { @apply text-sm text-blue-300; }
     .gc-muted { @apply text-sm text-white/55; }
     .gc-locked { @apply flex flex-wrap items-center justify-between gap-4; }
-    .gc-reader-wrap { @apply mx-auto min-h-[calc(100vh-75px)] max-w-[1400px] px-5 py-8 md:px-8; }
+    .gc-reader-wrap { @apply mx-auto min-h-[calc(100vh-64px)] max-w-[1400px] px-5 py-8 md:px-8; }
     .gc-reader-heading { @apply mb-6 border-b border-white/10 pb-5; }
     .gc-reader-heading > span { @apply text-xs font-bold tracking-[.18em] text-blue-300; }
     .gc-reader-heading h1 { @apply mb-0 mt-2 font-display text-3xl font-bold md:text-4xl; }
@@ -272,7 +297,7 @@
     .gc-receipt-close { @apply mt-3 border-0 px-0 text-sm text-white/55; }
     .gc-user-avatar { @apply h-9 w-9 shrink-0 rounded-full border-2 border-white/80 object-cover; }
     .gc-user-name { @apply hidden max-w-28 truncate text-sm text-white/90 md:block; }
-    .gc-dashboard { @apply mx-auto min-h-[calc(100vh-75px)] max-w-[1200px] px-6 py-12; }
+    .gc-dashboard { @apply mx-auto min-h-[calc(100vh-64px)] max-w-[1200px] px-6 py-12; }
     .gc-dashboard > h1 { @apply mb-8 font-display text-4xl font-bold; }
     .gc-student-heading { @apply mb-6; }
     .gc-student-heading h1 { @apply mb-2 mt-2 font-display text-4xl font-bold; }

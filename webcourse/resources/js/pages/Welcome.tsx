@@ -1,9 +1,9 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 
-interface CourseRecord { id: number; title: string; description: string; thumbnail: string; rating: number; price: number; tags: string | null; teacher: string | null; teacher_id?: number | null }
+interface CourseRecord { id: number; title: string; description: string; thumbnail: string; rating: number; price: number; tags: string | null; teacher: string | null; what_you_learn?: string | null; schedule_day?: string | null; schedule_time?: string | null; lesson_titles?: string | null; teacher_id?: number | null }
 interface Props { laravelVersion: string; courses?: CourseRecord[] }
-type Course = { id?: number; title: string; description: string; long_description?: string | null; what_you_learn?: string | null; teacher: string; teacher_photo?: string | null; category: string; price: number; rating: string | number; image: string; tags: string[]; can_manage?: boolean };
+type Course = { id?: number; title: string; description: string; long_description?: string | null; what_you_learn?: string | null; schedule_day?: string | null; schedule_time?: string | null; lesson_titles?: string[]; teacher: string; teacher_photo?: string | null; category: string; price: number; rating: string | number; image: string; tags: string[]; can_manage?: boolean };
 type Lesson = { id: number; title: string; description: string; material: string; video_url?: string | null };
 type TeacherCourseSummary = { id: number; title: string; price?: number; students?: number; schedule_day?: string | null; schedule_time?: string | null };
 type TeacherStudent = { student: string; course: string; purchase_date: string };
@@ -41,7 +41,7 @@ const imageUrl = (image: string, width = 700) => image.startsWith('http') ? imag
 function TechIcon({ name }: { name: string }) {
     const common = { width: 19, height: 19, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const };
     if (name === 'html' || name === 'css') return <svg {...common}><path d="m5 3 1.3 16L12 21l5.7-2L19 3H5Z" /><path d="M8 7h8l-.4 3H9l.3 3h6l-.4 3-2.9 1-2.8-1-.2-1.5" /></svg>;
-    if (name === 'js') return <svg {...common} stroke="none"><rect x="3" y="3" width="18" height="18" rx="2" fill="#1e293b" /><text x="5" y="16.5" fill="#f7df1e" fontSize="9" fontWeight="900">JS</text></svg>;
+    if (name === 'js') return <svg {...common} stroke="none"><rect x="3" y="3" width="18" height="18" rx="2" fill="#f7df1e" /><text x="5" y="16.5" fill="#172235" fontSize="9" fontWeight="900">JS</text></svg>;
     if (name === 'php') return <svg {...common}><ellipse cx="12" cy="12" rx="10" ry="6" /><text x="4.5" y="14" fill="currentColor" stroke="none" fontSize="6.5" fontWeight="900">PHP</text></svg>;
     if (name === 'react') return <svg {...common}><ellipse cx="12" cy="12" rx="10" ry="4" /><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)" /><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)" /><circle cx="12" cy="12" r="1.5" fill="currentColor" /></svg>;
     if (name === 'vue') return <svg {...common}><path d="m3 5 9 15 9-15h-5l-4 7-4-7H3Z" /><path d="m8 5 4 7 4-7" /></svg>;
@@ -107,7 +107,7 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     const pageCourses = useMemo(() => {
         return courseRecords.map((record) => {
             const tags = parseTags(record.tags);
-            return { ...record, image: record.thumbnail, teacher: record.teacher ?? 'GramCourse', category: tags[0] ?? 'course', tags };
+            return { ...record, image: record.thumbnail, teacher: record.teacher ?? 'GramCourse', category: tags[0] ?? 'course', lesson_titles: record.lesson_titles?.split('||').map((title) => title.trim()).filter(Boolean) ?? [], tags };
         });
     }, [courseRecords]);
     const categories = useMemo(() => [...new Set(pageCourses.flatMap((course) => course.tags))].sort(), [pageCourses]);
@@ -115,6 +115,7 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
         const publicCourses = pageCourses.filter((course) => course.title !== 'Materi Privat Teacher Kedua');
         return publicCourses.length > 0 ? publicCourses : pageCourses;
     }, [pageCourses]);
+    const homeCurriculumCourse = useMemo(() => homeCourses.find((course) => course.lesson_titles?.length) ?? homeCourses[0], [homeCourses]);
     const filtered = useMemo(() => pageCourses.filter((course) => activeTags.every((item) => course.tags.includes(item)) && `${course.title} ${course.description} ${course.tags.join(' ')}`.toLowerCase().includes(search.trim().toLowerCase())), [activeTags, search, pageCourses]);
     const teacherCourses = user?.role === 'teacher' && dashboard && Array.isArray(dashboard.courses) ? dashboard.courses as TeacherCourseSummary[] : [];
     const teacherStudentCount = teacherCourses.reduce((total, course) => total + (course.students ?? 0), 0);
@@ -269,14 +270,14 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                 <section className="gc-handbill" aria-labelledby="gc-home-title">
                     <div className="gc-handbill-grid">
                         <div className="gc-handbill-copy">
-                            <h1 id="gc-home-title">Belajar skill yang benar-benar kamu pakai.</h1>
-                            <p className="gc-handbill-intro">Pilih topik yang kamu minati, lihat isi kelas dan jadwalnya, lalu belajar lewat materi yang disusun pengajar.</p>
+                            <h1 id="gc-home-title">Belajar skill digital dengan arah yang jelas.</h1>
+                            <p className="gc-handbill-intro">Lihat apa yang akan dipelajari, siapa pengajarnya, berapa harganya, dan kapan kelas berlangsung sebelum mendaftar.</p>
                             <div className="gc-handbill-actions"><button className="gc-handbill-cta" onClick={() => nav('course')}>Jelajahi kursus <span aria-hidden="true">↗</span></button><button className="gc-handbill-secondary" onClick={() => nav('about')}>Tentang GramCourse</button></div>
                         </div>
                         {homeCourses[0] ? <div className="gc-hero-collage">
                             <button className="gc-hero-featured" onClick={() => { setSelected(homeCourses[0]); nav('detail'); }} aria-label={`Lihat kursus ${homeCourses[0].title}`}>
                                 <CourseCover course={homeCourses[0]} width={900} />
-                                <span className="gc-hero-image-caption"><span>{homeCourses[0].tags.slice(0, 2).join(' / ')}</span><strong>{homeCourses[0].title}</strong></span>
+                                <span className="gc-hero-image-caption"><strong>{homeCourses[0].title}</strong><span>{homeCourses[0].what_you_learn || homeCourses[0].description}</span><b>{money(homeCourses[0].price)}</b></span>
                             </button>
                             <div className="gc-hero-side">
                                 {homeCourses[1] ? <button className="gc-hero-secondary-course" onClick={() => { setSelected(homeCourses[1]); nav('detail'); }} aria-label={`Lihat kursus ${homeCourses[1].title}`}>
@@ -285,7 +286,7 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                                 </button> : <div className="gc-hero-detail-card"><span>Mulai belajar</span><strong>Lihat materi dan jadwal sebelum mendaftar.</strong></div>}
                                 <div className="gc-hero-course-note">
                                     {homeCourses[2] ? <button onClick={() => { setSelected(homeCourses[2]); nav('detail'); }} aria-label={`Lihat kursus ${homeCourses[2].title}`}>
-                                        <span className="gc-hero-note-rating">★ {homeCourses[2].rating}</span><strong>{homeCourses[2].title}</strong><span>{money(homeCourses[2].price)}</span>
+                                        <strong>{homeCourses[2].title}</strong><span>{homeCourses[2].what_you_learn || homeCourses[2].description}</span>{homeCourses[2].schedule_day && homeCourses[2].schedule_time && <span className="gc-hero-schedule">{homeCourses[2].schedule_day}, {homeCourses[2].schedule_time}</span>}<b>{money(homeCourses[2].price)}</b>
                                     </button> : <div className="gc-hero-detail-card"><span>Belajar dengan arah</span><strong>Topik, pengajar, harga, dan isi kelas tersedia di setiap detail kursus.</strong></div>}
                                 </div>
                             </div>
@@ -294,16 +295,34 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                 </section>
 
                 <section className="gc-home-catalog" aria-labelledby="gc-home-courses-title">
-                    <header className="gc-home-section-head"><div><p className="gc-home-eyebrow">Kelas lain untuk dijelajahi</p><h2 id="gc-home-courses-title">Pilihan kursus lainnya</h2></div></header>
-                    {homeCourses.length > 1 ? <div className="gc-home-course-grid">{homeCourses.slice(1, 4).map((course, index) => <button className={`gc-home-course gc-home-course-${index + 1}`} key={course.id ?? course.title} onClick={() => { setSelected(course); nav('detail'); }}>
-                        <div className="gc-home-course-image"><CourseCover course={course} /><span>{String(index + 1).padStart(2, '0')}</span></div>
-                        <div className="gc-home-course-copy"><div className="gc-home-course-tags">{course.tags.slice(0, 2).map((tag) => <span key={tag}>{tag}</span>)}</div><h3>{course.title}</h3><p>{course.description}</p><div className="gc-home-course-meta"><strong>{money(course.price)}</strong><span>{teacherDisplayName(course.teacher)}</span></div></div>
+                    <header className="gc-home-section-head"><div><h2 id="gc-home-courses-title">Pilihan kursus lainnya</h2></div></header>
+                    {homeCourses.length > 1 ? <div className="gc-home-course-grid">{homeCourses.slice(1).map((course, index) => <button className={`gc-home-course gc-home-course-${index + 1}`} key={course.id ?? course.title} onClick={() => { setSelected(course); nav('detail'); }}>
+                        <div className="gc-home-course-image"><CourseCover course={course} /></div>
+                        <div className="gc-home-course-copy"><div className="gc-home-course-tags">{course.tags.slice(0, 2).map((tag) => <span className={`gc-home-tech-tag ${tag}`} key={tag}><TechIcon name={tag} />{tag}</span>)}</div><h3>{course.title}</h3><p>{course.what_you_learn || course.description}</p><div className="gc-home-course-schedule">{course.schedule_day && course.schedule_time ? `${course.schedule_day} · ${course.schedule_time} · ${teacherDisplayName(course.teacher)}` : teacherDisplayName(course.teacher)}</div><div className="gc-home-course-meta"><strong>{money(course.price)}</strong><span>Detail kelas</span></div></div>
                     </button>)}</div> : <p className="gc-home-catalog-note">{homeCourses.length ? 'Kursus unggulan sudah ditampilkan di atas. Buka katalog untuk melihat detail kategori dan jadwal.' : 'Belum ada kursus di katalog.'}</p>}
                 </section>
 
-                <section className="gc-home-benefits" aria-labelledby="gc-home-benefits-title"><header className="gc-home-section-head"><div><p className="gc-home-eyebrow">Sebelum mendaftar</p><h2 id="gc-home-benefits-title">Lihat dulu yang kamu butuhkan.</h2></div></header><div className="gc-home-benefit-list"><article><span>01</span><div><h3>Bandingkan topik</h3><p>Gunakan tag untuk menemukan kursus sesuai minat dan skill yang ingin dipelajari.</p></div></article><article><span>02</span><div><h3>Cek rincian kelas</h3><p>Lihat deskripsi, hasil belajar, harga, pengajar, dan jadwal yang tersedia.</p></div></article><article><span>03</span><div><h3>Mulai dari materi</h3><p>Setelah mendaftar, buka materi kursus yang disusun oleh pengajar.</p></div></article></div></section>
+                {homeCurriculumCourse && <section className="gc-home-curriculum" aria-labelledby="gc-home-curriculum-title">
+                    <div className="gc-home-curriculum-copy">
+                        <h2 id="gc-home-curriculum-title">Lihat isi kelas sebelum memilih.</h2>
+                        <h3>{homeCurriculumCourse.title}</h3>
+                        <p>{homeCurriculumCourse.what_you_learn || homeCurriculumCourse.description}</p>
+                        <div className="gc-home-curriculum-meta"><span>{teacherDisplayName(homeCurriculumCourse.teacher)}</span>{homeCurriculumCourse.schedule_day && homeCurriculumCourse.schedule_time && <span>{homeCurriculumCourse.schedule_day} · {homeCurriculumCourse.schedule_time}</span>}<strong>{money(homeCurriculumCourse.price)}</strong></div>
+                        <button onClick={() => { setSelected(homeCurriculumCourse); nav('detail'); }}>Lihat detail kursus</button>
+                    </div>
+                    <div className="gc-home-lesson-panel"><h3>Materi yang dibahas</h3><ul className="gc-home-lesson-preview" aria-label={`Materi ${homeCurriculumCourse.title}`}>
+                        {(homeCurriculumCourse.lesson_titles?.length ? homeCurriculumCourse.lesson_titles : [homeCurriculumCourse.what_you_learn || homeCurriculumCourse.description]).map((title) => <li key={title}>{title}</li>)}
+                    </ul></div>
+                </section>}
 
-                <section className="gc-home-close"><div><p className="gc-home-eyebrow">Langkah berikutnya</p><h2>Temukan kursus untuk tujuan belajarmu.</h2><p>Bandingkan pilihan kelas dan buka detailnya sebelum mendaftar.</p></div><button onClick={() => nav('course')}>Lihat semua kursus <span aria-hidden="true">↗</span></button></section>
+                <section className="gc-home-faq" aria-labelledby="gc-home-faq-title">
+                    <h2 id="gc-home-faq-title">Sebelum memilih kelas</h2>
+                    <details><summary>Apa saja yang bisa saya lihat sebelum mendaftar?</summary><p>Detail kursus memuat fokus belajar, pengajar, jadwal, dan harga. {homeCurriculumCourse?.lesson_titles?.length ? 'Halaman ini juga menampilkan cuplikan judul materi.' : 'Hasil belajar kursus ditampilkan sebelum kamu mendaftar.'}</p></details>
+                    <details><summary>Kapan materi lengkap bisa diakses?</summary><p>Materi lengkap tersedia setelah pendaftaran kursus tercatat di akunmu.</p></details>
+                    <details><summary>Bagaimana kalau saya masih membandingkan beberapa kelas?</summary><p>Buka detail tiap kursus untuk melihat hasil belajar, jadwal, dan harga sebelum menentukan pilihan.</p></details>
+                </section>
+
+                <section className="gc-home-close"><div><h2>Sudah tahu skill yang ingin dipelajari?</h2><p>Pilih kelas untuk melihat hasil belajar, jadwal, dan detail lengkap sebelum mendaftar.</p></div><button onClick={() => nav('course')}>Pilih kursus <span aria-hidden="true">↗</span></button></section>
             </main>}
 
             {page === 'course' && <main className="gc-catalog"><h1>Jelajahi kursus</h1><label className="gc-search"><span aria-hidden="true">⌕</span><input aria-label="Cari kursus" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari kursus atau topik" /></label><div className="gc-category-heading"><h2>Kategori</h2><button onClick={() => setActiveTags([])}>Semua kategori</button></div><div className="gc-tags">{categories.map((item) => <button key={item} aria-pressed={activeTags.includes(item)} className={`gc-tag ${item} ${activeTags.includes(item) ? 'selected' : ''}`} onClick={() => setActiveTags((current) => current.includes(item) ? current.filter((tagName) => tagName !== item) : [...current, item])}><TechIcon name={item} />{item.toUpperCase()}</button>)}</div>{activeTags.length > 0 && <p className="gc-filter-summary">Filter: {activeTags.map((item) => item.toUpperCase()).join(' + ')} <button onClick={() => setActiveTags([])}>Hapus filter</button></p>}<h2 className="gc-course-heading">Kursus</h2><div className="gc-course-grid">{filtered.map((course) => <button className="gc-course-card" key={course.id ?? course.title} onClick={() => { setSelected(course); setPage('detail'); }}><div className="gc-card-image"><img src={course.image.startsWith('http') ? course.image : `https://images.unsplash.com/${course.image}?auto=format&fit=crop&w=700&q=80`} alt="" /></div><div className="gc-card-content"><div className="gc-card-title-row"><h3>{course.title}</h3><span>★ {course.rating}</span></div><p>{course.description}</p><div className="gc-card-tags">{course.tags.map((item) => <span className={`gc-tag ${item}`} key={item}><TechIcon name={item} />{item.toUpperCase()}</span>)}</div><div className="gc-card-price">{money(course.price)} <small>oleh {course.teacher}</small></div></div></button>)}</div>{filtered.length === 0 && <p className="gc-empty">Kursus tidak ditemukan.</p>}</main>}
