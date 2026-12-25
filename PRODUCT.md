@@ -39,8 +39,8 @@ Calon student menelusuri katalog untuk membandingkan topik dan detail kursus seb
 
 ## Evidence on Hand
 
-- Katalog dan data demo: `webcourse/database/seeders/mod.rs`.
-- Implementasi halaman dan alur: `webcourse/resources/js/pages/Welcome.tsx`.
+- Katalog dan data demo: `database/seeders/mod.rs`.
+- Implementasi halaman dan alur: `resources/js/pages/Welcome.tsx`.
 - Tiga testimoni saat ini adalah contoh yang belum memiliki sumber nyata; tampilkan sebagai demo jika dipertahankan.
 
 ## Product Principles

@@ -1,6 +1,6 @@
 # Catatan Sisa Migrasi GramCourse
 
-Tracker ini membandingkan fitur aktif aplikasi PHP dengan implementasi `webcourse/`. Status **Parsial** berarti sebagian alur sudah ada, tetapi belum setara dengan PHP.
+Tracker ini mencatat pemerataan fitur dari aplikasi PHP asal ke aplikasi Laravel Rust di root repository. Source PHP lama sudah dihapus dari branch migrasi ini. Status **Parsial** berarti sebagian alur belum setara dengan perilaku yang tercatat dari aplikasi asal.
 
 ## Fokus awal
 

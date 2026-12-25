@@ -1,37 +1,25 @@
 # GramCourse
 
-Platform kursus digital. Migrasi Laravel Rust berada di `webcourse/`; aplikasi PHP lama masih ada di root sebagai referensi.
-
-## Stack
-
-- Backend: Laravel for Rust 0.4
-- Frontend: React, TypeScript, Inertia, dan Tailwind CSS 4
-- Database: MySQL, nama database `db_course`
+Platform kursus digital berbasis Laravel for Rust, React, Inertia, Tailwind CSS, dan MySQL.
 
 ## Menjalankan aplikasi
 
-Prasyarat: Rust toolchain yang mendukung versi pada `webcourse/Cargo.toml`, Node.js 22.18+ atau 24.11+, dan MySQL.
+Prasyarat: Rust toolchain yang didukung proyek, Node.js 22.18+ atau 24.11+, dan MySQL.
 
-1. Masuk ke aplikasi baru:
-
-   ```sh
-   cd webcourse
-   ```
-
-2. Siapkan environment dan database:
+1. Jika `.env` belum ada, salin konfigurasi contoh:
 
    ```sh
    cp .env.example .env
    ```
 
-   Pastikan MySQL berjalan dan `DATABASE_URL` di `.env` menunjuk ke database `db_course`. Contoh lokal:
+2. Pastikan MySQL berjalan dan `DATABASE_URL` pada `.env` menunjuk ke database `db_course`. Contoh lokal:
 
    ```env
    DB_CONNECTION=mysql
    DATABASE_URL=mysql://root@127.0.0.1:3306/db_course
    ```
 
-   Jika database belum ada, buat `db_course` di MySQL terlebih dahulu.
+   Buat database `db_course` lebih dulu jika belum tersedia.
 
 3. Migrasikan skema dan isi data demo:
 
@@ -40,7 +28,7 @@ Prasyarat: Rust toolchain yang mendukung versi pada `webcourse/Cargo.toml`, Node
    cargo run -- db:seed
    ```
 
-   Seeder demo hanya berjalan saat `APP_ENV=local`, aman dijalankan ulang, dan tidak mengganti password akun yang sudah ada. Ia membuat akun student, admin, serta dua teacher; teacher kedua memiliki kursus privat untuk mengecek pembatasan akses antar teacher.
+   Seeder demo hanya berjalan saat `APP_ENV=local`, aman dijalankan ulang, dan tidak mengganti password akun yang sudah ada.
 
 4. Pasang dependency frontend dan jalankan aplikasi:
 
@@ -49,7 +37,7 @@ Prasyarat: Rust toolchain yang mendukung versi pada `webcourse/Cargo.toml`, Node
    npm run dev
    ```
 
-   `npm run dev` menjalankan server Laravel Rust, queue worker, dan Vite. Buka [http://localhost:8000](http://localhost:8000). Hentikan semua proses dengan `Ctrl+C`.
+   Perintah ini menjalankan server Laravel Rust, queue worker, dan Vite. Buka [http://localhost:8000](http://localhost:8000), lalu hentikan proses dengan `Ctrl+C`.
 
 Untuk membuat build frontend production:
 
@@ -59,43 +47,44 @@ npm run build
 
 ## Akun demo lokal
 
-Ketiga akun menggunakan password `CourseDemo123!`:
+Password akun demo: `CourseDemo123!`.
 
 | Role | Username | Data demo |
 | --- | --- | --- |
 | Student | `demo_student` | Terdaftar pada tiga kursus |
 | Teacher | `demo_teacher` | Memiliki empat kursus, materi, dan jadwal |
-| Teacher kedua | `demo_teacher_other` | Memiliki kursus privat untuk verifikasi batas akses |
+| Teacher kedua | `demo_teacher_other` | Memiliki kursus privat untuk memeriksa batas akses |
 | Admin | `demo_admin` | Bisa mengelola semua kursus dan materi |
 
-Pendaftaran publik hanya menerima role student dan teacher. Admin dibuat melalui seeder; kredensial admin tambahan dapat diatur lewat `ADMIN_USERNAME` dan `ADMIN_PASSWORD` pada `.env` lokal.
+Pendaftaran publik hanya menerima role student dan teacher. Admin dibuat melalui seeder; akun admin tambahan dapat diatur lewat `ADMIN_USERNAME` dan `ADMIN_PASSWORD` pada `.env` lokal.
 
 ## Fitur
 
-- Katalog kursus dari MySQL, pencarian, dan filter kategori berdasarkan tag kursus.
-- Detail kursus, jadwal, materi, dan simulasi enrollment/pembelian tanpa payment gateway.
+- Katalog kursus dari MySQL, pencarian, dan filter kategori berdasarkan tag.
+- Detail kursus, jadwal, materi, dan simulasi enrollment tanpa payment gateway.
 - CRUD kursus, materi, dan jadwal untuk teacher pemilik kursus serta admin.
 - Dashboard student, teacher, dan admin.
-- Login, logout, dan pendaftaran student atau teacher.
+- Login, logout, serta pendaftaran student atau teacher.
 
 ## Akses berdasarkan role
 
 | Role | Akses |
 | --- | --- |
 | Guest | Melihat katalog dan detail kursus; perlu login untuk enrollment atau materi. |
-| Student | Melihat My Course, enrollment, serta materi dari kursus yang sudah diikuti. Tidak dapat mengelola kursus. |
+| Student | Melihat kursus yang diikuti serta materi kursus terdaftar. Tidak dapat mengelola kursus. |
 | Teacher | Mengelola kursus, materi, dan jadwal miliknya; melihat student pada kursusnya. |
-| Admin | Melihat dashboard admin dan mengelola semua kursus, materi, serta jadwal. |
+| Admin | Melihat dashboard admin dan mengelola seluruh kursus, materi, serta jadwal. |
 
-API tetap memeriksa role, kepemilikan kursus, atau enrollment; pembatasan tidak hanya bergantung pada menu di frontend.
+API memeriksa role, kepemilikan kursus, atau enrollment; pembatasan akses tidak hanya bergantung pada menu frontend.
 
 ## Struktur penting
 
-- `webcourse/src/http/handlers/` — handler API dan autentikasi.
-- `webcourse/src/routes/web.rs` — route web dan API aplikasi.
-- `webcourse/database/migrations/` — migrasi MySQL.
-- `webcourse/database/seeders/` — akun dan data demo lokal.
-- `webcourse/resources/js/pages/Welcome.tsx` — UI React/Inertia.
-- `webcourse/resources/css/app.css` — styling Tailwind dan komponen GramCourse.
+- `src/http/handlers/` — handler API dan autentikasi.
+- `src/routes/` — route web dan API.
+- `database/migrations/` — migrasi MySQL.
+- `database/seeders/` — akun dan data demo lokal.
+- `resources/js/pages/Welcome.tsx` — UI React/Inertia.
+- `resources/css/app.css` — Tailwind CSS dan style GramCourse.
+- `project-skills/` — panduan Laravel Rust khusus proyek.
 
-Pemeriksaan frontend: `npm run types:check`. Pemeriksaan Rust: `cargo check` dari folder `webcourse/`.
+Pemeriksaan frontend: `npm run types:check`. Pemeriksaan Rust: `cargo check`.
