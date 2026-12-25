@@ -27,10 +27,10 @@ const money = (price: number) => `Rp ${new Intl.NumberFormat('id-ID').format(pri
 const teacherDisplayName = (name: string) => name === 'demo_teacher_other' ? 'Pengajar demo 2' : name.startsWith('demo_') ? 'Pengajar demo' : name;
 const defaultProfileImage = '/default-pfp.jpg';
 const teacherNavigation = [
-    { page: 'dashboard', label: 'Home', title: 'Home', description: 'Kursus, materi, dan pendaftar.' },
-    { page: 'teacher-courses', label: 'Kursus', title: 'Kursus kamu', description: 'Perbarui detail, topik, harga, dan rating kelas.' },
-    { page: 'teacher-materials', label: 'Materi', title: 'Materi kelas', description: 'Pilih kursus untuk menambah dan menyusun materi.' },
-    { page: 'teacher-students', label: 'Student', title: 'Student terdaftar', description: 'Lihat student, kursus, dan tanggal pendaftaran.' },
+    { page: 'dashboard', label: 'Home', title: 'Home' },
+    { page: 'teacher-courses', label: 'Kursus', title: 'Kursus kamu' },
+    { page: 'teacher-materials', label: 'Materi', title: 'Materi kelas' },
+    { page: 'teacher-students', label: 'Student', title: 'Student terdaftar' },
 ];
 const adminNavigation = [
     { page: 'dashboard', label: 'Home', title: 'Home' },
@@ -137,6 +137,7 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     const [termsAccepted, setTermsAccepted] = useState(false);
     const [receipt, setReceipt] = useState<{ code: string; date: string; method: string; course: Course } | null>(null);
     const [managingCourseId, setManagingCourseId] = useState<number | null>(null);
+    const [selectedTeacherCourseId, setSelectedTeacherCourseId] = useState<number | null>(null);
     const [managerLoading, setManagerLoading] = useState(false);
     const [managerError, setManagerError] = useState('');
     const [managerLessons, setManagerLessons] = useState<Lesson[]>([]);
@@ -166,6 +167,7 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     const homeCurriculumCourse = useMemo(() => homeCourses.find((course) => course.lesson_titles?.length) ?? homeCourses[0], [homeCourses]);
     const filtered = useMemo(() => pageCourses.filter((course) => activeTags.every((item) => course.tags.includes(item)) && `${course.title} ${course.description} ${course.tags.join(' ')}`.toLowerCase().includes(search.trim().toLowerCase())), [activeTags, search, pageCourses]);
     const teacherCourses = user?.role === 'teacher' && dashboard && Array.isArray(dashboard.courses) ? dashboard.courses as TeacherCourseSummary[] : [];
+    const selectedTeacherCourse = teacherCourses.find((course) => course.id === selectedTeacherCourseId) ?? teacherCourses[0];
     const teacherStudentCount = teacherCourses.reduce((total, course) => total + (course.students ?? 0), 0);
     const teacherEstimatedEarnings = teacherCourses.reduce((total, course) => total + (course.price ?? 0) * (course.students ?? 0), 0);
     const teacherLessonCount = teacherCourses.reduce((total, course) => total + (course.lessons ?? 0), 0);
@@ -212,6 +214,25 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
         setManagerLessons([]);
         void loadManagerCourse(courseId);
     };
+
+    useEffect(() => {
+        if (page !== 'teacher-materials' || !selectedTeacherCourse) return;
+        let current = true;
+        setManagerLoading(true);
+        setManagerError('');
+        setManagerLessons([]);
+        fetch(`/api/courses/${selectedTeacherCourse.id}/lessons`).then((response) => {
+            if (!response.ok) throw new Error();
+            return response.json();
+        }).then((data) => {
+            if (current) setManagerLessons(data.data ?? []);
+        }).catch(() => {
+            if (current) setManagerError('Materi kursus gagal dimuat. Coba muat ulang halaman.');
+        }).finally(() => {
+            if (current) setManagerLoading(false);
+        });
+        return () => { current = false; };
+    }, [page, selectedTeacherCourse?.id]);
 
     useEffect(() => {
         fetch('/api/me').then((response) => response.json()).then((data) => {
@@ -480,8 +501,8 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                     <header className="gc-teacher-page-heading"><h1>{studentNavigation.find((item) => item.page === studentActiveSection)?.label ?? 'Home'}</h1></header>
                     <div className="gc-teacher-page-content">
                         {studentActiveSection === 'dashboard' && dashboard && Array.isArray(dashboard.data) && <section className="gc-teacher-summary gc-student-summary" aria-label="Ringkasan belajar">
-                            <article><div className="gc-stat-card-head"><span>Kursus diikuti</span><DashboardStatIcon kind="courses" /></div><strong>{studentCourses.length}</strong><small>Kelas yang bisa kamu buka</small></article>
-                            <article><div className="gc-stat-card-head"><span>Materi tersedia</span><DashboardStatIcon kind="enrollments" /></div><strong>{studentCourses.reduce((total, course) => total + course.lessons, 0)}</strong><small>Video dan materi dalam kursusmu</small></article>
+                            <article><div className="gc-stat-card-head"><span>Kursus diikuti</span><DashboardStatIcon kind="courses" /></div><strong>{studentCourses.length}</strong></article>
+                            <article><div className="gc-stat-card-head"><span>Materi tersedia</span><DashboardStatIcon kind="enrollments" /></div><strong>{studentCourses.reduce((total, course) => total + course.lessons, 0)}</strong></article>
                         </section>}
                         {studentActiveSection === 'student-courses' && <div className="gc-teacher-dashboard-grid gc-student-dashboard-grid single"><section className="gc-teacher-dashboard-panel gc-student-courses">
                                 <header><div><h2>Kursus saya</h2><p>{studentCourses.length} kelas diikuti</p></div><button type="button" onClick={() => nav('course')}>Cari kursus</button></header>
@@ -494,38 +515,38 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
             {isTeacherArea && <main className="gc-dashboard gc-teacher-workspace">
                 <nav className="gc-teacher-side-nav" aria-label="Halaman pengajar"><div className="gc-teacher-side-brand"><span>GRAMCOURSE</span><strong>Ruang mengajar</strong></div>{teacherNavigation.map((item) => <button key={item.page} type="button" className={page === item.page ? 'active' : ''} aria-current={page === item.page ? 'page' : undefined} onClick={() => nav(item.page)}><span className="gc-teacher-nav-label"><TeacherNavIcon page={item.page} /><span>{item.label}</span></span><i className="gc-teacher-nav-mark" aria-hidden="true" /></button>)}</nav>
                 <div className="gc-teacher-main">
-                    <header className="gc-teacher-page-heading"><div><h1>{teacherNavigation.find((item) => item.page === page)?.title}</h1><p>{teacherNavigation.find((item) => item.page === page)?.description}</p></div></header>
+                    <header className="gc-teacher-page-heading"><div><h1>{teacherNavigation.find((item) => item.page === page)?.title}</h1></div></header>
                     <div className="gc-teacher-page-content">
                         {page === 'dashboard' && dashboard && 'courses' in dashboard && <>
                             <section className="gc-teacher-summary" aria-label="Ringkasan pengajar">
-                                <article><div className="gc-stat-card-head"><span>Kursus aktif</span><DashboardStatIcon kind="courses" /></div><strong>{teacherCourses.length}</strong><small>Kursus yang kamu kelola</small></article>
-                                <article><div className="gc-stat-card-head"><span>Student terdaftar</span><DashboardStatIcon kind="students" /></div><strong>{teacherStudentCount}</strong><small>Total di semua kursus</small></article>
-                                <article><div className="gc-stat-card-head"><span>Materi video</span><DashboardStatIcon kind="enrollments" /></div><strong>{teacherLessonCount}</strong><small>Materi di kursusmu</small></article>
-                                <article><div className="gc-stat-card-head"><span>Nilai pendaftaran</span><DashboardStatIcon kind="revenue" /></div><strong>{money(teacherEstimatedEarnings)}</strong><small>Harga kursus × pendaftar</small></article>
+                                <article><div className="gc-stat-card-head"><span>Kursus aktif</span><DashboardStatIcon kind="courses" /></div><strong>{teacherCourses.length}</strong></article>
+                                <article><div className="gc-stat-card-head"><span>Student terdaftar</span><DashboardStatIcon kind="students" /></div><strong>{teacherStudentCount}</strong></article>
+                                <article><div className="gc-stat-card-head"><span>Materi video</span><DashboardStatIcon kind="enrollments" /></div><strong>{teacherLessonCount}</strong></article>
+                                <article><div className="gc-stat-card-head"><span>Nilai pendaftaran</span><DashboardStatIcon kind="revenue" /></div><strong>{money(teacherEstimatedEarnings)}</strong></article>
                             </section>
                             <div className="gc-teacher-dashboard-grid">
                                 <section className="gc-teacher-dashboard-panel gc-teacher-enrollment-chart">
-                                    <header><div><h2>Pendaftar per kursus</h2><p>Jumlah student yang bergabung di tiap kelas.</p></div><button type="button" onClick={() => nav('teacher-students')}>Lihat daftar</button></header>
+                                    <header><div><h2>Pendaftar per kursus</h2></div><button type="button" onClick={() => nav('teacher-students')}>Lihat daftar</button></header>
                                     {teacherCourses.length ? <div className="gc-teacher-bars">{teacherCourses.map((course) => <div className="gc-teacher-bar-row" key={course.id}><span title={course.title}>{course.title}</span><div><i style={{ width: `${Math.max(course.students ?? 0, teacherStudentCount ? 4 : 0) / Math.max(...teacherCourses.map((item) => item.students ?? 0), 1) * 100}%` }} /></div><strong>{course.students ?? 0}</strong></div>)}</div> : <div className="gc-teacher-empty"><h2>Belum ada kursus</h2><p>Buat kursus untuk mulai melihat pendaftaran student.</p><button className="gc-primary" onClick={() => nav('teacher-courses')}>Buat kursus</button></div>}
                                 </section>
                                 <section className="gc-teacher-dashboard-panel gc-teacher-upcoming">
-                                    <header><div><h2>Materi kursus</h2><p>{teacherLessonCount} video dan materi</p></div><button type="button" onClick={() => nav('teacher-materials')}>Kelola materi</button></header>
+                                    <header><div><h2>Materi kursus</h2></div><button type="button" onClick={() => nav('teacher-materials')}>Kelola materi</button></header>
                                     {teacherCourses.length ? <div className="gc-teacher-course-list">{teacherCourses.slice(0, 5).map((course) => <article key={course.id}><div><strong>{course.title}</strong><small>{course.lessons ?? 0} materi</small></div><span>{course.students ?? 0} student</span></article>)}</div> : <div className="gc-teacher-empty"><h2>Belum ada kursus</h2><p>Buat kursus untuk menambahkan materi video.</p><button className="gc-primary" onClick={() => nav('teacher-courses')}>Buat kursus</button></div>}
                                 </section>
                                 <section className="gc-teacher-dashboard-panel gc-teacher-recent-students">
-                                    <header><div><h2>Pendaftaran terbaru</h2><p>Kursus dan tanggal student bergabung.</p></div><button type="button" onClick={() => nav('teacher-students')}>Lihat semua</button></header>
+                                    <header><div><h2>Pendaftaran terbaru</h2></div><button type="button" onClick={() => nav('teacher-students')}>Lihat semua</button></header>
                                     {teacherStudentsState === 'loading' && <p className="gc-muted">Memuat pendaftaran…</p>}
                                     {teacherStudentsState === 'error' && <p className="gc-muted">Pendaftaran belum dapat dimuat.</p>}
                                     {teacherStudentsState === 'ready' && (teacherStudents.length ? <div className="gc-teacher-recent-list">{teacherStudents.slice(0, 5).map((item, index) => <article key={`${item.student}-${item.course}-${item.purchase_date}-${index}`}><span aria-hidden="true">{item.student.trim().charAt(0).toUpperCase() || '?'}</span><div><strong>{item.student}</strong><small>{item.course}</small></div><time>{formatDate(item.purchase_date)}</time></article>)}</div> : <div className="gc-teacher-empty"><h2>Belum ada student</h2><p>Pendaftaran baru akan tampil di sini.</p></div>)}
                                 </section>
                                 <section className="gc-teacher-dashboard-panel gc-teacher-owned-courses">
-                                    <header><div><h2>Kursus kamu</h2><p>Materi dan jumlah pendaftar.</p></div><button type="button" onClick={() => nav('teacher-courses')}>Kelola kursus</button></header>
+                                    <header><div><h2>Kursus kamu</h2></div><button type="button" onClick={() => nav('teacher-courses')}>Kelola kursus</button></header>
                                     {teacherCourses.length ? <div className="gc-teacher-course-list">{teacherCourses.slice(0, 5).map((course) => <article key={course.id}><div><strong>{course.title}</strong><small>{course.lessons ?? 0} materi</small></div><span>{course.students ?? 0} student</span></article>)}</div> : <div className="gc-teacher-empty"><h2>Ruang kursusmu masih kosong</h2><p>Tambahkan kursus pertama untuk mulai mengelola kelas.</p><button className="gc-primary" onClick={() => nav('teacher-courses')}>Tambah kursus</button></div>}
                                 </section>
                             </div>
                         </>}
                         {page === 'teacher-courses' && dashboard && 'courses' in dashboard && Array.isArray(dashboard.courses) && <CourseEditor role="teacher" courses={dashboard.courses as CourseRecord[]} onDone={() => { reloadDashboard(); setNotice('Perubahan kursus tersimpan.'); }} />}
-                        {page === 'teacher-materials' && dashboard && 'courses' in dashboard && Array.isArray(dashboard.courses) && <section className="gc-teacher-page-panel gc-teacher-material-page"><header className="gc-teacher-section-heading"><div><h2>Materi kelas</h2></div><span>{teacherCourses.length} kursus</span></header>{teacherCourses.length ? <div className="gc-teacher-material-grid">{teacherCourses.map((course) => <article key={course.id}><div className="gc-teacher-material-art"><CourseCover course={{ image: course.thumbnail ?? '', title: course.title, tags: parseTags(course.tags) }} width={600} /><small>{course.lessons ?? 0} materi video</small></div><div className="gc-teacher-material-copy"><h3>{course.title}</h3><p>{course.students ?? 0} student terdaftar</p><button className="gc-primary" onClick={() => openLessonManager(course.id)}>Kelola materi</button></div></article>)}</div> : <div className="gc-teacher-empty"><h2>Belum ada kursus</h2><p>Buat kursus dulu untuk menambahkan materi video.</p><button className="gc-primary" onClick={() => nav('teacher-courses')}>Buat kursus</button></div>}</section>}
+                        {page === 'teacher-materials' && dashboard && 'courses' in dashboard && Array.isArray(dashboard.courses) && <section className="gc-teacher-page-panel gc-teacher-material-page"><header className="gc-teacher-section-heading"><div><h2>Materi kursus</h2></div><span>{teacherCourses.length} kursus</span></header>{teacherCourses.length && selectedTeacherCourse ? <><div className="gc-teacher-material-toolbar"><label htmlFor="gc-teacher-course-select">Pilih kursus<select id="gc-teacher-course-select" value={selectedTeacherCourse.id} onChange={(event) => setSelectedTeacherCourseId(Number(event.target.value))}>{teacherCourses.map((course) => <option value={course.id} key={course.id}>{course.title}</option>)}</select></label><button className="gc-primary" type="button" onClick={() => openLessonManager(selectedTeacherCourse.id)}>Isi materi</button></div><div className="gc-teacher-material-course"><div className="gc-teacher-material-cover"><CourseCover course={{ image: selectedTeacherCourse.thumbnail ?? '', title: selectedTeacherCourse.title, tags: parseTags(selectedTeacherCourse.tags) }} width={600} /></div><div><h3>{selectedTeacherCourse.title}</h3><p>{managerLessons.length} materi · {selectedTeacherCourse.students ?? 0} student terdaftar</p></div></div>{managerLoading ? <div className="gc-teacher-loading">Memuat materi kursus…</div> : managerError ? <div className="gc-teacher-empty"><p>{managerError}</p><button className="gc-primary" onClick={() => openLessonManager(selectedTeacherCourse.id)}>Coba lagi</button></div> : managerLessons.length ? <ol className="gc-teacher-material-list">{managerLessons.map((lesson, index) => <li key={lesson.id}><span className="gc-lesson-order">{String(index + 1).padStart(2, '0')}</span><div><h3>{lesson.title}</h3><p>{lesson.description || 'Belum ada deskripsi materi.'}</p></div><span className={lesson.video_url ? 'gc-material-video-status ready' : 'gc-material-video-status'}>{lesson.video_url ? 'Video tersedia' : 'Materi teks'}</span></li>)}</ol> : <div className="gc-teacher-material-empty"><h3>Belum ada materi di kursus ini</h3><p>Tambahkan materi pertama untuk mulai menyusun isi kursus.</p><button className="gc-primary" type="button" onClick={() => openLessonManager(selectedTeacherCourse.id)}>Isi materi</button></div>}</> : <div className="gc-teacher-empty"><h2>Belum ada kursus</h2><p>Buat kursus dulu untuk menambahkan materi video.</p><button className="gc-primary" onClick={() => nav('teacher-courses')}>Buat kursus</button></div>}</section>}
                         {page === 'teacher-students' && <section className="gc-teacher-page-panel gc-teacher-roster"><header className="gc-teacher-section-heading"><div><h2>Daftar pendaftaran</h2></div><span>{teacherStudents.length} pendaftaran</span></header>{teacherStudentsState === 'loading' && <div className="gc-teacher-loading">Memuat daftar student…</div>}{teacherStudentsState === 'error' && <div className="gc-teacher-empty"><h2>Daftar student gagal dimuat</h2><p>Coba muat ulang daftar pendaftaran.</p><button className="gc-primary" onClick={() => { setTeacherStudentsState('loading'); fetch('/api/dashboard/teacher/students').then((response) => { if (!response.ok) throw new Error(); return response.json(); }).then((data) => { setTeacherStudents(data.students ?? []); setTeacherStudentsState('ready'); }).catch(() => setTeacherStudentsState('error')); }}>Coba lagi</button></div>}{teacherStudentsState === 'ready' && (teacherStudents.length ? <div className="gc-roster-table-wrap"><table className="gc-roster-table"><thead><tr><th>Student</th><th>Kursus</th><th>Tanggal daftar</th></tr></thead><tbody>{teacherStudents.map((item, index) => <tr key={`${item.student}-${item.course}-${item.purchase_date}-${index}`}><td><span className="gc-roster-student"><i aria-hidden="true">{item.student.trim().charAt(0).toUpperCase() || '?'}</i>{item.student}</span></td><td>{item.course}</td><td>{formatDate(item.purchase_date)}</td></tr>)}</tbody></table></div> : <div className="gc-teacher-empty"><h2>Belum ada pendaftaran</h2><p>Daftar student akan muncul saat ada yang bergabung ke kursusmu.</p></div>)}</section>}
                         {dashboard && 'error' in dashboard && <p className="gc-muted" role="status">{String(dashboard.error)}</p>}
                         {!dashboard && <p className="gc-muted">Memuat data pengajar…</p>}
@@ -560,7 +581,7 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                 </div>
             </main>}
 
-            {managingCourseId !== null && user && (user.role === 'teacher' || user.role === 'admin') && <div className="gc-form-overlay gc-lesson-manager-overlay" onClick={() => setManagingCourseId(null)}><section className="gc-course-dialog gc-lesson-manager-dialog" role="dialog" aria-modal="true" aria-label="Kelola materi kursus" onClick={(event) => event.stopPropagation()}><header><h2>Kelola Materi Kursus</h2><button type="button" aria-label="Tutup pengelolaan materi" onClick={() => setManagingCourseId(null)}>×</button></header>{managerLoading ? <p className="gc-muted">Memuat daftar materi…</p> : managerError ? <div className="gc-reader-empty"><p>{managerError}</p><button className="gc-primary" onClick={() => void loadManagerCourse(managingCourseId)}>Coba lagi</button></div> : <LessonManager key={managingCourseId} courseId={managingCourseId} lessons={managerLessons} onDone={() => { void loadManagerCourse(managingCourseId); reloadDashboard(); setNotice('Materi tersimpan.'); }} />}</section></div>}
+            {managingCourseId !== null && user && (user.role === 'teacher' || user.role === 'admin') && <div className="gc-form-overlay gc-lesson-manager-overlay" onClick={() => setManagingCourseId(null)}><section className="gc-course-dialog gc-lesson-manager-dialog" role="dialog" aria-modal="true" aria-label={`Kelola materi ${teacherCourses.find((course) => course.id === managingCourseId)?.title ?? 'kursus'}`} onClick={(event) => event.stopPropagation()}><header><div className="gc-lesson-dialog-heading"><h2>Kelola materi</h2><p>{teacherCourses.find((course) => course.id === managingCourseId)?.title ?? 'Kursus'}</p></div><button type="button" aria-label="Tutup pengelolaan materi" onClick={() => setManagingCourseId(null)}>×</button></header>{managerLoading ? <p className="gc-muted">Memuat daftar materi…</p> : managerError ? <div className="gc-reader-empty"><p>{managerError}</p><button className="gc-primary" onClick={() => void loadManagerCourse(managingCourseId)}>Coba lagi</button></div> : <LessonManager key={managingCourseId} courseId={managingCourseId} lessons={managerLessons} onDone={() => { void loadManagerCourse(managingCourseId); reloadDashboard(); setNotice('Materi tersimpan.'); }} />}</section></div>}
 
             {page === 'detail' && selected?.id && user && selected.can_manage && <main className="gc-manage-wrap"><LessonManager courseId={selected.id} lessons={detailLessons} onDone={() => { reloadLessons(); setNotice('Materi tersimpan.'); }} /></main>}
 
