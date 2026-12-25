@@ -358,13 +358,13 @@
     .gc-teacher-side-brand { @apply mb-3 flex flex-col gap-1 border-b border-white/10 px-3 pb-5 pt-2; }
     .gc-teacher-side-brand span { @apply font-display text-xs font-bold tracking-[.14em] text-blue-200; }
     .gc-teacher-side-brand strong { @apply font-display text-lg font-bold text-white; }
-    .gc-teacher-side-nav button { @apply flex w-full items-center justify-between gap-3 rounded-[14px] border-0 bg-transparent px-4 py-3 text-left text-sm font-semibold text-white/70 transition-colors hover:bg-white/5 hover:text-white; }
+    .gc-teacher-side-nav button { @apply flex w-full items-center justify-between gap-3 rounded-[14px] border-0 bg-transparent px-4 py-3 text-left text-sm font-semibold text-white/70 transition-[background-color,color] duration-150 hover:bg-white/5 hover:text-white; }
     .gc-teacher-nav-label { @apply flex min-w-0 items-center gap-3; }
     .gc-teacher-nav-label > svg { @apply h-[18px] w-[18px] shrink-0 text-white/45; }
     .gc-teacher-side-nav button.active .gc-teacher-nav-label > svg { @apply text-white; }
     .gc-teacher-side-nav button.active { @apply bg-[#3653c7] text-white; }
-    .gc-teacher-nav-mark { @apply h-1.5 w-1.5 rounded-full bg-transparent; }
-    .gc-teacher-side-nav button.active .gc-teacher-nav-mark { background: #f5d64c; }
+    .gc-teacher-nav-mark { @apply h-1.5 w-1.5 rounded-full bg-transparent; transform: scale(.65); transition: transform 180ms cubic-bezier(.2, 0, 0, 1), background-color 180ms ease; }
+    .gc-teacher-side-nav button.active .gc-teacher-nav-mark { background: #f5d64c; transform: scale(1); }
     .gc-teacher-page-content { @apply min-w-0; }
     .gc-teacher-page-content > .gc-teacher-summary { @apply mb-5; }
     .gc-teacher-page-content > .gc-teacher-summary article { @apply min-h-[150px] rounded-[20px] bg-[#172235]; }
@@ -373,7 +373,10 @@
     .gc-teacher-page-content > .gc-teacher-summary article:last-child strong { @apply text-2xl sm:text-3xl; }
     .gc-teacher-page-content > .gc-teacher-summary article small { @apply text-xs leading-5 text-white/55; }
     .gc-teacher-dashboard-grid { @apply grid gap-5 xl:grid-cols-2; }
-    .gc-teacher-dashboard-panel { @apply min-w-0 rounded-[22px] border border-white/10 bg-[#172235] p-5 sm:p-6; }
+    .gc-teacher-dashboard-panel { @apply min-w-0 rounded-[22px] border border-white/10 bg-[#172235] p-5 transition-[border-color,background-color] duration-200 sm:p-6; }
+    @media (hover: hover) {
+        .gc-teacher-dashboard-panel:hover { @apply border-white/20 bg-[#19263a]; }
+    }
     .gc-teacher-dashboard-panel > header { @apply mb-5 flex flex-wrap items-start justify-between gap-3; }
     .gc-teacher-dashboard-panel > header h2 { @apply mb-0 mt-0 font-display text-lg font-bold sm:text-xl; }
     .gc-teacher-dashboard-panel > header p { @apply mb-0 mt-1.5 text-sm leading-5 text-white/60; }
@@ -519,8 +522,20 @@
     .gc-teacher-summary article span { @apply text-sm text-white/65; }
     .gc-stat-card-head { @apply flex items-center justify-between gap-3; }
     .gc-stat-card-head > span { @apply mt-0; }
-    .gc-stat-card-head > svg { @apply grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-400/10 p-2.5 text-blue-200; }
+    .gc-stat-card-head > svg { @apply grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-400/10 p-2.5 text-blue-200; transition: transform 180ms cubic-bezier(.2, 0, 0, 1), background-color 180ms ease; }
+    .gc-teacher-summary article:hover .gc-stat-card-head > svg { transform: translateY(-2px); background-color: rgb(96 165 250 / 18%); }
     .gc-teacher-summary article strong { @apply self-end whitespace-nowrap font-display text-3xl font-bold leading-none text-blue-200; }
+    .gc-dashboard .gc-teacher-side-nav { animation: gc-dashboard-nav-enter 320ms cubic-bezier(.2, 0, 0, 1) both; }
+    .gc-dashboard .gc-teacher-page-heading { animation: gc-dashboard-enter 360ms cubic-bezier(.2, 0, 0, 1) 30ms both; }
+    .gc-dashboard .gc-teacher-page-content > section:not(.gc-teacher-summary), .gc-dashboard .gc-teacher-page-content > div.gc-teacher-dashboard-grid > section { animation: gc-dashboard-enter 380ms cubic-bezier(.2, 0, 0, 1) 55ms both; }
+    .gc-dashboard .gc-teacher-summary > article, .gc-dashboard .gc-teacher-dashboard-grid > section { animation: gc-dashboard-panel-enter 190ms cubic-bezier(.2, 0, 0, 1) both; }
+    .gc-dashboard .gc-teacher-summary > article:nth-child(2), .gc-dashboard .gc-teacher-dashboard-grid > section:nth-child(2) { animation-delay: 100ms; }
+    .gc-dashboard .gc-teacher-summary > article:nth-child(3), .gc-dashboard .gc-teacher-dashboard-grid > section:nth-child(3) { animation-delay: 200ms; }
+    .gc-dashboard .gc-teacher-summary > article:nth-child(4), .gc-dashboard .gc-teacher-dashboard-grid > section:nth-child(4) { animation-delay: 300ms; }
+    .gc-dashboard .gc-teacher-managed-courses > article, .gc-dashboard .gc-teacher-material-list > li, .gc-dashboard .gc-student-course-list > button { animation: gc-dashboard-panel-enter 190ms cubic-bezier(.2, 0, 0, 1) both; }
+    .gc-dashboard .gc-teacher-managed-courses > article:nth-child(2), .gc-dashboard .gc-teacher-material-list > li:nth-child(2), .gc-dashboard .gc-student-course-list > button:nth-child(2) { animation-delay: 100ms; }
+    .gc-dashboard .gc-teacher-managed-courses > article:nth-child(3), .gc-dashboard .gc-teacher-material-list > li:nth-child(3), .gc-dashboard .gc-student-course-list > button:nth-child(3) { animation-delay: 200ms; }
+    .gc-dashboard .gc-teacher-managed-courses > article:nth-child(4), .gc-dashboard .gc-teacher-material-list > li:nth-child(4), .gc-dashboard .gc-student-course-list > button:nth-child(4) { animation-delay: 300ms; }
     .gc-teacher-roster { @apply mb-6 rounded-2xl border border-white/10 bg-[#172235] p-5 md:p-7; }
     .gc-teacher-roster > header { @apply mb-5 flex flex-wrap items-end justify-between gap-3; }
     .gc-teacher-roster h2 { @apply mb-0 mt-2 font-display text-2xl; }
@@ -679,6 +694,9 @@
 @keyframes fade-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 @keyframes gc-home-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes gc-dashboard-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes gc-dashboard-panel-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes gc-dashboard-nav-enter { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
