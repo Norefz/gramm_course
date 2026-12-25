@@ -374,7 +374,7 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                         {homeCourses[0] ? <div className="gc-hero-collage">
                             <button className="gc-hero-featured" onClick={() => { setSelected(homeCourses[0]); nav('detail'); }} aria-label={`Lihat kursus ${homeCourses[0].title}`}>
                                 <CourseCover course={homeCourses[0]} width={900} />
-                                <span className="gc-hero-image-caption"><strong>{homeCourses[0].title}</strong><span>{homeCourses[0].what_you_learn || homeCourses[0].description}</span><b>{money(homeCourses[0].price)}</b></span>
+                                <span className="gc-hero-image-caption"><strong>{homeCourses[0].title}</strong><span>{homeCourses[0].what_you_learn || homeCourses[0].description}</span></span>
                             </button>
                             <div className="gc-hero-side">
                                 {homeCourses[1] ? <button className="gc-hero-secondary-course" onClick={() => { setSelected(homeCourses[1]); nav('detail'); }} aria-label={`Lihat kursus ${homeCourses[1].title}`}>
@@ -383,7 +383,8 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                                 </button> : <div className="gc-hero-detail-card"><span>Detail kelas</span><strong>Cek materi, pengajar, jadwal, dan harga sebelum mendaftar.</strong></div>}
                                 <div className="gc-hero-course-note">
                                     {homeCourses[2] ? <button onClick={() => { setSelected(homeCourses[2]); nav('detail'); }} aria-label={`Lihat kursus ${homeCourses[2].title}`}>
-                                        <strong>{homeCourses[2].title}</strong><span>{homeCourses[2].what_you_learn || homeCourses[2].description}</span>{homeCourses[2].schedule_day && homeCourses[2].schedule_time && <span className="gc-hero-schedule">{homeCourses[2].schedule_day}, {homeCourses[2].schedule_time}</span>}<b>{money(homeCourses[2].price)}</b>
+                                        <CourseCover course={homeCourses[2]} width={600} />
+                                        <strong>{homeCourses[2].title}</strong><span>{homeCourses[2].what_you_learn || homeCourses[2].description}</span>
                                     </button> : <div className="gc-hero-detail-card"><span>Informasi kursus</span><strong>Buka detail kursus untuk melihat topik, pengajar, materi, dan harga.</strong></div>}
                                 </div>
                             </div>
