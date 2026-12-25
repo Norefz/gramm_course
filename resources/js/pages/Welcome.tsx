@@ -355,8 +355,7 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                     <nav className={`gc-nav ${mobileNavOpen ? 'open' : ''}`} aria-label="Navigasi utama">
                         <button className={page === 'home' ? 'active' : ''} onClick={() => nav('home')}>{user?.role === 'teacher' ? 'Halaman utama' : 'Beranda'}</button>
                         <button className={page === 'course' || page === 'detail' ? 'active' : ''} onClick={() => nav('course')}>Kursus</button>
-                        {user?.role === 'student' && <button className={page === 'mycourse' ? 'active' : ''} onClick={() => nav('mycourse')}>Kursus saya</button>}
-                        {user && (user.role === 'teacher' || user.role === 'admin') && <button className={page === 'dashboard' ? 'active' : ''} onClick={() => nav('dashboard')}>{user.role === 'teacher' ? 'Dashboard' : 'Admin'}</button>}
+                        {user && <button className={page === 'dashboard' || (user.role === 'student' && page === 'mycourse') ? 'active' : ''} onClick={() => nav(user.role === 'student' ? 'mycourse' : 'dashboard')}>Dashboard</button>}
                         <button className={page === 'about' ? 'active' : ''} onClick={() => nav('about')}>Tentang</button>
                         {user ? <><img className="gc-user-avatar" src={profileImageUrl(user.photo)} alt="" onError={(event) => { event.currentTarget.src = defaultProfileImage; }} /><span className="gc-user-name">{user.username}</span><button className="gc-login" onClick={() => router.post('/logout', {}, { onSuccess: () => { setUser(null); nav('home'); } })}>Keluar</button></> : <button className="gc-login" onClick={() => { setMobileNavOpen(false); setAuthMode('login'); setLoginOpen(true); }}>Masuk</button>}
                     </nav>
