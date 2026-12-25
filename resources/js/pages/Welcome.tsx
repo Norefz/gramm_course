@@ -78,6 +78,18 @@ function TeacherNavIcon({ page }: { page: string }) {
     return <svg {...common}><circle cx="9" cy="8" r="3" /><path d="M3.5 20v-1.5A5.5 5.5 0 0 1 9 13h1M16 11a3 3 0 1 0 0-6m1 8a5 5 0 0 1 4 5v2h-6" /></svg>;
 }
 
+type DashboardStatKind = 'users' | 'students' | 'teachers' | 'courses' | 'enrollments' | 'schedule' | 'revenue';
+function DashboardStatIcon({ kind }: { kind: DashboardStatKind }) {
+    const common = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const };
+    if (kind === 'users') return <svg {...common}><circle cx="9" cy="8" r="3" /><path d="M3.5 20v-1.5A5.5 5.5 0 0 1 9 13h1M16 11a3 3 0 1 0 0-6m1 8a5 5 0 0 1 4 5v2h-6" /></svg>;
+    if (kind === 'students') return <svg {...common}><path d="m3 9 9-5 9 5-9 5-9-5Z" /><path d="M7 11.2v4.3c2.8 2.3 7.2 2.3 10 0v-4.3M21 9v6" /></svg>;
+    if (kind === 'teachers') return <svg {...common}><circle cx="12" cy="8" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0M17 4l1.5 1.5L21 3" /></svg>;
+    if (kind === 'courses') return <svg {...common}><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5v-17Z" /><path d="M5 5h12M9 9h7M9 13h5" /></svg>;
+    if (kind === 'enrollments') return <svg {...common}><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /><path d="M14 3v5h5M8 13h7M8 17l2 2 4-4" /></svg>;
+    if (kind === 'schedule') return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>;
+    return <svg {...common}><rect x="3" y="5" width="18" height="15" rx="2" /><path d="M3 10h18M7 15h4M16 3v4M8 3v4" /></svg>;
+}
+
 function CourseCover({ course, width = 700 }: { course: Pick<Course, 'image' | 'title' | 'tags'>; width?: number }) {
     const [coverState, setCoverState] = useState<'loading' | 'ready' | 'failed'>('loading');
     const src = course.image ? imageUrl(course.image, width) : '';
@@ -484,10 +496,10 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                     <div className="gc-teacher-page-content">
                         {page === 'dashboard' && dashboard && 'courses' in dashboard && <>
                             <section className="gc-teacher-summary" aria-label="Ringkasan pengajar">
-                                <article><span>Kursus aktif</span><strong>{teacherCourses.length}</strong><small>Kursus yang kamu kelola</small></article>
-                                <article><span>Student terdaftar</span><strong>{teacherStudentCount}</strong><small>Total di semua kursus</small></article>
-                                <article><span>Jadwal tersedia</span><strong>{teacherScheduledCount}</strong><small>Kursus dengan waktu kelas</small></article>
-                                <article><span>Nilai pendaftaran</span><strong>{money(teacherEstimatedEarnings)}</strong><small>Harga kursus × pendaftar</small></article>
+                                <article><div className="gc-stat-card-head"><span>Kursus aktif</span><DashboardStatIcon kind="courses" /></div><strong>{teacherCourses.length}</strong><small>Kursus yang kamu kelola</small></article>
+                                <article><div className="gc-stat-card-head"><span>Student terdaftar</span><DashboardStatIcon kind="students" /></div><strong>{teacherStudentCount}</strong><small>Total di semua kursus</small></article>
+                                <article><div className="gc-stat-card-head"><span>Jadwal tersedia</span><DashboardStatIcon kind="schedule" /></div><strong>{teacherScheduledCount}</strong><small>Kursus dengan waktu kelas</small></article>
+                                <article><div className="gc-stat-card-head"><span>Nilai pendaftaran</span><DashboardStatIcon kind="revenue" /></div><strong>{money(teacherEstimatedEarnings)}</strong><small>Harga kursus × pendaftar</small></article>
                             </section>
                             <div className="gc-teacher-dashboard-grid">
                                 <section className="gc-teacher-dashboard-panel gc-teacher-enrollment-chart">
@@ -529,7 +541,10 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                     <header className="gc-teacher-page-heading"><h1>{adminNavigation.find((item) => item.page === page)?.title}</h1></header>
                     <div className="gc-teacher-page-content">
                         {page === 'dashboard' && dashboard && 'counts' in dashboard && <>
-                            <section className="gc-teacher-summary gc-admin-counts" aria-label="Ringkasan GramCourse">{Object.entries(dashboard.counts as Record<string, number>).map(([label, count]) => <article key={label}><span>{dashboardCountLabels[label] ?? label}</span><strong>{count}</strong></article>)}</section>
+                            <section className="gc-teacher-summary gc-admin-counts" aria-label="Ringkasan GramCourse">{Object.entries(dashboard.counts as Record<string, number>).map(([label, count]) => {
+                                const kind: DashboardStatKind = label === 'users' ? 'users' : label === 'students' ? 'students' : label === 'teachers' ? 'teachers' : label === 'courses' ? 'courses' : 'enrollments';
+                                return <article key={label}><div className="gc-stat-card-head"><span>{dashboardCountLabels[label] ?? label}</span><DashboardStatIcon kind={kind} /></div><strong>{count}</strong></article>;
+                            })}</section>
                             <div className="gc-teacher-dashboard-grid">
                                 <section className="gc-teacher-dashboard-panel gc-admin-panel"><header><h2>Aktivitas terbaru</h2><button type="button" onClick={() => nav('admin-activity')}>Lihat semua</button></header>{adminActivities.length ? <div className="gc-admin-activity-list">{adminActivities.slice(0, 5).map((activity, index) => <article key={`${activity.activity_type}-${activity.name}-${activity.course}-${activity.activity_time}-${index}`}><span className={activity.activity_type === 'student' ? 'student' : 'teacher'}>{activity.activity_type === 'student' ? 'Pendaftaran' : 'Kursus baru'}</span><p><strong>{activity.name ?? 'Teacher'}</strong>{activity.activity_type === 'student' ? ' mendaftar di ' : ' membuat kursus '}<strong>{activity.course}</strong></p><time>{formatDate(activity.activity_time)}</time></article>)}</div> : <p className="gc-muted">Belum ada aktivitas.</p>}</section>
                                 <section className="gc-teacher-dashboard-panel gc-admin-panel"><header><h2>Jadwal mendatang</h2><button type="button" onClick={() => nav('admin-schedule')}>Lihat jadwal</button></header>{adminSchedules.length ? <div className="gc-teacher-course-list">{adminSchedules.slice(0, 5).map((item, index) => <article key={`${item.course}-${item.teacher}-${item.day}-${item.time}-${index}`}><div><strong>{item.course}</strong><small>{item.day ?? 'Hari belum diatur'} · {item.time ?? 'Waktu belum diatur'}</small></div><span>{item.teacher}</span></article>)}</div> : <p className="gc-muted">Belum ada jadwal kursus.</p>}</section>

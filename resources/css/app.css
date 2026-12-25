@@ -497,6 +497,9 @@
     .gc-teacher-summary { @apply mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4; }
     .gc-teacher-summary article { @apply flex min-h-28 flex-col justify-between rounded-2xl border border-white/10 bg-[#172235] p-5; }
     .gc-teacher-summary article span { @apply text-sm text-white/65; }
+    .gc-stat-card-head { @apply flex items-center justify-between gap-3; }
+    .gc-stat-card-head > span { @apply mt-0; }
+    .gc-stat-card-head > svg { @apply grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-400/10 p-2.5 text-blue-200; }
     .gc-teacher-summary article strong { @apply font-display text-3xl font-bold text-blue-200; }
     .gc-teacher-schedule, .gc-teacher-roster { @apply mb-6 rounded-2xl border border-white/10 bg-[#172235] p-5 md:p-7; }
     .gc-teacher-schedule > header, .gc-teacher-roster > header { @apply mb-5 flex flex-wrap items-end justify-between gap-3; }
