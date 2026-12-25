@@ -1,101 +1,101 @@
 # GramCourse
 
-Platform kursus digital berbasis Laravel for Rust, React, Inertia, Tailwind CSS, dan MySQL.
+A digital learning platform built with Laravel for Rust, React, Inertia, Tailwind CSS, and MySQL.
 
-## Menjalankan aplikasi
+## Run the application
 
-Prasyarat: Rust toolchain yang didukung proyek, Node.js 22.18+ atau 24.11+, dan MySQL.
+Requirements: a Rust toolchain supported by this project, Node.js 22.18+ or 24.11+, and MySQL.
 
-1. Jika `.env` belum ada, salin konfigurasi contoh:
+1. If `.env` does not exist, copy the example configuration:
 
    ```sh
    cp .env.example .env
    ```
 
-2. Pastikan MySQL berjalan dan `DATABASE_URL` pada `.env` menunjuk ke database `db_course`. Contoh lokal:
+2. Start MySQL and configure `DATABASE_URL` in `.env` to use the `db_course` database. Example for a local setup:
 
    ```env
    DB_CONNECTION=mysql
    DATABASE_URL=mysql://root@127.0.0.1:3306/db_course
    ```
 
-   Buat database `db_course` lebih dulu jika belum tersedia.
+   Create the `db_course` database first if it does not exist.
 
-3. Migrasikan skema dan isi data demo:
+3. Run the migrations and seed local demo data:
 
    ```sh
    cargo run -- migrate
    cargo run -- db:seed
    ```
 
-   Seeder demo hanya berjalan saat `APP_ENV=local`, aman dijalankan ulang, dan tidak mengganti password akun yang sudah ada.
+   The demo seeder only runs when `APP_ENV=local`. It is safe to run repeatedly and does not replace passwords for existing accounts.
 
-4. Pasang dependency frontend dan jalankan aplikasi:
+4. Install frontend dependencies and start the application:
 
    ```sh
    npm ci
    npm run dev
    ```
 
-   Perintah ini menjalankan server Laravel Rust, queue worker, dan Vite. Buka [http://localhost:8000](http://localhost:8000), lalu hentikan proses dengan `Ctrl+C`.
+   This starts the Laravel Rust server, queue worker, and Vite. Open [http://localhost:8000](http://localhost:8000). Press `Ctrl+C` to stop the processes.
 
-Untuk membuat build frontend production:
+Build frontend assets for production with:
 
 ```sh
 npm run build
 ```
 
-## Akun demo lokal
+## Local demo accounts
 
-Password akun demo: `CourseDemo123!`.
+Password for all demo accounts: `CourseDemo123!`.
 
-| Role | Username | Data demo |
+| Role | Username | Demo data |
 | --- | --- | --- |
-| Student | `demo_student` | Terdaftar pada tiga kursus |
-| Teacher | `demo_teacher` | Memiliki empat kursus, materi, dan jadwal |
-| Teacher kedua | `demo_teacher_other` | Memiliki kursus privat untuk memeriksa batas akses |
-| Admin | `demo_admin` | Bisa mengelola semua kursus dan materi |
+| Student | `demo_student` | Enrolled in three courses |
+| Teacher | `demo_teacher` | Owns four courses with lessons and schedules |
+| Second teacher | `demo_teacher_other` | Owns a private course for checking access boundaries |
+| Admin | `demo_admin` | Can manage all courses and lessons |
 
-Pendaftaran publik hanya menerima role student dan teacher. Admin dibuat melalui seeder; akun admin tambahan dapat diatur lewat `ADMIN_USERNAME` dan `ADMIN_PASSWORD` pada `.env` lokal.
+Public registration only allows the student and teacher roles. The seeder creates the admin account. Additional local admin credentials can be set with `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env`.
 
-## Fitur
+## Features
 
-- Katalog kursus dari MySQL, pencarian, dan filter kategori berdasarkan tag.
-- Detail kursus, jadwal, materi, dan simulasi enrollment tanpa payment gateway.
-- CRUD kursus, materi, dan jadwal untuk teacher pemilik kursus serta admin.
-- Dashboard student, teacher, dan admin.
-- Aktivitas admin mencatat pendaftaran, kursus baru, dan respons HTTP 5xx; error dapat difilter dari halaman Aktivitas.
-- Login, logout, serta pendaftaran student atau teacher.
+- MySQL-backed course catalog with search and tag-based category filters.
+- Course details, schedules, lessons, and simulated enrollment without a payment gateway.
+- Course, lesson, and schedule CRUD for course-owning teachers and admins.
+- Student, teacher, and admin dashboards.
+- Admin activity feed for enrollments, new courses, and HTTP 5xx responses, with an error filter.
+- Login, logout, and student or teacher registration.
 
-## Akses berdasarkan role
+## Role access
 
-| Role | Akses |
+| Role | Access |
 | --- | --- |
-| Guest | Melihat katalog dan detail kursus; perlu login untuk enrollment atau materi. |
-| Student | Melihat kursus yang diikuti serta materi kursus terdaftar. Tidak dapat mengelola kursus. |
-| Teacher | Mengelola kursus, materi, dan jadwal miliknya; melihat student pada kursusnya. |
-| Admin | Melihat dashboard dan aktivitas, memfilter error HTTP 5xx, serta mengelola seluruh kursus, materi, dan jadwal. |
+| Guest | Browse the catalog and course details; login is required to enroll or access lessons. |
+| Student | View enrolled courses and their lessons. Cannot manage courses. |
+| Teacher | Manage owned courses, lessons, and schedules; view students enrolled in owned courses. |
+| Admin | View the dashboard and activity feed, filter HTTP 5xx errors, and manage all courses, lessons, and schedules. |
 
-API memeriksa role, kepemilikan kursus, atau enrollment; pembatasan akses tidak hanya bergantung pada menu frontend.
+The API checks roles, course ownership, and enrollment. Access control does not rely only on frontend menus.
 
-## Branch
+## Branches
 
-- `main` berisi aplikasi Laravel Rust yang aktif.
-- `oldweb` menyimpan versi PHP lama sebagai arsip.
+- `main` contains the active Laravel Rust application.
+- `oldweb` preserves the legacy PHP application.
 
-## Pemeriksaan lokal
+## Local checks
 
 ```sh
 npm run types:check
 cargo check
 ```
 
-## Struktur penting
+## Project structure
 
-- `src/http/handlers/` — handler API dan autentikasi.
-- `src/routes/` — route web dan API.
-- `database/migrations/` — migrasi MySQL.
-- `database/seeders/` — akun dan data demo lokal.
-- `resources/js/pages/Welcome.tsx` — UI React/Inertia.
-- `resources/css/app.css` — Tailwind CSS dan style GramCourse.
-- `project-skills/` — panduan Laravel Rust khusus proyek.
+- `src/http/handlers/` — API and authentication handlers.
+- `src/routes/` — web and API route definitions.
+- `database/migrations/` — MySQL migrations.
+- `database/seeders/` — local demo accounts and data.
+- `resources/js/pages/Welcome.tsx` — React/Inertia UI.
+- `resources/css/app.css` — Tailwind CSS and GramCourse styles.
+- `project-skills/` — project-specific Laravel Rust guides.
