@@ -21,9 +21,10 @@ pub async fn teacher(Authenticated(user): Authenticated<User>) -> laravel::Resul
     if user.role != "teacher" {
         return Err(laravel::abort(403));
     }
-    let rows = db::query!("SELECT c.id, c.title, c.thumbnail, c.tags, CAST(c.price AS DOUBLE) AS price, (SELECT COUNT(*) FROM enrolled_courses e WHERE e.course_id = c.id) AS students, (SELECT COUNT(*) FROM course_contents cc WHERE cc.course_id = c.id) AS lessons FROM teachers t JOIN courses c ON c.teacher_id = t.id WHERE t.user_id = {user.id} ORDER BY c.created_at DESC").select().await?;
+    let rows = db::query!("SELECT c.id, c.title, c.description, c.thumbnail, c.tags, CAST(c.rating AS DOUBLE) AS rating, CAST(c.price AS DOUBLE) AS price, (SELECT COUNT(*) FROM enrolled_courses e WHERE e.course_id = c.id) AS students, (SELECT COUNT(*) FROM course_contents cc WHERE cc.course_id = c.id) AS lessons FROM teachers t JOIN courses c ON c.teacher_id = t.id WHERE t.user_id = {user.id} ORDER BY c.created_at DESC").select().await?;
     let courses = rows.into_iter().map(|row| json!({
         "id": row.try_get::<i64>("id").unwrap_or_default(), "title": row.try_get::<String>("title").unwrap_or_default(),
+        "description": row.try_get::<String>("description").unwrap_or_default(), "rating": row.try_get::<f64>("rating").unwrap_or_default(),
         "thumbnail": row.try_get::<Option<String>>("thumbnail").unwrap_or_default(), "tags": row.try_get::<Option<String>>("tags").unwrap_or_default(),
         "price": row.try_get::<f64>("price").unwrap_or_default(), "students": row.try_get::<i64>("students").unwrap_or_default(),
         "lessons": row.try_get::<i64>("lessons").unwrap_or_default(),

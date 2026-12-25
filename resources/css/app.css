@@ -218,50 +218,51 @@
         .gc-hero-secondary-course, .gc-hero-course-note { @apply min-h-[170px]; }
     }
     .gc-catalog { @apply mx-auto min-h-[calc(100vh-64px)] max-w-[1440px] px-4 py-8 text-white sm:px-7 sm:py-10 lg:px-9; }
-    .gc-catalog-header { @apply mb-8 grid items-end gap-6 md:grid-cols-[1fr_minmax(280px,440px)] md:gap-10; }
-    .gc-catalog-header h1 { @apply mb-0 mt-0 max-w-3xl font-display text-[clamp(2.5rem,5vw,4rem)] font-extrabold leading-[1.02] tracking-[-.035em]; }
-    .gc-catalog-header p { @apply mb-0 mt-4 max-w-xl text-base leading-7 text-white/75 sm:text-lg; }
-    .gc-search { @apply flex min-h-14 w-full items-center gap-3 rounded-2xl border border-white/10 bg-[#172235] px-4 text-white/85 transition-colors focus-within:border-blue-300/70; }
-    .gc-search > span { @apply text-2xl leading-none text-blue-200; }
-    .gc-search input { @apply w-full border-0 bg-transparent text-base text-white outline-none placeholder:text-white/55; }
-    .gc-catalog-filters { @apply mb-9 rounded-[24px] border border-white/10 bg-[#172235] p-4 sm:p-6; }
+    .gc-catalog-header { @apply mb-7 grid items-end gap-5 border-b border-white/10 pb-7 md:grid-cols-[1fr_minmax(280px,440px)] md:gap-10; }
+    .gc-catalog-header h1 { @apply mb-0 mt-0 max-w-3xl font-display text-[clamp(2.35rem,4.7vw,3.8rem)] font-extrabold leading-[1.04] tracking-[-.035em]; }
+    .gc-catalog-search { @apply flex min-h-14 w-full items-center gap-3 rounded-xl border border-white/15 bg-[#172235] px-4 text-white/85 transition-colors focus-within:border-blue-300/70 focus-within:ring-2 focus-within:ring-blue-300/10; }
+    .gc-catalog-search > svg { @apply h-5 w-5 shrink-0 fill-none stroke-blue-200 stroke-[1.8]; }
+    .gc-catalog-search input { @apply min-w-0 w-full border-0 bg-transparent text-base text-white outline-none placeholder:text-white/50; }
+    .gc-catalog-search button { @apply grid h-8 w-8 shrink-0 place-items-center rounded-lg border-0 bg-white/5 text-xl leading-none text-white/70 hover:bg-white/10 hover:text-white; }
+    .gc-catalog-filters { @apply mb-8 border-b border-white/10 pb-6; }
     .gc-category-heading { @apply mb-4 flex flex-wrap items-center justify-between gap-3; }
-    .gc-category-heading h2, .gc-course-heading h2 { @apply m-0 font-display text-xl font-bold sm:text-2xl; }
-    .gc-category-heading button { @apply rounded-full border border-white/25 bg-transparent px-4 py-2 text-sm font-semibold text-white/80 transition-colors hover:border-white/60 hover:text-white; }
+    .gc-category-heading h2, .gc-course-heading h2 { @apply m-0 font-display text-lg font-bold sm:text-xl; }
+    .gc-category-heading button { @apply rounded-lg border border-white/20 bg-transparent px-3 py-2 text-sm font-semibold text-white/75 transition-colors hover:border-white/50 hover:text-white; }
     .gc-category-heading button.active { @apply border-[#f5d64c] bg-[#f5d64c] text-[#172235]; }
     .gc-tags { @apply m-0 flex min-h-0 flex-wrap gap-2; }
-    .gc-filter-summary { @apply mb-0 mt-4 flex flex-wrap items-center gap-3 text-sm text-white/75; }
-    .gc-filter-summary button { @apply border-0 bg-transparent p-0 text-blue-200 underline decoration-white/30 underline-offset-4 hover:text-white; }
+    .gc-filter-summary { @apply mb-0 mt-4 flex flex-wrap items-center gap-3 text-sm text-white/70; }
+    .gc-filter-summary button { @apply rounded-lg border border-white/15 bg-transparent px-3 py-1.5 text-xs font-semibold text-white/80 hover:border-white/40 hover:text-white; }
     .gc-tag { @apply inline-flex items-center gap-2 rounded-[10px] border-0 px-3 py-1 text-[10px] font-bold text-white; }
-    .gc-tags > .gc-tag { @apply gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs uppercase transition-colors hover:border-white/35 sm:px-4 sm:text-sm; }
-    .gc-tags > .gc-tag svg { @apply h-5 w-5 sm:h-[22px] sm:w-[22px]; }
+    .gc-tags > .gc-tag { @apply gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs uppercase transition-colors hover:border-white/35 sm:px-3.5 sm:text-sm; }
+    .gc-tags > .gc-tag svg { @apply h-[18px] w-[18px] sm:h-5 sm:w-5; }
     .gc-card-tags .gc-tag svg { @apply h-4 w-4; }
     .gc-tag.html { @apply bg-[#e44d26]; }.gc-tag.css { @apply bg-[#1572b6]; }.gc-tag.php { @apply bg-[#777bb4]; }.gc-tag.git { @apply bg-[#f1502f]; }.gc-tag.react { @apply bg-[#61dafb] text-black; }.gc-tag.vue { @apply bg-[#41b883]; }.gc-tag.js { @apply bg-[#f7df1e] text-slate-900; }.gc-tag.design, .gc-tag.figma { @apply bg-violet-600; }.gc-tag.sql, .gc-tag.data { @apply bg-teal-600; }
     .gc-tag.selected { @apply border-white/80 outline outline-2 outline-offset-2 outline-white/75; }
-    .gc-course-heading { @apply mb-5 flex items-end justify-between gap-4; }
-    .gc-course-heading > span { @apply text-sm text-white/60; }
+    .gc-course-heading { @apply mb-4 flex items-end justify-between gap-4; }
+    .gc-course-heading > span { @apply rounded-full bg-[#26354b] px-3 py-1.5 text-xs font-semibold text-white/70; }
     .gc-course-grid { @apply grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3; }
-    .gc-course-card { @apply flex w-full flex-col overflow-hidden rounded-[24px] border border-white/10 bg-[#1f4fa3] p-0 text-left text-white transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:border-white/30 hover:shadow-[0_18px_36px_rgba(4,14,35,.28)]; }
+    .gc-course-card { @apply flex w-full flex-col overflow-hidden rounded-[20px] border border-white/10 bg-[#1f4fa3] p-0 text-left text-white transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-white/35; }
     .gc-course-card.gc-reveal { transition: opacity 460ms cubic-bezier(.2, 0, 0, 1) var(--gc-reveal-delay, 0ms), transform 460ms cubic-bezier(.2, 0, 0, 1) var(--gc-reveal-delay, 0ms); }
     .gc-course-card.gc-reveal.is-visible { transition: transform 200ms ease-out, border-color 200ms ease-out, box-shadow 200ms ease-out; }
-    .gc-course-grid > .gc-course-card:nth-child(3n + 2) { --gc-reveal-delay: 55ms; }
-    .gc-course-grid > .gc-course-card:nth-child(3n) { --gc-reveal-delay: 110ms; }
     .gc-course-card:focus-visible { @apply outline outline-3 outline-offset-4 outline-[#f5d64c]; }
     .gc-card-image { @apply relative h-[190px] overflow-hidden bg-[#172235]; }
+    .gc-card-image-meta { @apply pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-2; }
+    .gc-card-category { @apply inline-flex items-center gap-1.5 rounded-md border border-white/20 px-2.5 py-1.5 text-[10px] font-bold uppercase text-white backdrop-blur-sm; background-color: rgb(23 34 53 / 88%); }
+    .gc-card-category svg { @apply h-4 w-4; }
+    .gc-card-rating { @apply rounded-md bg-[#172235]/90 px-2.5 py-1.5 text-xs font-bold text-[#f5d64c]; }
     .gc-card-image .gc-course-art-fallback { @apply h-full min-h-0 px-5; }
     .gc-card-image .gc-course-art-fallback svg { @apply h-9 w-9; }
     .gc-card-image .gc-course-art-fallback strong { @apply text-2xl; }
-    .gc-card-content { @apply flex min-h-[265px] flex-1 flex-col p-4 sm:p-5; }
-    .gc-card-tags { @apply mb-3 flex flex-wrap gap-2; }
+    .gc-card-content { @apply flex min-h-[250px] flex-1 flex-col p-4 sm:p-5; }
+    .gc-card-tags { @apply mb-3 flex min-h-7 flex-wrap gap-2; }
     .gc-card-tags .gc-tag { @apply gap-1.5 rounded-md px-2 py-1 text-[10px] tracking-wide; }
     .gc-card-tags .gc-tag svg { @apply h-4 w-4; }
     .gc-card-title-row { @apply flex items-start justify-between gap-3; }
-    .gc-card-title-row h3 { @apply m-0 font-display text-xl font-extrabold leading-tight; }
-    .gc-card-title-row > span { @apply whitespace-nowrap rounded-md bg-[#172235] px-2 py-1 text-xs font-semibold text-[#f5d64c]; }
+    .gc-card-title-row h3 { @apply m-0 line-clamp-2 font-display text-lg font-bold leading-snug sm:text-xl; }
     .gc-card-content > p { @apply mb-4 mt-2 line-clamp-3 min-h-[3.75rem] text-sm leading-5 text-white/85; }
-    .gc-card-instructor { @apply mb-4 flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs leading-5 text-white/80; }
-    .gc-card-instructor span { @apply text-white/80; }
-    .gc-card-price { @apply mt-auto flex items-center justify-between gap-3 border-t border-white/20 pt-3; }
+    .gc-card-instructor { @apply mb-4 flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs leading-5 text-white/65; }
+    .gc-card-instructor span { @apply text-white/75; }
+    .gc-card-price { @apply mt-auto flex items-center justify-between gap-3 border-t border-white/15 pt-3; }
     .gc-card-price strong { @apply text-base font-bold text-[#f5d64c]; }
     .gc-card-price > span { @apply text-xs font-medium text-white/75; }
     .gc-card-price b { @apply ml-1 text-sm text-white; }
@@ -415,20 +416,27 @@
     .gc-teacher-section-heading p { @apply mb-0 mt-2 text-sm leading-6 text-white/60; }
     .gc-teacher-section-heading > span { @apply rounded-full bg-[#26354b] px-3 py-1.5 text-xs font-semibold text-blue-200; }
     .gc-teacher-course-management { @apply min-h-0; }
-    .gc-teacher-managed-courses { @apply mt-5 flex flex-col; }
-    .gc-teacher-managed-courses > article { @apply grid items-center gap-4 border-t border-white/10 py-5 lg:grid-cols-[minmax(0,1fr)_150px_auto]; }
-    .gc-teacher-managed-course-main { @apply flex min-w-0 items-start gap-4; }
-    .gc-teacher-course-monogram { @apply grid h-12 w-12 shrink-0 place-items-center rounded-[15px] bg-[#3653c7] font-display text-xl font-bold text-white; }
-    .gc-teacher-managed-course-main h3 { @apply mb-0 mt-0 font-display text-lg font-bold; }
-    .gc-teacher-managed-course-main p { @apply mb-2 mt-1 line-clamp-2 max-w-2xl text-sm leading-5 text-white/60; }
+    .gc-teacher-course-management > .gc-crud-heading { @apply mb-5 border-b border-white/10 pb-5; }
+    .gc-teacher-course-count { @apply rounded-full bg-[#26354b] px-3 py-1.5 text-xs font-semibold text-blue-200; }
+    .gc-teacher-managed-courses { @apply grid gap-4 md:grid-cols-2; }
+    .gc-teacher-managed-courses > article { @apply min-w-0 overflow-hidden rounded-[20px] border border-white/10 bg-[#1d2a3e]; }
+    .gc-teacher-managed-course-cover { @apply relative h-44 overflow-hidden bg-[#26354b] sm:h-48; }
+    .gc-teacher-managed-course-cover > .gc-course-art-fallback { @apply h-full min-h-0 items-end justify-start px-5 pb-5; background: #26354b; }
+    .gc-teacher-managed-course-cover > .gc-course-art-fallback > span { @apply text-[10px]; }
+    .gc-teacher-managed-course-cover > .gc-course-art-fallback > strong { @apply text-2xl; }
+    .gc-teacher-managed-course-body { @apply flex min-h-[230px] flex-col p-4 sm:p-5; }
+    .gc-teacher-managed-course-copy { @apply flex-1; }
+    .gc-teacher-managed-course-copy h3 { @apply mb-0 mt-0 line-clamp-2 font-display text-lg font-bold leading-snug; }
+    .gc-teacher-managed-course-copy p { @apply mb-4 mt-2 line-clamp-3 min-h-[3.75rem] text-sm leading-5 text-white/65; }
     .gc-teacher-course-tags { @apply flex flex-wrap gap-1.5; }
     .gc-teacher-course-tags .gc-tag { @apply inline-flex min-h-7 items-center gap-1.5 rounded-full px-2.5 text-[10px] font-bold; }
     .gc-teacher-course-tags .gc-tag svg { width: 14px; height: 14px; }
-    .gc-teacher-managed-course-meta { @apply flex items-baseline gap-2 lg:flex-col lg:items-start lg:gap-1; }
-    .gc-teacher-managed-course-meta span { @apply font-display text-lg font-bold text-[#f5d64c]; }
-    .gc-teacher-managed-course-meta small { @apply text-xs text-white/55; }
+    .gc-teacher-managed-course-footer { @apply mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4; }
+    .gc-teacher-managed-course-meta { @apply flex flex-col gap-1; }
+    .gc-teacher-managed-course-meta strong { @apply font-display text-lg font-bold text-[#f5d64c]; }
+    .gc-teacher-managed-course-meta span { @apply text-xs text-white/55; }
     .gc-teacher-managed-course-actions { @apply flex gap-2; }
-    .gc-teacher-managed-course-actions button { @apply rounded-xl border border-white/15 bg-transparent px-4 py-2 text-sm font-semibold text-white/80 transition-colors hover:bg-white/5; }
+    .gc-teacher-managed-course-actions button { @apply rounded-lg border border-white/15 bg-transparent px-3 py-2 text-xs font-semibold text-white/80 transition-colors hover:bg-white/5 sm:px-4 sm:text-sm; }
     .gc-teacher-managed-course-actions button.danger { @apply border-rose-400/30 text-rose-200 hover:bg-rose-950/30; }
     .gc-teacher-material-toolbar { @apply mb-5 flex flex-col gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-end sm:justify-between; }
     .gc-teacher-material-toolbar label { @apply grid w-full max-w-2xl gap-2 text-sm font-semibold text-white/80; }
