@@ -10,7 +10,7 @@ type TeacherStudent = { student: string; course: string; purchase_date: string }
 type StudentCourseSummary = { id: number; title: string; thumbnail: string; schedule_day?: string | null; schedule_time?: string | null };
 type AdminSchedule = { course: string; teacher: string; day: string | null; time: string | null; students: number };
 type AdminEnrollment = { student: string; course: string; teacher: string | null; purchase_date: string };
-type AdminActivity = { name: string | null; course: string; activity_time: string; activity_type: 'student' | 'teacher' };
+type AdminActivity = { name: string | null; course: string; activity_time: string; activity_type: 'student' | 'teacher' | 'error'; request_id?: string | null };
 type UserSummary = { id: number; username: string; role: 'student' | 'teacher' | 'admin'; photo?: string | null };
 const teacherPages = ['dashboard', 'teacher-courses', 'teacher-materials', 'teacher-schedule', 'teacher-students'] as const;
 const adminPages = ['dashboard', 'admin-courses', 'admin-schedule', 'admin-enrollments', 'admin-activity'] as const;
@@ -90,6 +90,16 @@ function DashboardStatIcon({ kind }: { kind: DashboardStatKind }) {
     return <svg {...common}><rect x="3" y="5" width="18" height="15" rx="2" /><path d="M3 10h18M7 15h4M16 3v4M8 3v4" /></svg>;
 }
 
+function AdminActivityEntry({ activity }: { activity: AdminActivity }) {
+    const isError = activity.activity_type === 'error';
+    const label = isError ? 'Error' : activity.activity_type === 'student' ? 'Pendaftaran' : 'Kursus baru';
+    return <article>
+        <span className={activity.activity_type}>{label}</span>
+        <p>{isError ? <>HTTP error pada <strong>{activity.course}</strong></> : <><strong>{activity.name ?? (activity.activity_type === 'student' ? 'Student' : 'Teacher')}</strong>{activity.activity_type === 'student' ? ' mendaftar di ' : ' membuat kursus '}<strong>{activity.course}</strong></>}{isError && activity.request_id && <small>Request ID: {activity.request_id}</small>}</p>
+        <time>{formatDate(activity.activity_time)}</time>
+    </article>;
+}
+
 function CourseCover({ course, width = 700 }: { course: Pick<Course, 'image' | 'title' | 'tags'>; width?: number }) {
     const [coverState, setCoverState] = useState<'loading' | 'ready' | 'failed'>('loading');
     const src = course.image ? imageUrl(course.image, width) : '';
@@ -109,6 +119,7 @@ function CourseCover({ course, width = 700 }: { course: Pick<Course, 'image' | '
 
 export default function Welcome({ laravelVersion, courses: courseRecords = [] }: Props) {
     const [page, setPage] = useState('home');
+    const [activityFilter, setActivityFilter] = useState<'all' | 'errors'>('all');
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
     const [openFaq, setOpenFaq] = useState<number | null>(null);
     const [activeTags, setActiveTags] = useState<string[]>([]);
@@ -166,6 +177,7 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
     const adminSchedules = user?.role === 'admin' && dashboard && Array.isArray(dashboard.schedules) ? dashboard.schedules as AdminSchedule[] : [];
     const adminEnrollments = user?.role === 'admin' && dashboard && Array.isArray(dashboard.enrollments) ? dashboard.enrollments as AdminEnrollment[] : [];
     const adminActivities = user?.role === 'admin' && dashboard && Array.isArray(dashboard.recent_activities) ? dashboard.recent_activities as AdminActivity[] : [];
+    const visibleAdminActivities = activityFilter === 'errors' ? adminActivities.filter((activity) => activity.activity_type === 'error') : adminActivities;
     const isTeacherArea = user?.role === 'teacher' && teacherPages.includes(page as typeof teacherPages[number]);
     const isAdminArea = user?.role === 'admin' && adminPages.includes(page as typeof adminPages[number]);
     const isRoleDashboard = isTeacherArea || isAdminArea;
@@ -546,14 +558,14 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                                 return <article key={label}><div className="gc-stat-card-head"><span>{dashboardCountLabels[label] ?? label}</span><DashboardStatIcon kind={kind} /></div><strong>{count}</strong></article>;
                             })}</section>
                             <div className="gc-teacher-dashboard-grid">
-                                <section className="gc-teacher-dashboard-panel gc-admin-panel"><header><h2>Aktivitas terbaru</h2><button type="button" onClick={() => nav('admin-activity')}>Lihat semua</button></header>{adminActivities.length ? <div className="gc-admin-activity-list">{adminActivities.slice(0, 5).map((activity, index) => <article key={`${activity.activity_type}-${activity.name}-${activity.course}-${activity.activity_time}-${index}`}><span className={activity.activity_type === 'student' ? 'student' : 'teacher'}>{activity.activity_type === 'student' ? 'Pendaftaran' : 'Kursus baru'}</span><p><strong>{activity.name ?? 'Teacher'}</strong>{activity.activity_type === 'student' ? ' mendaftar di ' : ' membuat kursus '}<strong>{activity.course}</strong></p><time>{formatDate(activity.activity_time)}</time></article>)}</div> : <p className="gc-muted">Belum ada aktivitas.</p>}</section>
+                                <section className="gc-teacher-dashboard-panel gc-admin-panel"><header><h2>Aktivitas terbaru</h2><button type="button" onClick={() => nav('admin-activity')}>Lihat semua</button></header>{adminActivities.length ? <div className="gc-admin-activity-list">{adminActivities.slice(0, 5).map((activity, index) => <AdminActivityEntry key={`${activity.activity_type}-${activity.name}-${activity.course}-${activity.activity_time}-${index}`} activity={activity} />)}</div> : <p className="gc-muted">Belum ada aktivitas.</p>}</section>
                                 <section className="gc-teacher-dashboard-panel gc-admin-panel"><header><h2>Jadwal mendatang</h2><button type="button" onClick={() => nav('admin-schedule')}>Lihat jadwal</button></header>{adminSchedules.length ? <div className="gc-teacher-course-list">{adminSchedules.slice(0, 5).map((item, index) => <article key={`${item.course}-${item.teacher}-${item.day}-${item.time}-${index}`}><div><strong>{item.course}</strong><small>{item.day ?? 'Hari belum diatur'} · {item.time ?? 'Waktu belum diatur'}</small></div><span>{item.teacher}</span></article>)}</div> : <p className="gc-muted">Belum ada jadwal kursus.</p>}</section>
                             </div>
                         </>}
                         {page === 'admin-courses' && dashboard && 'courses' in dashboard && Array.isArray(dashboard.courses) && <CourseEditor role="admin" courses={dashboard.courses as CourseRecord[]} onDone={() => { reloadDashboard(); setNotice('Perubahan kursus tersimpan.'); }} />}
                         {page === 'admin-schedule' && dashboard && 'schedules' in dashboard && <section className="gc-teacher-page-panel gc-admin-table-panel"><header className="gc-teacher-section-heading"><h2>Jadwal semua kursus</h2><span>{adminSchedules.length} jadwal</span></header>{adminSchedules.length ? <div className="gc-roster-table-wrap"><table className="gc-roster-table"><thead><tr><th>Hari</th><th>Waktu</th><th>Kursus</th><th>Student</th><th>Teacher</th></tr></thead><tbody>{adminSchedules.map((item, index) => <tr key={`${item.course}-${item.teacher}-${item.day}-${item.time}-${index}`}><td>{item.day ?? '—'}</td><td>{item.time ?? '—'}</td><td>{item.course}</td><td>{item.students}</td><td>{item.teacher}</td></tr>)}</tbody></table></div> : <p className="gc-muted">Belum ada jadwal kursus yang diatur.</p>}</section>}
                         {page === 'admin-enrollments' && dashboard && 'enrollments' in dashboard && <section className="gc-teacher-page-panel gc-admin-table-panel"><header className="gc-teacher-section-heading"><h2>Semua pendaftaran</h2><span>{adminEnrollments.length} pendaftaran</span></header>{adminEnrollments.length ? <div className="gc-roster-table-wrap"><table className="gc-roster-table"><thead><tr><th>Student</th><th>Kursus</th><th>Teacher</th><th>Tanggal daftar</th></tr></thead><tbody>{adminEnrollments.map((item, index) => <tr key={`${item.student}-${item.course}-${item.purchase_date}-${index}`}><td>{item.student}</td><td>{item.course}</td><td>{item.teacher ?? '—'}</td><td>{formatDate(item.purchase_date)}</td></tr>)}</tbody></table></div> : <p className="gc-muted">Belum ada pendaftaran.</p>}</section>}
-                        {page === 'admin-activity' && dashboard && 'recent_activities' in dashboard && <section className="gc-teacher-page-panel gc-admin-table-panel"><header className="gc-teacher-section-heading"><h2>Aktivitas terbaru</h2><span>{adminActivities.length} aktivitas</span></header>{adminActivities.length ? <div className="gc-admin-activity-list">{adminActivities.map((activity, index) => <article key={`${activity.activity_type}-${activity.name}-${activity.course}-${activity.activity_time}-${index}`}><span className={activity.activity_type === 'student' ? 'student' : 'teacher'}>{activity.activity_type === 'student' ? 'Pendaftaran' : 'Kursus baru'}</span><p><strong>{activity.name ?? 'Teacher'}</strong>{activity.activity_type === 'student' ? ' mendaftar di ' : ' membuat kursus '}<strong>{activity.course}</strong></p><time>{formatDate(activity.activity_time)}</time></article>)}</div> : <p className="gc-muted">Belum ada aktivitas.</p>}</section>}
+                        {page === 'admin-activity' && dashboard && 'recent_activities' in dashboard && <section className="gc-teacher-page-panel gc-admin-table-panel"><header className="gc-teacher-section-heading"><h2>Aktivitas terbaru</h2><span>{visibleAdminActivities.length} dari {adminActivities.length}</span></header><div className="gc-admin-activity-toolbar" role="group" aria-label="Filter aktivitas"><button type="button" className={activityFilter === 'all' ? 'active' : ''} aria-pressed={activityFilter === 'all'} onClick={() => setActivityFilter('all')}>Semua</button><button type="button" className={activityFilter === 'errors' ? 'active error' : 'error'} aria-pressed={activityFilter === 'errors'} onClick={() => setActivityFilter('errors')}><i aria-hidden="true" />Error</button></div>{visibleAdminActivities.length ? <div className="gc-admin-activity-list gc-admin-activity-scroll">{visibleAdminActivities.map((activity, index) => <AdminActivityEntry key={`${activity.activity_type}-${activity.name}-${activity.course}-${activity.activity_time}-${index}`} activity={activity} />)}</div> : <p className="gc-muted">{activityFilter === 'errors' ? 'Tidak ada error di aktivitas terbaru.' : 'Belum ada aktivitas.'}</p>}</section>}
                         {dashboard && 'error' in dashboard && <p className="gc-muted" role="status">{String(dashboard.error)}</p>}
                         {!dashboard && <p className="gc-muted">Memuat data admin…</p>}
                     </div>
