@@ -33,7 +33,7 @@ Prasyarat: Rust toolchain yang didukung proyek, Node.js 22.18+ atau 24.11+, dan 
 4. Pasang dependency frontend dan jalankan aplikasi:
 
    ```sh
-   npm install
+   npm ci
    npm run dev
    ```
 
@@ -64,6 +64,7 @@ Pendaftaran publik hanya menerima role student dan teacher. Admin dibuat melalui
 - Detail kursus, jadwal, materi, dan simulasi enrollment tanpa payment gateway.
 - CRUD kursus, materi, dan jadwal untuk teacher pemilik kursus serta admin.
 - Dashboard student, teacher, dan admin.
+- Aktivitas admin mencatat pendaftaran, kursus baru, dan respons HTTP 5xx; error dapat difilter dari halaman Aktivitas.
 - Login, logout, serta pendaftaran student atau teacher.
 
 ## Akses berdasarkan role
@@ -73,9 +74,21 @@ Pendaftaran publik hanya menerima role student dan teacher. Admin dibuat melalui
 | Guest | Melihat katalog dan detail kursus; perlu login untuk enrollment atau materi. |
 | Student | Melihat kursus yang diikuti serta materi kursus terdaftar. Tidak dapat mengelola kursus. |
 | Teacher | Mengelola kursus, materi, dan jadwal miliknya; melihat student pada kursusnya. |
-| Admin | Melihat dashboard admin dan mengelola seluruh kursus, materi, serta jadwal. |
+| Admin | Melihat dashboard dan aktivitas, memfilter error HTTP 5xx, serta mengelola seluruh kursus, materi, dan jadwal. |
 
 API memeriksa role, kepemilikan kursus, atau enrollment; pembatasan akses tidak hanya bergantung pada menu frontend.
+
+## Branch
+
+- `main` berisi aplikasi Laravel Rust yang aktif.
+- `oldweb` menyimpan versi PHP lama sebagai arsip.
+
+## Pemeriksaan lokal
+
+```sh
+npm run types:check
+cargo check
+```
 
 ## Struktur penting
 
@@ -86,5 +99,3 @@ API memeriksa role, kepemilikan kursus, atau enrollment; pembatasan akses tidak 
 - `resources/js/pages/Welcome.tsx` — UI React/Inertia.
 - `resources/css/app.css` — Tailwind CSS dan style GramCourse.
 - `project-skills/` — panduan Laravel Rust khusus proyek.
-
-Pemeriksaan frontend: `npm run types:check`. Pemeriksaan Rust: `cargo check`.
