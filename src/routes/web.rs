@@ -22,11 +22,9 @@ pub fn routes(route: &mut Router) {
     route.put("/api/courses/{id}", courses::update);
     route.delete("/api/courses/{id}", courses::destroy);
     route.get("/api/courses/{course_id}/lessons", lessons::index);
-    route.get("/api/courses/{course_id}/schedule", lessons::schedule);
     route.post("/api/lessons", lessons::store);
     route.put("/api/lessons/{id}", lessons::update);
     route.delete("/api/lessons/{id}", lessons::destroy);
-    route.put("/api/courses/{course_id}/schedule", lessons::save_schedule);
     route.get("/api/my-courses", enrollments::index);
     route.post("/api/enrollments", enrollments::store);
     route.get("/api/dashboard/student", dashboards::student);

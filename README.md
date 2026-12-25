@@ -52,7 +52,7 @@ Password for all demo accounts: `CourseDemo123!`.
 | Role | Username | Demo data |
 | --- | --- | --- |
 | Student | `demo_student` | Enrolled in three courses |
-| Teacher | `demo_teacher` | Owns four courses with lessons and schedules |
+| Teacher | `demo_teacher` | Owns four courses with video lessons |
 | Second teacher | `demo_teacher_other` | Owns a private course for checking access boundaries |
 | Admin | `demo_admin` | Can manage all courses and lessons |
 
@@ -61,8 +61,8 @@ Public registration only allows the student and teacher roles. The seeder create
 ## Features
 
 - MySQL-backed course catalog with search and tag-based category filters.
-- Course details, schedules, lessons, and simulated enrollment without a payment gateway.
-- Course, lesson, and schedule CRUD for course-owning teachers and admins.
+- Course details, video lessons, and simulated enrollment without a payment gateway.
+- Course and lesson CRUD for course-owning teachers and admins.
 - Student, teacher, and admin dashboards.
 - Admin activity feed for enrollments, new courses, and HTTP 5xx responses, with an error filter.
 - Login, logout, and student or teacher registration.
@@ -73,8 +73,8 @@ Public registration only allows the student and teacher roles. The seeder create
 | --- | --- |
 | Guest | Browse the catalog and course details; login is required to enroll or access lessons. |
 | Student | View enrolled courses and their lessons. Cannot manage courses. |
-| Teacher | Manage owned courses, lessons, and schedules; view students enrolled in owned courses. |
-| Admin | View the dashboard and activity feed, filter HTTP 5xx errors, and manage all courses, lessons, and schedules. |
+| Teacher | Manage owned courses and video lessons; view students enrolled in owned courses. |
+| Admin | View the dashboard and activity feed, filter HTTP 5xx errors, and manage all courses and lessons. |
 
 The API checks roles, course ownership, and enrollment. Access control does not rely only on frontend menus.
 

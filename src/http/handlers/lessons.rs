@@ -39,19 +39,6 @@ pub async fn index(auth: Auth<User>, Params(course_id): Params<i64>) -> laravel:
     Ok(Json(json!({ "data": lessons })))
 }
 
-pub async fn schedule(Params(course_id): Params<i64>) -> laravel::Result<Json<Value>> {
-    let row = db::query!("SELECT long_description, what_you_learn, schedule_day, schedule_time FROM course_lessons WHERE course_id = {course_id}").select_one().await?;
-    let Some(row) = row else {
-        return Ok(Json(json!({ "data": null })));
-    };
-    Ok(Json(json!({ "data": {
-        "description": row.try_get::<Option<String>>("long_description")?,
-        "what_you_learn": row.try_get::<Option<String>>("what_you_learn")?,
-        "day": row.try_get::<Option<String>>("schedule_day")?,
-        "time": row.try_get::<Option<String>>("schedule_time")?,
-    }})))
-}
-
 #[laravel::input]
 #[validate(authenticated)]
 pub struct StoreLesson {
@@ -66,30 +53,6 @@ pub struct StoreLesson {
     video_url: Option<String>,
     #[validate(required, min_value(1))]
     order: i32,
-}
-
-#[laravel::input]
-#[validate(authenticated)]
-pub struct ScheduleInput {
-    #[validate(required, min_value(1))]
-    course_id: i64,
-    #[validate(required)]
-    day: String,
-    #[validate(required)]
-    time: String,
-    description: Option<String>,
-    what_you_learn: Option<String>,
-}
-
-pub async fn save_schedule(
-    Authenticated(user): Authenticated<User>,
-    Valid(form): Valid<ScheduleInput>,
-) -> laravel::Result<Redirect> {
-    if !can_manage_course(user.id, &user.role, form.course_id).await? {
-        return Err(laravel::abort(403));
-    }
-    db::query!("INSERT INTO course_lessons (course_id, long_description, what_you_learn, schedule_day, schedule_time, created_at, updated_at) VALUES ({form.course_id}, {form.description}, {form.what_you_learn}, {form.day}, {form.time}, NOW(), NOW()) ON DUPLICATE KEY UPDATE long_description = VALUES(long_description), what_you_learn = VALUES(what_you_learn), schedule_day = VALUES(schedule_day), schedule_time = VALUES(schedule_time), updated_at = NOW()").insert().await?;
-    Ok(Redirect::to("/"))
 }
 
 pub async fn store(

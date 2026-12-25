@@ -129,7 +129,7 @@ async fn seed_teacher_boundary_course(teacher_id: u64) -> laravel::Result<()> {
         .await?
         .expect("boundary course was inserted");
     let course_id = course.try_get::<u64>("id")?;
-    db::query!("INSERT INTO course_lessons (course_id, long_description, what_you_learn, schedule_day, schedule_time, created_at, updated_at) VALUES ({course_id}, 'Kursus terpisah untuk uji pembatasan akses.', 'Dasar Python dan struktur program.', 'Jumat', '10:00–11:00', NOW(), NOW())")
+    db::query!("INSERT INTO course_lessons (course_id, long_description, what_you_learn, created_at, updated_at) VALUES ({course_id}, 'Kursus terpisah untuk uji pembatasan akses.', 'Dasar Python dan struktur program.', NOW(), NOW())")
         .insert()
         .await?;
     db::query!("INSERT INTO course_contents (course_id, lesson_title, lesson_description, lesson_material, video_url, order_no, created_at, updated_at) VALUES ({course_id}, 'Materi privat', 'Hanya dapat dibaca pemilik course dan admin.', 'Konten uji akses teacher lintas pemilik.', NULL, 1, NOW(), NOW())")
@@ -148,8 +148,6 @@ async fn seed_demo_courses(student_id: u64, teacher_id: u64) -> laravel::Result<
             159_000_i64,
             4.9_f64,
             r#"["html","css","js"]"#,
-            "Sabtu",
-            "09:00–11:00",
             "Kelas praktik membuat halaman web responsif untuk pemula.",
             "Struktur HTML, layout CSS, dan interaksi dasar JavaScript.",
             "Mengenal Struktur HTML",
@@ -167,8 +165,6 @@ async fn seed_demo_courses(student_id: u64, teacher_id: u64) -> laravel::Result<
             249_000_i64,
             4.8_f64,
             r#"["react","js"]"#,
-            "Minggu",
-            "13:00–15:00",
             "Buat antarmuka kecil dengan komponen, props, dan state React.",
             "Komponen React, props, state, dan pengambilan data.",
             "Komponen dan Props",
@@ -186,8 +182,6 @@ async fn seed_demo_courses(student_id: u64, teacher_id: u64) -> laravel::Result<
             179_000_i64,
             4.7_f64,
             r#"["sql","data"]"#,
-            "Rabu",
-            "19:00–20:30",
             "Latihan memfilter, merangkum, dan menggabungkan data dengan SQL.",
             "Filter data, agregasi, join tabel, dan membaca hasil analisis.",
             "Filter dan Agregasi",
@@ -205,8 +199,6 @@ async fn seed_demo_courses(student_id: u64, teacher_id: u64) -> laravel::Result<
             189_000_i64,
             4.9_f64,
             r#"["figma","design"]"#,
-            "Kamis",
-            "16:00–17:30",
             "Rancang alur aplikasi, wireframe, dan prototype interaktif di Figma.",
             "User flow, wireframe, komponen visual, dan prototype interaktif.",
             "User Flow dan Wireframe",
@@ -226,8 +218,6 @@ async fn seed_demo_courses(student_id: u64, teacher_id: u64) -> laravel::Result<
         price,
         rating,
         tags,
-        day,
-        time,
         long_description,
         what_you_learn,
         lesson_one,
@@ -256,11 +246,11 @@ async fn seed_demo_courses(student_id: u64, teacher_id: u64) -> laravel::Result<
             }
         };
 
-        let schedule = db::query!("SELECT id FROM course_lessons WHERE course_id = {course_id}")
+        let course_profile = db::query!("SELECT id FROM course_lessons WHERE course_id = {course_id}")
             .select_one()
             .await?;
-        if schedule.is_none() {
-            db::query!("INSERT INTO course_lessons (course_id, long_description, what_you_learn, schedule_day, schedule_time, created_at, updated_at) VALUES ({course_id}, {long_description}, {what_you_learn}, {day}, {time}, NOW(), NOW())")
+        if course_profile.is_none() {
+            db::query!("INSERT INTO course_lessons (course_id, long_description, what_you_learn, created_at, updated_at) VALUES ({course_id}, {long_description}, {what_you_learn}, NOW(), NOW())")
                 .insert()
                 .await?;
         }

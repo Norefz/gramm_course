@@ -16,7 +16,7 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
     if user.role != "student" {
         return Err(laravel::abort(403));
     }
-    let rows = db::query!("SELECT c.id, c.title, c.description, c.thumbnail, CAST(c.price AS DOUBLE) AS price, l.schedule_day, l.schedule_time FROM enrolled_courses e JOIN courses c ON c.id = e.course_id LEFT JOIN course_lessons l ON l.course_id = c.id WHERE e.user_id = {user.id} ORDER BY e.purchase_date DESC").select().await?;
+    let rows = db::query!("SELECT c.id, c.title, c.description, c.thumbnail, CAST(c.price AS DOUBLE) AS price, (SELECT COUNT(*) FROM course_contents cc WHERE cc.course_id = c.id) AS lessons FROM enrolled_courses e JOIN courses c ON c.id = e.course_id WHERE e.user_id = {user.id} ORDER BY e.purchase_date DESC").select().await?;
     let data = rows
         .into_iter()
         .map(|row| {
@@ -26,8 +26,7 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
                 "description": row.try_get::<String>("description").unwrap_or_default(),
                 "thumbnail": row.try_get::<String>("thumbnail").unwrap_or_default(),
                 "price": row.try_get::<f64>("price").unwrap_or_default(),
-                "schedule_day": row.try_get::<Option<String>>("schedule_day").unwrap_or_default(),
-                "schedule_time": row.try_get::<Option<String>>("schedule_time").unwrap_or_default(),
+                "lessons": row.try_get::<i64>("lessons").unwrap_or_default(),
             })
         })
         .collect::<Vec<Value>>();
