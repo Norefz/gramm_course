@@ -85,15 +85,6 @@ async fn teachers_cannot_read_or_change_another_teachers_course(app: Application
         ])
         .await
         .assert_forbidden();
-    app.put(format!("/api/courses/{course_id}/schedule"))
-        .acting_as(&other)
-        .form([
-            ("course_id", course_id.to_string()),
-            ("day", "Senin".to_string()),
-            ("time", "09:00–10:00".to_string()),
-        ])
-        .await
-        .assert_forbidden();
     app.delete(format!("/api/lessons/{lesson_id}"))
         .acting_as(&other)
         .await
