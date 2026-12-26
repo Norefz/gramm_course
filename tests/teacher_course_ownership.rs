@@ -52,7 +52,7 @@ async fn teachers_cannot_read_or_change_another_teachers_course(app: Application
 
     let lessons_url = format!("/api/courses/{course_id}/lessons");
     app.get(&lessons_url).acting_as(&other).await.assert_forbidden();
-    app.put(&format!("/api/courses/{course_id}"))
+    app.put(format!("/api/courses/{course_id}"))
         .acting_as(&other)
         .form([
             ("title", "Changed course".to_string()),
@@ -74,7 +74,7 @@ async fn teachers_cannot_read_or_change_another_teachers_course(app: Application
         ])
         .await
         .assert_forbidden();
-    app.put(&format!("/api/lessons/{lesson_id}"))
+    app.put(format!("/api/lessons/{lesson_id}"))
         .acting_as(&other)
         .form([
             ("course_id", course_id.to_string()),
@@ -85,7 +85,7 @@ async fn teachers_cannot_read_or_change_another_teachers_course(app: Application
         ])
         .await
         .assert_forbidden();
-    app.put(&format!("/api/courses/{course_id}/schedule"))
+    app.put(format!("/api/courses/{course_id}/schedule"))
         .acting_as(&other)
         .form([
             ("course_id", course_id.to_string()),
@@ -94,11 +94,11 @@ async fn teachers_cannot_read_or_change_another_teachers_course(app: Application
         ])
         .await
         .assert_forbidden();
-    app.delete(&format!("/api/lessons/{lesson_id}"))
+    app.delete(format!("/api/lessons/{lesson_id}"))
         .acting_as(&other)
         .await
         .assert_forbidden();
-    app.delete(&format!("/api/courses/{course_id}"))
+    app.delete(format!("/api/courses/{course_id}"))
         .acting_as(&other)
         .await
         .assert_forbidden();
