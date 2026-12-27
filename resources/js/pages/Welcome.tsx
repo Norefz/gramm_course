@@ -863,17 +863,6 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                             <div className="gc-handbill-grid">
                                 <div className="gc-handbill-copy">
                                     <h1 id="gc-home-title">Pilih kelas dari materi yang akan dipelajari.</h1>
-                                    <p className="gc-handbill-intro">
-                                        Cek topik, materi, pengajar, dan harga sebelum mendaftar.
-                                    </p>
-                                    <div className="gc-handbill-actions">
-                                        <button className="gc-handbill-cta" onClick={() => nav('course')}>
-                                            Lihat katalog kursus <span aria-hidden="true">↗</span>
-                                        </button>
-                                        <button className="gc-handbill-secondary" onClick={() => nav('about')}>
-                                            Cara kerja GramCourse
-                                        </button>
-                                    </div>
                                 </div>
                                 {homeCourses[0] ? (
                                     <div className="gc-hero-collage">

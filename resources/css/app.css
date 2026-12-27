@@ -207,26 +207,6 @@
     .gc-handbill-copy h1 {
         @apply mb-0 mt-0 max-w-[610px] font-display text-[clamp(3rem,5.3vw,5.1rem)] font-extrabold leading-[.96] tracking-[-.045em];
     }
-    .gc-handbill-intro {
-        @apply mb-0 mt-6 max-w-[490px] text-base leading-7 text-white/85 sm:text-lg;
-    }
-    .gc-handbill-actions {
-        @apply mt-7 flex flex-wrap items-center gap-3;
-    }
-    .gc-handbill-cta {
-        @apply inline-flex min-h-12 items-center gap-4 rounded-full border-0 px-5 py-3 text-sm font-bold transition-colors;
-        background: #2563eb;
-        color: #fff;
-    }
-    .gc-handbill-cta:hover {
-        background: #1d4ed8;
-    }
-    .gc-handbill-cta span {
-        @apply text-lg;
-    }
-    .gc-handbill-secondary {
-        @apply inline-flex min-h-12 items-center rounded-full border border-white/40 bg-transparent px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10;
-    }
     .gc-hero-collage {
         @apply grid min-w-0 grid-cols-[1.02fr_.9fr] gap-3 sm:gap-4;
         animation: gc-home-enter 620ms 90ms cubic-bezier(0.2, 0, 0, 1) both;
