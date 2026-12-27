@@ -104,6 +104,9 @@ jobs:
                       test -f resources/js/app.tsx
                       npm ci
                       npm run build
+                      if [ -f "$HOME/.cargo/env" ]; then . "$HOME/.cargo/env"; fi
+                      export PATH="$HOME/.cargo/bin:$PATH"
+                      cargo --version
                       cargo build --release
                       ./target/release/webcourse migrate --force
                       sudo -n systemctl restart gramcourse
