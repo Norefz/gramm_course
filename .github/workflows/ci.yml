@@ -90,7 +90,6 @@ jobs:
             VPS_PORT: ${{ vars.DEPLOY_PORT || '22' }}
             VPS_DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
             VPS_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-            VPS_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         steps:
             - uses: actions/checkout@v7
 
@@ -98,8 +97,9 @@ jobs:
               run: |
                   mkdir -p ~/.ssh
                   printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/gramcourse_deploy
-                  printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
-                  chmod 600 ~/.ssh/gramcourse_deploy ~/.ssh/known_hosts
+                  chmod 600 ~/.ssh/gramcourse_deploy
+                  ssh-keyscan -H -p "$VPS_PORT" "$VPS_HOST" > ~/.ssh/known_hosts
+                  chmod 600 ~/.ssh/known_hosts
 
             - name: Sync project to VPS
               run: |
