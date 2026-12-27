@@ -97,6 +97,9 @@ jobs:
                       cd /var/www/gramm_course
                       git rev-parse --show-toplevel
                       git pull origin main
+                      test -f package.json
+                      test -f package-lock.json || git checkout origin/main -- package-lock.json
+                      ls -l package.json package-lock.json
                       npm ci
                       npm run build
                       cargo build --release
