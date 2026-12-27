@@ -2560,9 +2560,21 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                                 <h3>Coba akun demo</h3>
                                 <div className="gc-demo-login-options">
                                     {[
-                                        { username: 'demo_student', role: 'Student', detail: 'Kursus dan materi belajar' },
-                                        { username: 'demo_teacher', role: 'Teacher', detail: 'Kursus dan materi kelas' },
-                                        { username: 'demo_admin', role: 'Admin', detail: 'Pengguna dan pengelolaan platform' },
+                                        {
+                                            username: 'demo_student',
+                                            role: 'Student',
+                                            detail: 'Kursus dan materi belajar',
+                                        },
+                                        {
+                                            username: 'demo_teacher',
+                                            role: 'Teacher',
+                                            detail: 'Kursus dan materi kelas',
+                                        },
+                                        {
+                                            username: 'demo_admin',
+                                            role: 'Admin',
+                                            detail: 'Pengguna dan pengelolaan platform',
+                                        },
                                     ].map((account) => (
                                         <button
                                             key={account.username}
@@ -2578,7 +2590,9 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                                         </button>
                                     ))}
                                 </div>
-                                <p>Password demo: <code>CourseDemo123!</code></p>
+                                <p>
+                                    Password demo: <code>CourseDemo123!</code>
+                                </p>
                             </div>
                         )}
                         <form
