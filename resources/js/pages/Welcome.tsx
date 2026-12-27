@@ -2555,6 +2555,32 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                             ×
                         </button>
                         <h2>{authMode === 'login' ? 'Login' : 'Buat Akun'}</h2>
+                        {authMode === 'login' && (
+                            <div className="gc-demo-login">
+                                <h3>Coba akun demo</h3>
+                                <div className="gc-demo-login-options">
+                                    {[
+                                        { username: 'demo_student', role: 'Student', detail: 'Kursus dan materi belajar' },
+                                        { username: 'demo_teacher', role: 'Teacher', detail: 'Kursus dan materi kelas' },
+                                        { username: 'demo_admin', role: 'Admin', detail: 'Pengguna dan pengelolaan platform' },
+                                    ].map((account) => (
+                                        <button
+                                            key={account.username}
+                                            type="button"
+                                            onClick={() => {
+                                                auth.clearErrors();
+                                                auth.setData('username', account.username);
+                                                auth.setData('password', 'CourseDemo123!');
+                                            }}
+                                        >
+                                            <strong>{account.role}</strong>
+                                            <span>{account.detail}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                                <p>Password demo: <code>CourseDemo123!</code></p>
+                            </div>
+                        )}
                         <form
                             onSubmit={(event) => {
                                 event.preventDefault();
