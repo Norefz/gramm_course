@@ -2187,40 +2187,31 @@
         @apply w-full;
     }
     .gc-demo-login {
-        @apply mb-5 rounded-xl border border-white/10 bg-[#182336] p-3.5;
+        @apply mb-5;
     }
-    .gc-demo-login-heading {
-        @apply mb-3 flex items-center justify-between gap-3;
-    }
-    .gc-demo-login-heading h3 {
-        @apply text-sm font-semibold;
-    }
-    .gc-demo-login-heading > span {
-        @apply text-[11px] text-white/45;
+    .gc-demo-login > h3 {
+        @apply mb-2 text-sm font-semibold;
     }
     .gc-demo-login-options {
-        @apply grid grid-cols-2 gap-2;
+        @apply border-y border-white/10;
     }
     .gc-demo-login-options button {
-        @apply flex min-h-[98px] items-start gap-2 rounded-lg border border-white/10 bg-[#202e43] p-3 text-left transition-colors hover:border-blue-300/50 hover:bg-[#25364e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300;
+        @apply flex min-h-14 w-full items-center justify-between gap-4 border-0 border-b border-white/10 bg-transparent px-3 py-2.5 text-left transition-colors last:border-b-0 hover:bg-white/[0.035] focus-visible:relative focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-300;
     }
     .gc-demo-login-options button.is-selected {
-        @apply border-blue-300/70 bg-[#263a58];
-    }
-    .gc-demo-avatar {
-        @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#344a68] text-xs font-bold text-blue-100;
+        @apply bg-[#253449] shadow-[inset_3px_0_0_#3653c7];
     }
     .gc-demo-option-copy {
-        @apply grid min-w-0 gap-1;
+        @apply grid min-w-0 gap-0.5;
     }
     .gc-demo-option-copy strong {
-        @apply text-sm text-white;
+        @apply text-sm font-semibold text-white;
     }
     .gc-demo-option-copy small {
-        @apply text-left text-[11px] leading-4 text-white/55;
+        @apply text-left text-xs leading-4 text-white/70;
     }
     .gc-demo-check {
-        @apply ml-auto text-sm text-blue-200/70;
+        @apply w-4 shrink-0 text-center text-sm font-semibold text-blue-200;
     }
     .gc-auth p {
         @apply text-center text-sm text-white/75;

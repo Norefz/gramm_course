@@ -2562,21 +2562,18 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                         <h2>{authMode === 'login' ? 'Masuk' : 'Buat akun'}</h2>
                         {authMode === 'login' && (
                             <div className="gc-demo-login">
-                                <div className="gc-demo-login-heading">
-                                    <h3>Coba akun demo</h3>
-                                    <span>Pilih ruang</span>
-                                </div>
+                                <h3>Akun demo</h3>
                                 <div className="gc-demo-login-options">
                                     {[
                                         {
                                             username: 'demo_student',
                                             role: 'Student',
-                                            detail: 'Kursus dan materi belajar',
+                                            detail: 'Ikuti kursus dan buka materi video',
                                         },
                                         {
                                             username: 'demo_teacher',
                                             role: 'Teacher',
-                                            detail: 'Kursus dan materi kelas',
+                                            detail: 'Kelola kursus dan susun materi',
                                         },
                                     ].map((account) => (
                                         <button
@@ -2592,15 +2589,12 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                                                 auth.setData('password', 'CourseDemo123!');
                                             }}
                                         >
-                                            <span className="gc-demo-avatar" aria-hidden="true">
-                                                {account.role[0]}
-                                            </span>
                                             <span className="gc-demo-option-copy">
                                                 <strong>{account.role}</strong>
                                                 <small>{account.detail}</small>
                                             </span>
                                             <span className="gc-demo-check" aria-hidden="true">
-                                                {auth.data.username === account.username ? '✓' : '→'}
+                                                {auth.data.username === account.username ? '✓' : ''}
                                             </span>
                                         </button>
                                     ))}
