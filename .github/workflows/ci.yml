@@ -94,7 +94,8 @@ jobs:
                   port: ${{ vars.DEPLOY_PORT || '22' }}
                   script: |
                       set -e
-                      cd "${{ vars.DEPLOY_PATH }}"
+                      cd /var/www/gramm_course
+                      git rev-parse --show-toplevel
                       git pull origin main
                       npm ci
                       npm run build
