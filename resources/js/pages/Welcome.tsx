@@ -2551,13 +2551,21 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                         aria-label={authMode === 'login' ? 'Login' : 'Pendaftaran'}
                         onClick={(event) => event.stopPropagation()}
                     >
-                        <button className="gc-close" onClick={() => setLoginOpen(false)}>
+                        <button
+                            className="gc-close"
+                            type="button"
+                            aria-label="Tutup dialog"
+                            onClick={() => setLoginOpen(false)}
+                        >
                             ×
                         </button>
-                        <h2>{authMode === 'login' ? 'Login' : 'Buat Akun'}</h2>
+                        <h2>{authMode === 'login' ? 'Masuk' : 'Buat akun'}</h2>
                         {authMode === 'login' && (
                             <div className="gc-demo-login">
-                                <h3>Coba akun demo</h3>
+                                <div className="gc-demo-login-heading">
+                                    <h3>Coba akun demo</h3>
+                                    <span>Pilih ruang</span>
+                                </div>
                                 <div className="gc-demo-login-options">
                                     {[
                                         {
@@ -2570,29 +2578,33 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                                             role: 'Teacher',
                                             detail: 'Kursus dan materi kelas',
                                         },
-                                        {
-                                            username: 'demo_admin',
-                                            role: 'Admin',
-                                            detail: 'Pengguna dan pengelolaan platform',
-                                        },
                                     ].map((account) => (
                                         <button
                                             key={account.username}
                                             type="button"
+                                            className={
+                                                auth.data.username === account.username ? 'is-selected' : undefined
+                                            }
+                                            aria-pressed={auth.data.username === account.username}
                                             onClick={() => {
                                                 auth.clearErrors();
                                                 auth.setData('username', account.username);
                                                 auth.setData('password', 'CourseDemo123!');
                                             }}
                                         >
-                                            <strong>{account.role}</strong>
-                                            <span>{account.detail}</span>
+                                            <span className="gc-demo-avatar" aria-hidden="true">
+                                                {account.role[0]}
+                                            </span>
+                                            <span className="gc-demo-option-copy">
+                                                <strong>{account.role}</strong>
+                                                <small>{account.detail}</small>
+                                            </span>
+                                            <span className="gc-demo-check" aria-hidden="true">
+                                                {auth.data.username === account.username ? '✓' : '→'}
+                                            </span>
                                         </button>
                                     ))}
                                 </div>
-                                <p>
-                                    Password demo: <code>CourseDemo123!</code>
-                                </p>
                             </div>
                         )}
                         <form
@@ -2613,22 +2625,28 @@ export default function Welcome({ laravelVersion, courses: courseRecords = [] }:
                                 });
                             }}
                         >
-                            <input
-                                value={auth.data.username}
-                                onChange={(event) => auth.setData('username', event.target.value)}
-                                placeholder="Username"
-                                autoComplete="username"
-                                required
-                            />
+                            <label className="gc-auth-field">
+                                <span>Username</span>
+                                <input
+                                    value={auth.data.username}
+                                    onChange={(event) => auth.setData('username', event.target.value)}
+                                    placeholder="Masukkan username"
+                                    autoComplete="username"
+                                    required
+                                />
+                            </label>
                             {auth.errors.username && <small className="gc-auth-error">{auth.errors.username}</small>}
-                            <input
-                                value={auth.data.password}
-                                onChange={(event) => auth.setData('password', event.target.value)}
-                                type="password"
-                                placeholder="Password"
-                                autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
-                                required
-                            />
+                            <label className="gc-auth-field">
+                                <span>Password</span>
+                                <input
+                                    value={auth.data.password}
+                                    onChange={(event) => auth.setData('password', event.target.value)}
+                                    type="password"
+                                    placeholder="Masukkan password"
+                                    autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
+                                    required
+                                />
+                            </label>
                             {auth.errors.password && <small className="gc-auth-error">{auth.errors.password}</small>}
                             {authMode === 'register' && (
                                 <select

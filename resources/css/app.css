@@ -2168,41 +2168,59 @@
         @apply fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm;
     }
     .gc-auth {
-        @apply relative max-h-[calc(100dvh-2rem)] w-full max-w-[430px] overflow-y-auto rounded-2xl bg-[#1f2937] p-8 text-white shadow-2xl;
+        @apply relative max-h-[calc(100dvh-2rem)] w-full max-w-[460px] overflow-y-auto rounded-2xl border border-white/10 bg-[#1f2937] p-6 text-white shadow-2xl sm:p-7;
     }
     .gc-auth h2 {
-        @apply mb-6 text-center font-display text-3xl font-bold;
+        @apply mb-5 text-left font-display text-3xl font-bold;
     }
     .gc-auth input,
     .gc-auth select {
-        @apply mb-4 w-full rounded-xl border border-white/15 bg-[#253449] p-3 text-white outline-none focus:border-blue-400;
+        @apply w-full rounded-lg border border-white/15 bg-[#253449] px-3 py-2.5 text-white outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-300/20;
+    }
+    .gc-auth select {
+        @apply mb-4;
+    }
+    .gc-auth-field {
+        @apply mb-4 grid gap-1.5 text-xs font-medium text-white/70;
     }
     .gc-auth .gc-primary {
         @apply w-full;
     }
     .gc-demo-login {
-        @apply mb-5 rounded-xl border border-white/10 bg-[#182336] p-3;
+        @apply mb-5 rounded-xl border border-white/10 bg-[#182336] p-3.5;
     }
-    .gc-demo-login h3 {
-        @apply mb-2 text-sm font-semibold;
+    .gc-demo-login-heading {
+        @apply mb-3 flex items-center justify-between gap-3;
+    }
+    .gc-demo-login-heading h3 {
+        @apply text-sm font-semibold;
+    }
+    .gc-demo-login-heading > span {
+        @apply text-[11px] text-white/45;
     }
     .gc-demo-login-options {
-        @apply grid gap-2;
+        @apply grid grid-cols-2 gap-2;
     }
     .gc-demo-login-options button {
-        @apply flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-[#253449] px-3 py-2 text-left transition hover:border-blue-300/60 hover:bg-[#2a3c55] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300;
+        @apply flex min-h-[98px] items-start gap-2 rounded-lg border border-white/10 bg-[#202e43] p-3 text-left transition-colors hover:border-blue-300/50 hover:bg-[#25364e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300;
     }
-    .gc-demo-login-options strong {
-        @apply shrink-0 text-sm text-white;
+    .gc-demo-login-options button.is-selected {
+        @apply border-blue-300/70 bg-[#263a58];
     }
-    .gc-demo-login-options span {
-        @apply text-right text-xs text-white/65;
+    .gc-demo-avatar {
+        @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#344a68] text-xs font-bold text-blue-100;
     }
-    .gc-demo-login > p {
-        @apply mt-3 text-left text-xs text-white/65;
+    .gc-demo-option-copy {
+        @apply grid min-w-0 gap-1;
     }
-    .gc-demo-login code {
-        @apply rounded bg-white/10 px-1.5 py-0.5 font-mono text-white/90;
+    .gc-demo-option-copy strong {
+        @apply text-sm text-white;
+    }
+    .gc-demo-option-copy small {
+        @apply text-left text-[11px] leading-4 text-white/55;
+    }
+    .gc-demo-check {
+        @apply ml-auto text-sm text-blue-200/70;
     }
     .gc-auth p {
         @apply text-center text-sm text-white/75;

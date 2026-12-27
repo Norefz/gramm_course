@@ -3,6 +3,7 @@ use laravel::db;
 use laravel::hash::Password;
 use laravel::model::create;
 use laravel::prelude::*;
+use laravel::validation::invalid;
 use serde_json::{Value, json};
 
 use crate::models::User;
@@ -25,6 +26,10 @@ pub struct Login {
     username: String,
     #[validate(required)]
     password: Password,
+}
+
+fn is_public_demo_admin(username: &str) -> bool {
+    username.trim().eq_ignore_ascii_case("demo_admin")
 }
 
 #[laravel::input]
@@ -59,11 +64,21 @@ pub async fn register(auth: Auth<User>, Valid(form): Valid<Register>) -> laravel
 }
 
 pub async fn login(auth: Auth<User>, Valid(form): Valid<Login>) -> laravel::Result<Redirect> {
+    if is_public_demo_admin(&form.username) {
+        invalid!(username => "These credentials do not match our records.");
+    }
+
     auth.attempt(&form.username, &form.password).await?;
     Ok(Redirect::to("/"))
 }
 
 pub async fn api_login(auth: Auth<User>, Valid(form): Valid<Login>) -> laravel::Result<Json<Value>> {
+    if is_public_demo_admin(&form.username) {
+        return Ok(Json(
+            json!({ "success": false, "message": "Invalid username or password." }),
+        ));
+    }
+
     if let Err(error) = auth.attempt(&form.username, &form.password).await {
         if error.status().as_u16() == 422 {
             return Ok(Json(
