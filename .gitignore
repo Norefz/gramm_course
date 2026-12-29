@@ -1,5 +1,6 @@
 *.log
 .DS_Store
+.impeccable/
 .env
 .env.backup
 .env.production
